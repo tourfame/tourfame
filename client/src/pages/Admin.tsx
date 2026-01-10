@@ -25,6 +25,25 @@ export default function Admin() {
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
+  // Sort agencies: 3-character names first, then by length, "其他" last
+  const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
+    if (a.name === '其他') return 1;
+    if (b.name === '其他') return -1;
+    
+    const aLen = a.name.length;
+    const bLen = b.name.length;
+    
+    // 3-character names first
+    if (aLen === 3 && bLen !== 3) return -1;
+    if (bLen === 3 && aLen !== 3) return 1;
+    
+    // Then sort by length
+    if (aLen !== bLen) return aLen - bLen;
+    
+    // Same length, sort alphabetically
+    return a.name.localeCompare(b.name, 'zh-HK');
+  }) : [];
+
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
     onSuccess: () => {
       toast.success("爬蟲任務已創建");
@@ -179,7 +198,7 @@ export default function Admin() {
                     <SelectValue placeholder="選擇旅行社" />
                   </SelectTrigger>
                   <SelectContent>
-                    {agencies?.map((agency) => (
+                    {sortedAgencies.map((agency) => (
                       <SelectItem key={agency.id} value={agency.id.toString()}>
                         {agency.name}
                       </SelectItem>
@@ -324,7 +343,7 @@ export default function Admin() {
                   <SelectValue placeholder="選擇旅行社" />
                 </SelectTrigger>
                 <SelectContent>
-                  {agencies?.map((agency) => (
+                  {sortedAgencies.map((agency) => (
                     <SelectItem key={agency.id} value={agency.id.toString()}>
                       {agency.name}
                     </SelectItem>
