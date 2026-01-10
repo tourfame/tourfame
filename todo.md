@@ -332,3 +332,13 @@
 - [x] 更新前端支持輸入 PDF URL（不需修改，前端只是 URL 輸入框）
 - [x] 測試 PDF 抓取功能（單元測試通過）
 - [x] 保存檢查點
+
+## PDF 預覽和自動刪除功能（用戶需求）
+- [x] 設計 PDF 處理流程（抓取 → 上傳 S3 → 預覽 → 導入 → 清空 URL）
+- [x] 修改 executeScrape API，將 PDF 上傳到 S3 並返回 URL
+- [x] 在 scrapeJobs 表添加 pdfUrl 欄位存儲 PDF 的 S3 URL
+- [x] 更新前端預覽對話框，添加 PDF 查看器（使用 iframe）
+- [x] 實現 importTours API 清空 pdfUrl（標記為已處理）
+- [x] 添加 S3 文件刪除函數到 storage.ts（發現 API 不支持，改為清空 URL）
+- [x] 測試完整流程（抓取 PDF → 預覽 → 導入 → 清空 URL）
+- [x] 保存檢查點

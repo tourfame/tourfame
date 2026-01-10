@@ -292,6 +292,7 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   toursImported: int("toursImported").default(0).notNull(),
   errorMessage: text("errorMessage"),
   rawData: text("rawData"), // JSON string of scraped data
+  pdfUrl: text("pdfUrl"), // S3 URL of uploaded PDF file (for preview and deletion)
   createdBy: int("createdBy").notNull().references(() => users.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   completedAt: timestamp("completedAt"),

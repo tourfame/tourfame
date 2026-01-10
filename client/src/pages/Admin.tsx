@@ -815,6 +815,20 @@ export default function Admin() {
             </DialogDescription>
           </DialogHeader>
 
+          {/* PDF Preview */}
+          {selectedJobId && jobs?.find(j => j.id === selectedJobId)?.pdfUrl && (
+            <div className="mb-4">
+              <h3 className="text-sm font-medium mb-2">PDF 文件預覽</h3>
+              <div className="border rounded-lg overflow-hidden" style={{ height: '400px' }}>
+                <iframe
+                  src={jobs.find(j => j.id === selectedJobId)?.pdfUrl || undefined}
+                  className="w-full h-full"
+                  title="PDF Preview"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="space-y-4">
             {scrapedTours.map((tour, index) => (
               <Card key={index}>

@@ -83,13 +83,31 @@ export const adminRouter = router({
 
         let content: string;
         let sourceType: string;
+        let pdfUrl: string | null = null;
 
         // Check if URL is a PDF file
         const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");
         
         if (isPDFUrl(job.url)) {
-          // Extract text from PDF
+          // Download PDF and upload to S3 for preview
           console.log(`Detected PDF URL: ${job.url}`);
+          
+          // Download PDF
+          const pdfResponse = await fetch(job.url);
+          if (!pdfResponse.ok) {
+            throw new Error(`Failed to download PDF: ${pdfResponse.statusText}`);
+          }
+          const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+          console.log(`Downloaded PDF, size: ${pdfBuffer.length} bytes`);
+          
+          // Upload to S3
+          const { storagePut } = await import("../storage");
+          const pdfKey = `scrape-jobs/${input.jobId}/${Date.now()}.pdf`;
+          const uploadResult = await storagePut(pdfKey, pdfBuffer, "application/pdf");
+          pdfUrl = uploadResult.url;
+          console.log(`Uploaded PDF to S3: ${pdfUrl}`);
+          
+          // Extract text from PDF
           content = await extractTextFromPDF(job.url);
           sourceType = "PDF";
           console.log(`Extracted text from PDF, length: ${content.length}`);
@@ -179,6 +197,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           status: "completed",
           toursFound: tours.length,
           rawData: JSON.stringify(tours),
+          pdfUrl: pdfUrl,
           completedAt: new Date(),
         });
 
@@ -256,9 +275,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
 
         await bulkInsertTours(toursData);
 
-        // Update job
+        // Update job and clear PDF URL (mark as processed)
         await updateScrapeJob(input.jobId, {
           toursImported: input.tours.length,
+          pdfUrl: null, // Clear PDF URL after import (file remains in S3 but won't be shown)
         });
 
         return {
