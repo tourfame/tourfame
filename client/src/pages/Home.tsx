@@ -119,7 +119,7 @@ const mockTours = [
   },
 ];
 
-const mockNoShoppingTours = mockTours.filter(tour => tour.isNoShopping).slice(0, 3);
+const mockNoShoppingTours = mockTours.filter((tour: any) => tour.isNoShopping).slice(0, 3);
 
 export default function Home() {
   // Fetch real data from API

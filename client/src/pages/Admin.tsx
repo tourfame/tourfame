@@ -23,6 +23,7 @@ export default function Admin() {
   const [selectedAgencyForImport, setSelectedAgencyForImport] = useState<number | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -232,10 +233,37 @@ export default function Admin() {
         <div>
           <h1 className="mb-2">管理員後台</h1>
           <p className="text-muted-foreground">
-            輸入旅行社網站URL，自動爬取旅行團資訊
+            管理爬蟲任務和旅行社資訊
           </p>
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-2 border-b border-border">
+          <button
+            onClick={() => setActiveTab("scrape")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "scrape"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            新增爬蟲任務
+          </button>
+          <button
+            onClick={() => setActiveTab("agencies")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "agencies"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            旅行社
+          </button>
+        </div>
+
+        {/* Scrape Jobs Tab */}
+        {activeTab === "scrape" && (
+          <>
         {/* Create Scrape Job */}
         <Card>
           <CardHeader>
@@ -527,7 +555,53 @@ export default function Admin() {
             )}
           </CardContent>
         </Card>
-      </div>
+          </>
+        )}
+
+        {/* Agencies Tab */}
+        {activeTab === "agencies" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>旅行社管理</CardTitle>
+              <CardDescription>編輯旅行社WhatsApp和電話號碼</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {sortedAgencies?.map((agency) => (
+                  <div key={agency.id} className="p-4 border border-border rounded-lg space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-lg">{agency.name}</h3>
+                      {agency.logoUrl && (
+                        <img src={agency.logoUrl} alt={agency.name} className="h-8 w-auto object-contain" />
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor={`whatsapp-${agency.id}`}>WhatsApp號碼</Label>
+                        <Input
+                          id={`whatsapp-${agency.id}`}
+                          placeholder="+852 1234 5678"
+                          defaultValue={agency.whatsapp || ""}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`phone-${agency.id}`}>電話號碼</Label>
+                        <Input
+                          id={`phone-${agency.id}`}
+                          placeholder="+852 1234 5678"
+                          defaultValue={agency.phone || ""}
+                        />
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => toast.info("功能即將推出")}>
+                      保存
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
       {/* Import Dialog */}
       <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
@@ -602,6 +676,7 @@ export default function Admin() {
           </div>
         </DialogContent>
       </Dialog>
+      </div>
     </DashboardLayout>
   );
 }

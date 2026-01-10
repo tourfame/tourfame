@@ -1,7 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Calendar, Users, Heart } from "lucide-react";
+import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import type { Tour } from "../../../drizzle/schema";
 
@@ -10,6 +11,7 @@ interface TourCardProps {
     agencyName?: string;
     agencyLogoUrl?: string | null;
     imageUrl?: string | null;
+    sourceUrl?: string | null;
     tags?: string[];
   };
   onWatchToggle?: (tourId: number) => void;
@@ -72,7 +74,7 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-2">
           {tour.isNoShopping && (
-            <Badge className="bg-accent text-accent-foreground">無購物</Badge>
+            <Badge className="bg-accent text-accent-foreground">無強迫購物</Badge>
           )}
           {tour.isVerified && (
             <Badge className="bg-primary text-primary-foreground">已驗證</Badge>
@@ -152,6 +154,11 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
           </div>
         )}
 
+        {/* Disclaimer */}
+        <p className="text-xs text-muted-foreground mb-3 italic">
+          所有旅行團行程及收費以旅行社為準
+        </p>
+
         {/* Price and CTA */}
         <div className="flex items-center justify-between pt-3 border-t border-border">
           <div>
@@ -164,9 +171,26 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
               {formatPrice(tour.price)}
             </p>
           </div>
-          <Link href={`/tours/${tour.id}`}>
-            <Button size="sm" onClick={() => window.scrollTo(0, 0)}>查看詳情</Button>
-          </Link>
+          <div className="flex gap-2">
+            {tour.agencyName && (
+              <>
+                <Button size="sm" variant="outline" className="p-2" title="WhatsApp">
+                  <MessageCircle className="h-4 w-4" />
+                </Button>
+                <Button size="sm" variant="outline" className="p-2" title="電話">
+                  <Phone className="h-4 w-4" />
+                </Button>
+              </>
+            )}
+            {tour.sourceUrl && (
+              <Button size="sm" asChild>
+                <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
+                  <ExternalLink className="h-4 w-4" />
+                  <span>詳情</span>
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Departure Date */}
