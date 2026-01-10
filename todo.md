@@ -293,3 +293,7 @@
 - [x] 檢查爬蟲功能是否正確實現（功能正常，使用fetch+LLM解析）
 - [x] 改進爬蟲錯誤處理（某些連結抓取不到資訊）（已有try-catch和狀態更新）
 - [x] 查看會員帳號 adhomer88@gmail.com 的資訊（已註冊，角色：admin）
+
+## 修復嵌套anchor標籤錯誤（用戶反饋）
+- [x] 查找首頁中嵌套的 `<a>` 標籤（找到Link包裹Button的問題）
+- [x] 修復 Link 組件的使用方式，移除嵌套結構（改用useLocation hook）

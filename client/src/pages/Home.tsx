@@ -4,12 +4,14 @@ import HeroSection from "@/components/HeroSection";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
 import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 
 
 
 export default function Home() {
+  const [, setLocation] = useLocation();
+  
   // Fetch real data from API
   const { data: featuredTours, isLoading: loadingFeatured } = trpc.tours.getFeatured.useQuery({ limit: 6 });
   const { data: noShoppingTours, isLoading: loadingNoShopping } = trpc.tours.getNoShopping.useQuery({ limit: 3 });
@@ -38,9 +40,15 @@ export default function Home() {
                   精選高評價、熱門預訂的優質旅行團
                 </p>
               </div>
-              <Link href="/tours">
-                <Button variant="outline" onClick={() => window.scrollTo(0, 0)}>查看全部</Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                onClick={() => { 
+                  setLocation("/tours"); 
+                  window.scrollTo(0, 0); 
+                }}
+              >
+                查看全部
+              </Button>
             </div>
 
             {isLoading ? (
@@ -72,9 +80,15 @@ export default function Home() {
                   純玩無購物，享受真正的旅遊樂趣
                 </p>
               </div>
-              <Link href="/tours?tourType=pure_play">
-                <Button variant="outline" onClick={() => window.scrollTo(0, 0)}>查看更多</Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                onClick={() => { 
+                  setLocation("/tours?tourType=pure_play"); 
+                  window.scrollTo(0, 0); 
+                }}
+              >
+                查看更多
+              </Button>
             </div>
 
             {displayNoShoppingTours.length === 0 ? (
@@ -134,11 +148,16 @@ export default function Home() {
             <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
               立即搜尋並比較數百個旅行團，找到最適合您的完美行程
             </p>
-            <Link href="/tours">
-              <Button size="lg" variant="secondary" onClick={() => window.scrollTo(0, 0)}>
-                立即搜尋旅行團
-              </Button>
-            </Link>
+            <Button 
+              size="lg" 
+              variant="secondary" 
+              onClick={() => { 
+                setLocation("/tours"); 
+                window.scrollTo(0, 0); 
+              }}
+            >
+              立即搜尋旅行團
+            </Button>
           </div>
         </section>
       </main>
