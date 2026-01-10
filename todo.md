@@ -297,3 +297,15 @@
 ## 修復嵌套anchor標籤錯誤（用戶反饋）
 - [x] 查找首頁中嵌套的 `<a>` 標籤（找到Link包裹Button的問題）
 - [x] 修復 Link 組件的使用方式，移除嵌套結構（改用useLocation hook）
+
+## 排查向日葵旅遊網站爬取失敗問題（用戶反饋）
+- [x] 測試爬取向日葵網站 URL（網站可訪問，使用Vue.js動態渲染）
+- [x] 分析爬取失敗的具體原因（fetch無法執行JavaScript，只能獲取空框架）
+- [x] 提供解決方案或改進建議（無頭瀏覽器/API逆向/專用爬蟲）
+
+## 實現支持動態網站的爬取功能（用戶需求）
+- [x] 測試美麗華旅遊網站結構（內容在HTML中，但LLM可能解析失敗）
+- [x] 安裝 Puppeteer 無頭瀏覽器
+- [x] 實現使用 Puppeteer 的爬取函數（smartScrape: fetch優先，失敗則使用Puppeteer）
+- [x] 更新 executeScrape API 使用新的爬取方法
+- [ ] 測試動態網站爬取功能

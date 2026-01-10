@@ -81,9 +81,10 @@ export const adminRouter = router({
           status: "processing",
         });
 
-        // Fetch the webpage
-        const response = await fetch(job.url);
-        const html = await response.text();
+        // Fetch the webpage using smart scraping (Puppeteer fallback)
+        const { smartScrape } = await import("../scraper");
+        const { html, method } = await smartScrape(job.url);
+        console.log(`Scraped ${job.url} using ${method} method`);
 
         // Use LLM to extract tour information
         const llmResponse = await invokeLLM({
