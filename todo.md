@@ -174,3 +174,13 @@
 - [x] 執行初始化腳本插入旅行社數據
 - [x] 修改createScrapeJob API使agencyId為必填欄位
 - [x] 修改handleImport函數使用selectedAgencyForImport
+
+## 修復登入註冊頁面placeholder（用戶反饋）
+- [x] 移除Login.tsx中電郵輸入框的placeholder「your@email.com」
+- [x] 移除Login.tsx中密碼輸入框的placeholder「••••••••」
+- [x] 檢查Register.tsx也有placeholder需要移除
+- [x] 移除Register.tsx中所有placeholder
+- [x] 將註冊頁面的「姓名（選填）」改為「用戶名稱（必填）」
+- [x] 添加用戶名稱必填驗證
+- [x] 在登入和註冊頁面添加顯示密碼按鈕
+- [x] 驗證修改後的頁面顯示正確
