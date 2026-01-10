@@ -501,6 +501,14 @@ export default function Admin() {
               </Button>
               <Button
                 type="button"
+                variant={categoryFilter === "japan" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("japan")}
+              >
+                日本
+              </Button>
+              <Button
+                type="button"
                 variant={categoryFilter === "asia" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setCategoryFilter("asia")}

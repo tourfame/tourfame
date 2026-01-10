@@ -286,7 +286,7 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   name: text("name").notNull(),
   url: text("url").notNull(),
   agencyId: int("agencyId").references(() => agencies.id),
-  category: mysqlEnum("category", ["asia", "long_haul", "china_long_haul", "guangdong"]),
+  category: mysqlEnum("category", ["japan", "asia", "long_haul", "china_long_haul", "guangdong"]),
   status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
   toursFound: int("toursFound").default(0).notNull(),
   toursImported: int("toursImported").default(0).notNull(),
