@@ -36,7 +36,7 @@ export default function Admin() {
 
   const executeMutation = trpc.admin.executeScrape.useMutation({
     onSuccess: (data) => {
-      toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
+      toast.success(`抓取完畢！共找到 ${data.toursFound} 個旅行團`);
       setScrapedTours(data.tours);
       setShowImportDialog(true);
       refetchJobs();
@@ -265,7 +265,7 @@ export default function Admin() {
                               selectedJobId === job.id ? (
                                 <>
                                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                  爬取中...
+                                  抓取中
                                 </>
                               ) : (
                                 "執行"
