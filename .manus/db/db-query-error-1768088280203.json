@@ -1,0 +1,8 @@
+{
+  "query": "-- 查看當前 tours 表的外鍵\nSELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME, \n  REFERENCED_COLUMN_NAME,\n  DELETE_RULE\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'tours' \n  AND REFERENCED_TABLE_NAME IS NOT NULL;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute -- 查看當前 tours 表的外鍵\nSELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME, \n  REFERENCED_COLUMN_NAME,\n  DELETE_RULE\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'tours' \n  AND REFERENCED_TABLE_NAME IS NOT NULL;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 2: Unknown column 'delete_rule' in 'field list'"
+  ]
+}

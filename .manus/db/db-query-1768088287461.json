@@ -1,0 +1,17 @@
+{
+  "query": "SELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME, \n  REFERENCED_COLUMN_NAME\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'tours' \n  AND REFERENCED_TABLE_NAME IS NOT NULL;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME, \n  REFERENCED_COLUMN_NAME\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'tours' \n  AND REFERENCED_TABLE_NAME IS NOT NULL;",
+  "rows": [
+    {
+      "CONSTRAINT_NAME": "tours_agencyId_agencies_id_fk",
+      "TABLE_NAME": "tours",
+      "COLUMN_NAME": "agencyId",
+      "REFERENCED_TABLE_NAME": "agencies",
+      "REFERENCED_COLUMN_NAME": "id"
+    }
+  ],
+  "messages": [],
+  "stdout": "CONSTRAINT_NAME\tTABLE_NAME\tCOLUMN_NAME\tREFERENCED_TABLE_NAME\tREFERENCED_COLUMN_NAME\ntours_agencyId_agencies_id_fk\ttours\tagencyId\tagencies\tid\n",
+  "stderr": "",
+  "execution_time_ms": 1624
+}

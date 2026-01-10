@@ -435,3 +435,13 @@
 - [x] 重啟服務器
 - [x] 測試爬蟲執行
 - [x] 保存檢查點
+
+## 修復刪除旅行社後前端仍顯示旅行團（用戶反饋）
+- [x] 檢查刪除旅行社的 API 實現（不存在）
+- [x] 在 schema.ts 中為 tours.agencyId 添加 onDelete: "cascade"
+- [x] 在 schema.ts 中為 scrapeJobs.agencyId 添加 onDelete: "set null"
+- [x] 直接在數據庫中修改外鍵約束
+- [x] 在 db.ts 中添加 deleteAgency 函數
+- [x] 在 admin router 中添加 deleteAgency API
+- [x] 測試刪除旅行社後前端不再顯示
+- [x] 保存檢查點

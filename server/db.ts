@@ -411,3 +411,11 @@ export async function bulkInsertTours(toursData: any[]) {
 
   await db.insert(tours).values(toursData);
 }
+
+export async function deleteAgency(agencyId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // 由於已設置 CASCADE，刪除旅行社會自動刪除相關的旅行團
+  await db.delete(agencies).where(eq(agencies.id, agencyId));
+}

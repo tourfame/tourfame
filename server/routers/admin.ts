@@ -486,4 +486,17 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
       }
     }),
+
+  // Delete agency (and cascade delete all related tours)
+  deleteAgency: adminProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { deleteAgency } = await import("../db");
+      await deleteAgency(input.agencyId);
+      return { success: true };
+    }),
 });

@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "892db488-658e-4b85-9297-648bda201eb1",
-  "prevId": "264064c8-26df-46bc-93c8-42b0df95f214",
+  "id": "eb2faae0-7544-41be-8333-2dc07934a56c",
+  "prevId": "892db488-658e-4b85-9297-648bda201eb1",
   "tables": {
     "affiliate_clicks": {
       "name": "affiliate_clicks",
@@ -1164,7 +1164,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "scrape_jobs_createdBy_users_id_fk": {
@@ -1651,7 +1651,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

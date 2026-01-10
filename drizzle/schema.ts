@@ -40,7 +40,7 @@ export const agencies = mysqlTable("agencies", {
  */
 export const tours = mysqlTable("tours", {
   id: int("id").autoincrement().primaryKey(),
-  agencyId: int("agencyId").notNull().references(() => agencies.id),
+  agencyId: int("agencyId").notNull().references(() => agencies.id, { onDelete: "cascade" }),
   title: varchar("title", { length: 500 }).notNull(),
   destination: varchar("destination", { length: 255 }).notNull(),
   days: int("days").notNull(),
@@ -285,7 +285,7 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   id: int("id").autoincrement().primaryKey(),
   name: text("name").notNull(),
   url: text("url").notNull(),
-  agencyId: int("agencyId").references(() => agencies.id),
+  agencyId: int("agencyId").references(() => agencies.id, { onDelete: "set null" }),
   category: mysqlEnum("category", ["japan", "asia", "long_haul", "china_long_haul", "guangdong"]),
   status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
   toursFound: int("toursFound").default(0).notNull(),

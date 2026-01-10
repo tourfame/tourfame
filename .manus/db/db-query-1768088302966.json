@@ -1,0 +1,16 @@
+{
+  "query": "-- 查看 scrape_jobs 表的外鍵\nSELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'scrape_jobs' \n  AND REFERENCED_TABLE_NAME = 'agencies';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute -- 查看 scrape_jobs 表的外鍵\nSELECT \n  CONSTRAINT_NAME, \n  TABLE_NAME, \n  COLUMN_NAME, \n  REFERENCED_TABLE_NAME\nFROM \n  INFORMATION_SCHEMA.KEY_COLUMN_USAGE\nWHERE \n  TABLE_NAME = 'scrape_jobs' \n  AND REFERENCED_TABLE_NAME = 'agencies';",
+  "rows": [
+    {
+      "CONSTRAINT_NAME": "scrape_jobs_agencyId_agencies_id_fk",
+      "TABLE_NAME": "scrape_jobs",
+      "COLUMN_NAME": "agencyId",
+      "REFERENCED_TABLE_NAME": "agencies"
+    }
+  ],
+  "messages": [],
+  "stdout": "CONSTRAINT_NAME\tTABLE_NAME\tCOLUMN_NAME\tREFERENCED_TABLE_NAME\nscrape_jobs_agencyId_agencies_id_fk\tscrape_jobs\tagencyId\tagencies\n",
+  "stderr": "",
+  "execution_time_ms": 1539
+}
