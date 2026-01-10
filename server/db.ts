@@ -123,7 +123,15 @@ export async function getFeaturedTours(limit: number = 6) {
     .orderBy(desc(tours.rating))
     .limit(limit);
 
-  return result as any;
+  // Ensure null values are properly handled
+  return result.map(tour => ({
+    ...tour,
+    imageUrl: tour.imageUrl || null,
+    sourceUrl: tour.sourceUrl || null,
+    agencyLogoUrl: tour.agencyLogoUrl || null,
+    agencyWhatsapp: tour.agencyWhatsapp || null,
+    agencyPhone: tour.agencyPhone || null,
+  }));
 }
 
 export async function getNoShoppingTours(limit: number = 10) {
@@ -236,8 +244,18 @@ export async function searchTours(params: {
       .where(whereClause),
   ]);
 
+  // Ensure null values are properly handled
+  const processedTours = toursResult.map(tour => ({
+    ...tour,
+    imageUrl: tour.imageUrl || null,
+    sourceUrl: tour.sourceUrl || null,
+    agencyLogoUrl: tour.agencyLogoUrl || null,
+    agencyWhatsapp: tour.agencyWhatsapp || null,
+    agencyPhone: tour.agencyPhone || null,
+  }));
+
   return {
-    tours: toursResult,
+    tours: processedTours,
     total: Number(countResult[0]?.count || 0),
   };
 }

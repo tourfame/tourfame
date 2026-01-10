@@ -314,3 +314,10 @@
 - [x] 回滾到 b83c4b93 版本
 - [x] 安裝 Puppeteer 所需的系統依賴庫（libglib2.0等）
 - [ ] 測試爬取功能是否正常運作
+
+## 修復 imageUrl null 值驗證錯誤（用戶反饋）
+- [x] 診斷錯誤原因：數據庫中舊記錄的 imageUrl 為 null，但 tRPC 驗證期望字串
+- [x] 修復後端 getFeaturedTours 和 searchTours API 的返回類型
+- [x] 確保 imageUrl 欄位可以正確處理 null 值
+- [x] 測試首頁是否正常顯示旅行團
+- [x] 保存檢查點
