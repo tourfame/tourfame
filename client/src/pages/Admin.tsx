@@ -1,0 +1,318 @@
+import { useState } from "react";
+import DashboardLayout from "@/components/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
+
+export default function Admin() {
+  const [url, setUrl] = useState("");
+  const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
+  const [scrapedTours, setScrapedTours] = useState<any[]>([]);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+
+  const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
+  const { data: agencies } = trpc.tours.getAgencies.useQuery();
+
+  const createJobMutation = trpc.admin.createScrapeJob.useMutation({
+    onSuccess: () => {
+      toast.success("爬蟲任務已創建");
+      setUrl("");
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`創建失敗: ${error.message}`);
+    },
+  });
+
+  const executeMutation = trpc.admin.executeScrape.useMutation({
+    onSuccess: (data) => {
+      toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
+      setScrapedTours(data.tours);
+      setShowImportDialog(true);
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`爬取失敗: ${error.message}`);
+    },
+  });
+
+  const importMutation = trpc.admin.importTours.useMutation({
+    onSuccess: (data) => {
+      toast.success(`成功導入 ${data.imported} 個旅行團`);
+      setShowImportDialog(false);
+      setScrapedTours([]);
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`導入失敗: ${error.message}`);
+    },
+  });
+
+  const handleCreateJob = () => {
+    if (!url) {
+      toast.error("請輸入網站URL");
+      return;
+    }
+
+    createJobMutation.mutate({ url });
+  };
+
+  const handleExecute = (jobId: number) => {
+    setSelectedJobId(jobId);
+    executeMutation.mutate({ jobId });
+  };
+
+  const handleImport = () => {
+    if (!selectedJobId || scrapedTours.length === 0) {
+      toast.error("沒有可導入的數據");
+      return;
+    }
+
+    // Add default values for import
+    const toursWithDefaults = scrapedTours.map((tour) => ({
+      ...tour,
+      agencyId: 1, // Default agency, should be selected by user
+      tourType: "pure_play" as const,
+    }));
+
+    importMutation.mutate({
+      jobId: selectedJobId,
+      tours: toursWithDefaults,
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "completed":
+        return (
+          <Badge className="bg-green-500">
+            <CheckCircle className="h-3 w-3 mr-1" />
+            完成
+          </Badge>
+        );
+      case "failed":
+        return (
+          <Badge variant="destructive">
+            <XCircle className="h-3 w-3 mr-1" />
+            失敗
+          </Badge>
+        );
+      case "processing":
+        return (
+          <Badge className="bg-blue-500">
+            <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+            處理中
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="secondary">
+            <Clock className="h-3 w-3 mr-1" />
+            等待中
+          </Badge>
+        );
+    }
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="mb-2">管理員後台</h1>
+          <p className="text-muted-foreground">
+            輸入旅行社網站URL，自動爬取旅行團資訊
+          </p>
+        </div>
+
+        {/* Create Scrape Job */}
+        <Card>
+          <CardHeader>
+            <CardTitle>新增爬蟲任務</CardTitle>
+            <CardDescription>
+              輸入旅行社網站URL，系統將自動抓取旅行團資訊
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <Label htmlFor="url">網站URL</Label>
+                <Input
+                  id="url"
+                  placeholder="https://example.com/tours"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  className="mt-2"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={handleCreateJob}
+                  disabled={createJobMutation.isPending}
+                >
+                  {createJobMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      創建中...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4 mr-2" />
+                      創建任務
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Scrape Jobs List */}
+        <Card>
+          <CardHeader>
+            <CardTitle>爬蟲任務列表</CardTitle>
+            <CardDescription>查看所有爬蟲任務的狀態</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!jobs || jobs.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">
+                還沒有任何爬蟲任務
+              </p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>ID</TableHead>
+                    <TableHead>URL</TableHead>
+                    <TableHead>狀態</TableHead>
+                    <TableHead>找到</TableHead>
+                    <TableHead>已導入</TableHead>
+                    <TableHead>創建時間</TableHead>
+                    <TableHead>操作</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {jobs.map((job) => (
+                    <TableRow key={job.id}>
+                      <TableCell>{job.id}</TableCell>
+                      <TableCell>
+                        <a
+                          href={job.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-primary hover:underline"
+                        >
+                          <span className="max-w-[300px] truncate">
+                            {job.url}
+                          </span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </TableCell>
+                      <TableCell>{getStatusBadge(job.status)}</TableCell>
+                      <TableCell>{job.toursFound}</TableCell>
+                      <TableCell>{job.toursImported}</TableCell>
+                      <TableCell>
+                        {new Date(job.createdAt).toLocaleString("zh-HK")}
+                      </TableCell>
+                      <TableCell>
+                        {job.status === "pending" && (
+                          <Button
+                            size="sm"
+                            onClick={() => handleExecute(job.id)}
+                            disabled={executeMutation.isPending}
+                          >
+                            {executeMutation.isPending &&
+                            selectedJobId === job.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              "執行"
+                            )}
+                          </Button>
+                        )}
+                        {job.status === "completed" && job.rawData && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedJobId(job.id);
+                              setScrapedTours(JSON.parse(job.rawData!));
+                              setShowImportDialog(true);
+                            }}
+                          >
+                            查看結果
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Import Dialog */}
+      <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>預覽抓取結果</DialogTitle>
+            <DialogDescription>
+              共找到 {scrapedTours.length} 個旅行團，確認後點擊導入
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {scrapedTours.map((tour, index) => (
+              <Card key={index}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{tour.title}</CardTitle>
+                  <CardDescription>
+                    {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
+                    {tour.price}
+                  </CardDescription>
+                </CardHeader>
+                {tour.highlights && (
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {tour.highlights}
+                    </p>
+                  </CardContent>
+                )}
+              </Card>
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={() => setShowImportDialog(false)}
+            >
+              取消
+            </Button>
+            <Button
+              onClick={handleImport}
+              disabled={importMutation.isPending}
+            >
+              {importMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  導入中...
+                </>
+              ) : (
+                "確認導入"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </DashboardLayout>
+  );
+}

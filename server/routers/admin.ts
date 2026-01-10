@@ -1,0 +1,252 @@
+import { z } from "zod";
+import { protectedProcedure, router } from "../_core/trpc";
+import { TRPCError } from "@trpc/server";
+import {
+  createScrapeJob,
+  getScrapeJobById,
+  getAllScrapeJobs,
+  updateScrapeJob,
+  bulkInsertTours,
+} from "../db";
+import { invokeLLM } from "../_core/llm";
+
+// Admin-only procedure
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Admin access required",
+    });
+  }
+  return next({ ctx });
+});
+
+export const adminRouter = router({
+  // Create a new scrape job
+  createScrapeJob: adminProcedure
+    .input(
+      z.object({
+        url: z.string().url(),
+        agencyId: z.number().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const result = await createScrapeJob({
+        url: input.url,
+        agencyId: input.agencyId,
+        createdBy: ctx.user.id,
+      });
+
+      return { success: true, jobId: (result as any).insertId || 0 };
+    }),
+
+  // Get all scrape jobs
+  getScrapeJobs: adminProcedure.query(async () => {
+    return await getAllScrapeJobs(50);
+  }),
+
+  // Get scrape job by ID
+  getScrapeJobById: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input }) => {
+      const job = await getScrapeJobById(input.id);
+      if (!job) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Scrape job not found",
+        });
+      }
+      return job;
+    }),
+
+  // Execute scraping (using LLM to parse webpage)
+  executeScrape: adminProcedure
+    .input(z.object({ jobId: z.number() }))
+    .mutation(async ({ input }) => {
+      const job = await getScrapeJobById(input.jobId);
+      if (!job) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Scrape job not found",
+        });
+      }
+
+      try {
+        // Update status to processing
+        await updateScrapeJob(input.jobId, {
+          status: "processing",
+        });
+
+        // Fetch the webpage
+        const response = await fetch(job.url);
+        const html = await response.text();
+
+        // Use LLM to extract tour information
+        const llmResponse = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
+              
+For each tour found, extract:
+- title: Tour title/name
+- destination: Destination country/city
+- days: Number of days (integer)
+- nights: Number of nights (integer)
+- price: Price in HKD (decimal number only, no currency symbol)
+- departureDate: Departure date (ISO format YYYY-MM-DD)
+- highlights: Tour highlights (string)
+- itinerary: Detailed itinerary (string)
+
+Return a JSON array of tour objects. If no tours found, return empty array.`,
+            },
+            {
+              role: "user",
+              content: `Extract tour information from this HTML:\n\n${html.slice(0, 50000)}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "tour_extraction",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  tours: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        destination: { type: "string" },
+                        days: { type: "integer" },
+                        nights: { type: "integer" },
+                        price: { type: "number" },
+                        departureDate: { type: "string" },
+                        highlights: { type: "string" },
+                        itinerary: { type: "string" },
+                      },
+                      required: [
+                        "title",
+                        "destination",
+                        "days",
+                        "nights",
+                        "price",
+                      ],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["tours"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+
+        const content = llmResponse.choices[0]?.message?.content;
+        if (!content || typeof content !== 'string') {
+          throw new Error("No response from LLM");
+        }
+
+        const parsedData = JSON.parse(content);
+        const tours = parsedData.tours || [];
+
+        // Update job with results
+        await updateScrapeJob(input.jobId, {
+          status: "completed",
+          toursFound: tours.length,
+          rawData: JSON.stringify(tours),
+          completedAt: new Date(),
+        });
+
+        return {
+          success: true,
+          toursFound: tours.length,
+          tours,
+        };
+      } catch (error: any) {
+        // Update job with error
+        await updateScrapeJob(input.jobId, {
+          status: "failed",
+          errorMessage: error.message,
+          completedAt: new Date(),
+        });
+
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Scraping failed: ${error.message}`,
+        });
+      }
+    }),
+
+  // Import scraped tours to database
+  importTours: adminProcedure
+    .input(
+      z.object({
+        jobId: z.number(),
+        tours: z.array(
+          z.object({
+            title: z.string(),
+            destination: z.string(),
+            days: z.number(),
+            nights: z.number(),
+            price: z.number(),
+            departureDate: z.string().optional(),
+            highlights: z.string().optional(),
+            itinerary: z.string().optional(),
+            agencyId: z.number(),
+            tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]),
+          })
+        ),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        // Prepare tour data for insertion
+        const toursData = input.tours.map((tour) => ({
+          agencyId: tour.agencyId,
+          title: tour.title,
+          destination: tour.destination,
+          days: tour.days,
+          nights: tour.nights,
+          tourType: tour.tourType,
+          price: tour.price.toString(),
+          currency: "HKD",
+          departureDate: tour.departureDate
+            ? new Date(tour.departureDate)
+            : new Date(),
+          returnDate: tour.departureDate
+            ? new Date(
+                new Date(tour.departureDate).getTime() +
+                  tour.days * 24 * 60 * 60 * 1000
+              )
+            : new Date(),
+          availableSeats: 20,
+          minGroupSize: 10,
+          itinerary: tour.itinerary || "詳細行程請查看旅行社網站",
+          highlights: tour.highlights || "",
+          affiliateLink: `https://example.com/tour/${Date.now()}`,
+          status: "active",
+        }));
+
+        await bulkInsertTours(toursData);
+
+        // Update job
+        await updateScrapeJob(input.jobId, {
+          toursImported: input.tours.length,
+        });
+
+        return {
+          success: true,
+          imported: input.tours.length,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Import failed: ${error.message}`,
+        });
+      }
+    }),
+});

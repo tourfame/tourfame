@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, like, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, tours, agencies } from "../drizzle/schema";
+import { InsertUser, users, tours, agencies, scrapeJobs } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -303,4 +303,76 @@ export async function getAllAgencies() {
   if (!db) return [];
 
   return await db.select().from(agencies);
+}
+
+// ==================== Scrape Job Queries ====================
+
+export async function createScrapeJob(data: {
+  url: string;
+  agencyId?: number;
+  createdBy: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(scrapeJobs).values({
+    url: data.url,
+    agencyId: data.agencyId,
+    createdBy: data.createdBy,
+    status: "pending",
+  });
+
+  return result;
+}
+
+export async function getScrapeJobById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(scrapeJobs)
+    .where(eq(scrapeJobs.id, id))
+    .limit(1);
+
+  return result[0] || null;
+}
+
+export async function getAllScrapeJobs(limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(scrapeJobs)
+    .orderBy(desc(scrapeJobs.createdAt))
+    .limit(limit);
+}
+
+export async function updateScrapeJob(
+  id: number,
+  data: {
+    status?: "pending" | "processing" | "completed" | "failed";
+    toursFound?: number;
+    toursImported?: number;
+    errorMessage?: string;
+    rawData?: string;
+    completedAt?: Date;
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(scrapeJobs).set(data).where(eq(scrapeJobs.id, id));
+}
+
+// ==================== Bulk Tour Insert ====================
+
+export async function bulkInsertTours(toursData: any[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (toursData.length === 0) return;
+
+  await db.insert(tours).values(toursData);
 }

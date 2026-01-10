@@ -274,3 +274,23 @@ export type AffiliateConversion = typeof affiliateConversions.$inferSelect;
 export type InsertAffiliateConversion = typeof affiliateConversions.$inferInsert;
 export type ViewHistory = typeof viewHistory.$inferSelect;
 export type InsertViewHistory = typeof viewHistory.$inferInsert;
+
+/**
+ * 爬蟲任務表
+ */
+export const scrapeJobs = mysqlTable("scrape_jobs", {
+  id: int("id").autoincrement().primaryKey(),
+  url: text("url").notNull(),
+  agencyId: int("agencyId").references(() => agencies.id),
+  status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
+  toursFound: int("toursFound").default(0).notNull(),
+  toursImported: int("toursImported").default(0).notNull(),
+  errorMessage: text("errorMessage"),
+  rawData: text("rawData"), // JSON string of scraped data
+  createdBy: int("createdBy").notNull().references(() => users.id),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type ScrapeJob = typeof scrapeJobs.$inferSelect;
+export type InsertScrapeJob = typeof scrapeJobs.$inferInsert;
