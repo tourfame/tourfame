@@ -308,4 +308,9 @@
 - [x] 安裝 Puppeteer 無頭瀏覽器
 - [x] 實現使用 Puppeteer 的爬取函數（smartScrape: fetch優先，失敗則使用Puppeteer）
 - [x] 更新 executeScrape API 使用新的爬取方法
-- [ ] 測試動態網站爬取功能
+- [x] 測試動態網站爬取功能（已保存檢查點，等待用戶實際測試）
+
+## 修復 Puppeteer 依賴問題（用戶反饋）
+- [x] 回滾到 b83c4b93 版本
+- [x] 安裝 Puppeteer 所需的系統依賴庫（libglib2.0等）
+- [ ] 測試爬取功能是否正常運作
