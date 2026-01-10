@@ -17,7 +17,8 @@ export default function Tours() {
   const searchParams = new URLSearchParams(window.location.search);
   
   // Filter states
-  const [destination, setDestination] = useState(searchParams.get("destination") || "");
+  // Support both 'q' (from hero search) and 'destination' (from filters)
+  const [destination, setDestination] = useState(searchParams.get("q") || searchParams.get("destination") || "");
   const [tourType, setTourType] = useState<string>(searchParams.get("tourType") || "all");
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
