@@ -9,10 +9,10 @@ export default function Footer() {
           {/* Brand Section */}
           <div className="space-y-4">
             <div className="text-2xl font-bold text-primary" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
-              香港旅遊比價
+              旅行團價格網
             </div>
             <p className="text-muted-foreground text-sm">
-              為您精選最優質的香港旅行團，比較價格、查看真實評價，找到最適合您的旅程。
+              為您精選最優質的旅行團，比較價格、查看真實評價，找到最適合您的旅程。
             </p>
             <div className="flex space-x-4">
               <a
@@ -149,7 +149,7 @@ export default function Footer() {
         <div className="mt-12 pt-8 border-t border-border">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-muted-foreground text-sm">
-              © {new Date().getFullYear()} 香港旅遊比價平台. 版權所有.
+              © {new Date().getFullYear()} 旅行團價格網. 版權所有.
             </p>
             <p className="text-muted-foreground text-sm">
               本網站提供旅行團資訊比較服務，實際預訂請前往各旅行社官網。

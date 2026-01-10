@@ -31,7 +31,7 @@ export default function Navbar() {
           <Link href="/">
             <a className="flex items-center space-x-2">
               <div className="text-2xl font-bold text-primary" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
-                香港旅遊比價
+                旅行團價格網
               </div>
             </a>
           </Link>

@@ -36,7 +36,7 @@ export default function HeroSection() {
           探索您夢想中的旅程
         </h1>
         <p className="text-xl md:text-2xl mb-8 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200">
-          比較價格、查看真實評價，找到最適合您的香港旅行團
+          比較價格、查看真實評價，找到最適合您的旅行團
         </p>
 
         {/* Search Bar */}
