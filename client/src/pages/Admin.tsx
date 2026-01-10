@@ -23,6 +23,7 @@ export default function Admin() {
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
@@ -94,6 +95,7 @@ export default function Admin() {
   const uploadLogoMutation = trpc.admin.uploadAgencyLogo.useMutation({
     onSuccess: (data) => {
       toast.success("旅行團圖片上傳成功");
+      setUploadedImageUrl(data.logoUrl); // Save the uploaded image URL
       setLogoFile(null);
       setLogoPreview(null);
     },
@@ -233,11 +235,12 @@ export default function Admin() {
       return;
     }
 
-    // Add agency ID and tour type from scraped data
+    // Add agency ID, tour type, and uploaded image URL from scraped data
     const toursWithDefaults = scrapedTours.map((tour) => ({
       ...tour,
       agencyId: job.agencyId,
       tourType: tour.tourType || "pure_play" as const,
+      imageUrl: uploadedImageUrl, // Add the uploaded image URL
     }));
 
     importMutation.mutate({

@@ -203,6 +203,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             itinerary: z.string().optional(),
             agencyId: z.number(),
             tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]),
+            imageUrl: z.string().optional(),
           })
         ),
       })
@@ -233,6 +234,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           itinerary: tour.itinerary || "詳細行程請查看旅行社網站",
           highlights: tour.highlights || "",
           affiliateLink: `https://example.com/tour/${Date.now()}`,
+          imageUrl: tour.imageUrl || null, // Add imageUrl field
           status: "active",
         }));
 
