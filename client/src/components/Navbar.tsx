@@ -168,7 +168,7 @@ export default function Navbar() {
               </a>
             </Link>
 
-            <div className="pt-4 border-t border-border space-y-2">
+            <div className="pt-6 mt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
                   <div className="px-2 py-1.5">
