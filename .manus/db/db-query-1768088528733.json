@@ -1,0 +1,50 @@
+{
+  "query": "SELECT id, title, status, rating, createdAt, agencyId \nFROM tours \nORDER BY createdAt DESC \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, status, rating, createdAt, agencyId \nFROM tours \nORDER BY createdAt DESC \nLIMIT 5;",
+  "rows": [
+    {
+      "id": "60002",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "status": "active",
+      "rating": "0.00",
+      "createdAt": "2026-01-10 23:38:20",
+      "agencyId": "5"
+    },
+    {
+      "id": "60001",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "status": "active",
+      "rating": "0.00",
+      "createdAt": "2026-01-10 23:37:23",
+      "agencyId": "5"
+    },
+    {
+      "id": "30005",
+      "title": "【新春加班】清遠 包門票遊玩2025年全新開業清遠長隆森林王國 3天純玩團",
+      "status": "active",
+      "rating": "0.00",
+      "createdAt": "2026-01-10 18:34:20",
+      "agencyId": "3"
+    },
+    {
+      "id": "30002",
+      "title": "【全新開業】珠海 連住兩晚2025年12月全新開業洲際酒店集團旗下珠海香洲英迪格酒店3天純玩團",
+      "status": "active",
+      "rating": "0.00",
+      "createdAt": "2026-01-10 18:34:20",
+      "agencyId": "3"
+    },
+    {
+      "id": "30004",
+      "title": "【重磅回歸】澳門 重本包水舞間門票(HKD$698景觀席) 3天純玩團",
+      "status": "active",
+      "rating": "0.00",
+      "createdAt": "2026-01-10 18:34:20",
+      "agencyId": "3"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tstatus\trating\tcreatedAt\tagencyId\n60002\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\tactive\t0.00\t2026-01-10 23:38:20\t5\n60001\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\tactive\t0.00\t2026-01-10 23:37:23\t5\n30005\t【新春加班】清遠 包門票遊玩2025年全新開業清遠長隆森林王國 3天純玩團\tactive\t0.00\t2026-01-10 18:34:20\t3\n30002\t【全新開業】珠海 連住兩晚2025年12月全新開業洲際酒店集團旗下珠海香洲英迪格酒店3天純玩團\tactive\t0.00\t2026-01-10 18:34:20\t3\n30004\t【重磅回歸】澳門 重本包水舞間門票(HKD$698景觀席) 3天純玩團\tactive\t0.00\t2026-01-10 18:34:20\t3\n",
+  "stderr": "",
+  "execution_time_ms": 1510
+}

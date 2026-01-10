@@ -120,7 +120,7 @@ export async function getFeaturedTours(limit: number = 6) {
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
     .where(eq(tours.status, "active"))
-    .orderBy(desc(tours.rating))
+    .orderBy(desc(tours.createdAt)) // 優先顯示最新添加的旅行團
     .limit(limit);
 
   // Ensure null values are properly handled
