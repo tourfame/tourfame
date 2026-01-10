@@ -15,7 +15,7 @@ import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2 
 export default function Admin() {
   const [url, setUrl] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
-  const [category, setCategory] = useState<"asia" | "long_haul" | "china_long_haul" | "guangdong">("asia");
+  const [category, setCategory] = useState<"japan" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
@@ -414,11 +414,17 @@ export default function Admin() {
               {/* Category Selection */}
               <div>
                 <Label>分類</Label>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={category === "japan" ? "default" : "outline"}
+                    onClick={() => setCategory("japan")}
+                  >
+                    日本
+                  </Button>
                   <Button
                     type="button"
                     variant={category === "asia" ? "default" : "outline"}
-                    size="sm"
                     onClick={() => setCategory("asia")}
                   >
                     亞洲
@@ -426,7 +432,6 @@ export default function Admin() {
                   <Button
                     type="button"
                     variant={category === "long_haul" ? "default" : "outline"}
-                    size="sm"
                     onClick={() => setCategory("long_haul")}
                   >
                     長線
@@ -434,7 +439,6 @@ export default function Admin() {
                   <Button
                     type="button"
                     variant={category === "guangdong" ? "default" : "outline"}
-                    size="sm"
                     onClick={() => setCategory("guangdong")}
                   >
                     廣東省
@@ -442,7 +446,6 @@ export default function Admin() {
                   <Button
                     type="button"
                     variant={category === "china_long_haul" ? "default" : "outline"}
-                    size="sm"
                     onClick={() => setCategory("china_long_haul")}
                   >
                     中國長線
