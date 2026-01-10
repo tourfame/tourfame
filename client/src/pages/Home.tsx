@@ -5,6 +5,7 @@ import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
 import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
 import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
 
 // Mock data for demonstration
 const mockTours = [
@@ -121,7 +122,15 @@ const mockTours = [
 const mockNoShoppingTours = mockTours.filter(tour => tour.isNoShopping).slice(0, 3);
 
 export default function Home() {
-  const isLoading = false;
+  // Fetch real data from API
+  const { data: featuredTours, isLoading: loadingFeatured } = trpc.tours.getFeatured.useQuery({ limit: 6 });
+  const { data: noShoppingTours, isLoading: loadingNoShopping } = trpc.tours.getNoShopping.useQuery({ limit: 3 });
+  
+  const isLoading = loadingFeatured || loadingNoShopping;
+  
+  // Use real data if available, otherwise fall back to mock data
+  const displayFeaturedTours = featuredTours && featuredTours.length > 0 ? featuredTours : mockTours;
+  const displayNoShoppingTours = noShoppingTours && noShoppingTours.length > 0 ? noShoppingTours : mockNoShoppingTours;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -187,7 +196,7 @@ export default function Home() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {mockTours.map((tour) => (
+                {displayFeaturedTours.map((tour) => (
                   <TourCard key={tour.id} tour={tour as any} />
                 ))}
               </div>
@@ -211,7 +220,7 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {mockNoShoppingTours.map((tour) => (
+              {displayNoShoppingTours.map((tour) => (
                 <TourCard key={tour.id} tour={tour as any} />
               ))}
             </div>
