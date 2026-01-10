@@ -80,16 +80,71 @@ export const adminRouter = router({
           status: "processing",
         });
 
-        // Fetch the webpage
-        const response = await fetch(job.url);
-        const html = await response.text();
+        // Step 1: Fetch homepage and find tour-related pages
+        const homepageResponse = await fetch(job.url);
+        const homepageHtml = await homepageResponse.text();
 
-        // Use LLM to extract tour information
-        const llmResponse = await invokeLLM({
+        // Use LLM to find tour listing pages
+        const pageDiscoveryResponse = await invokeLLM({
           messages: [
             {
               role: "system",
-              content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
+              content: `You are a web scraping assistant. Analyze the homepage HTML and identify URLs that likely contain tour package listings.
+              
+Look for:
+- Links to tour listing pages (e.g., /tours, /packages, /travel)
+- Category pages for different destinations
+- Search or browse pages
+
+Return absolute URLs only. If the URL is relative, prepend the base URL.`,
+            },
+            {
+              role: "user",
+              content: `Base URL: ${job.url}\n\nFind tour listing page URLs from this HTML:\n\n${homepageHtml.slice(0, 30000)}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "page_discovery",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  tourPages: {
+                    type: "array",
+                    items: { type: "string" },
+                  },
+                },
+                required: ["tourPages"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+
+        const discoveryContent = pageDiscoveryResponse.choices[0]?.message?.content;
+        const discoveryData = JSON.parse(
+          typeof discoveryContent === 'string' ? discoveryContent : "{}"
+        );
+        const tourPages = discoveryData.tourPages || [];
+
+        // Limit to first 5 pages to avoid excessive processing
+        const pagesToScrape = tourPages.slice(0, 5);
+        const allTours: any[] = [];
+
+        // Step 2: Scrape each tour listing page
+        for (const pageUrl of pagesToScrape) {
+          try {
+            const pageResponse = await fetch(pageUrl);
+            const pageHtml = await pageResponse.text();
+
+            // Use LLM to extract tour information from this page
+            const llmResponse = await invokeLLM({
+              messages: [
+                {
+                  role: "system",
+                  content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
               
 For each tour found, extract:
 - title: Tour title/name
@@ -97,17 +152,17 @@ For each tour found, extract:
 - days: Number of days (integer)
 - nights: Number of nights (integer)
 - price: Price in HKD (decimal number only, no currency symbol)
-- departureDate: Departure date (ISO format YYYY-MM-DD)
-- highlights: Tour highlights (string)
-- itinerary: Detailed itinerary (string)
+- departureDate: Departure date (ISO format YYYY-MM-DD, can be empty string if not found)
+- highlights: Tour highlights (string, can be empty)
+- itinerary: Detailed itinerary (string, can be empty)
 
 Return a JSON array of tour objects. If no tours found, return empty array.`,
-            },
-            {
-              role: "user",
-              content: `Extract tour information from this HTML:\n\n${html.slice(0, 50000)}`,
-            },
-          ],
+                },
+                {
+                  role: "user",
+                  content: `Extract tour information from this HTML:\n\n${pageHtml.slice(0, 50000)}`,
+                },
+              ],
           response_format: {
             type: "json_schema",
             json_schema: {
@@ -146,28 +201,32 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
               },
             },
           },
-        });
+            });
 
-        const content = llmResponse.choices[0]?.message?.content;
-        if (!content || typeof content !== 'string') {
-          throw new Error("No response from LLM");
+            const content = llmResponse.choices[0]?.message?.content;
+            if (content && typeof content === 'string') {
+              const parsedData = JSON.parse(content);
+              const pageTours = parsedData.tours || [];
+              allTours.push(...pageTours);
+            }
+          } catch (pageError: any) {
+            console.error(`Failed to scrape page ${pageUrl}:`, pageError.message);
+            // Continue with next page
+          }
         }
-
-        const parsedData = JSON.parse(content);
-        const tours = parsedData.tours || [];
 
         // Update job with results
         await updateScrapeJob(input.jobId, {
           status: "completed",
-          toursFound: tours.length,
-          rawData: JSON.stringify(tours),
+          toursFound: allTours.length,
+          rawData: JSON.stringify(allTours),
           completedAt: new Date(),
         });
 
         return {
           success: true,
-          toursFound: tours.length,
-          tours,
+          toursFound: allTours.length,
+          tours: allTours,
         };
       } catch (error: any) {
         // Update job with error
