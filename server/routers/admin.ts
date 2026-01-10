@@ -253,4 +253,45 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
       }
     }),
+
+  // Upload agency logo
+  uploadAgencyLogo: adminProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+        imageData: z.string(), // base64 encoded image
+        mimeType: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const { storagePut } = await import("../storage");
+        
+        // Convert base64 to buffer
+        const base64Data = input.imageData.replace(/^data:image\/\w+;base64,/, "");
+        const buffer = Buffer.from(base64Data, "base64");
+        
+        // Generate random suffix for security
+        const randomSuffix = Math.random().toString(36).substring(2, 15);
+        const extension = input.mimeType.split("/")[1] || "png";
+        const fileKey = `agency-logos/${input.agencyId}-${randomSuffix}.${extension}`;
+        
+        // Upload to S3
+        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        
+        // Update agency logoUrl in database
+        const { updateAgencyLogo } = await import("../db");
+        await updateAgencyLogo(input.agencyId, url);
+        
+        return {
+          success: true,
+          logoUrl: url,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Upload failed: ${error.message}`,
+        });
+      }
+    }),
 });

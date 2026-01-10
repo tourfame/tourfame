@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, like, lte, sql } from "drizzle-orm";
+import { eq, desc, asc, and, gte, lte, like, or, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { users, tours, agencies, scrapeJobs } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
@@ -214,6 +214,15 @@ export async function getAllAgencies() {
   if (!db) return [];
 
   return await db.select().from(agencies).orderBy(agencies.name);
+}
+
+export async function updateAgencyLogo(agencyId: number, logoUrl: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Note: logoUrl field added to schema but needs full migration
+  // Temporarily using raw SQL to update
+  await db.execute(sql`UPDATE agencies SET logoUrl = ${logoUrl} WHERE id = ${agencyId}`);
 }
 
 // ==================== Scrape Job Queries ====================

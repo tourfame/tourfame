@@ -140,41 +140,6 @@ export default function Home() {
         {/* Hero Section */}
         <HeroSection />
 
-        {/* Features Section */}
-        <section className="py-16 bg-secondary/30">
-          <div className="container">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <TrendingUp className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">即時價格比較</h3>
-                <p className="text-muted-foreground">
-                  比較多家旅行社價格，找到最優惠的旅行團方案
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <ShieldCheck className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">真實用戶評價</h3>
-                <p className="text-muted-foreground">
-                  查看經過驗證的真實評價，做出明智選擇
-                </p>
-              </div>
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <Award className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">精選優質團</h3>
-                <p className="text-muted-foreground">
-                  嚴選無購物、高評價旅行團，品質有保證
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Featured Tours Section */}
         <section className="py-16">
           <div className="container">
@@ -223,6 +188,41 @@ export default function Home() {
               {displayNoShoppingTours.map((tour) => (
                 <TourCard key={tour.id} tour={tour as any} />
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section - Moved before CTA */}
+        <section className="py-16 bg-secondary/30">
+          <div className="container">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+                  <TrendingUp className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">即時價格比較</h3>
+                <p className="text-muted-foreground">
+                  比較多家旅行社價格，找到最優惠的旅行團方案
+                </p>
+              </div>
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+                  <ShieldCheck className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">真實用戶評價</h3>
+                <p className="text-muted-foreground">
+                  查看經過驗證的真實評價，做出明智選擇
+                </p>
+              </div>
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+                  <Award className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">精選優質團</h3>
+                <p className="text-muted-foreground">
+                  嚴選無購物、高評價旅行團，品質有保證
+                </p>
+              </div>
             </div>
           </div>
         </section>

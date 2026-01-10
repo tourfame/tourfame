@@ -23,6 +23,7 @@ export const agencies = mysqlTable("agencies", {
   name: varchar("name", { length: 255 }).notNull(),
   nameEn: varchar("nameEn", { length: 255 }),
   logo: text("logo"),
+  logoUrl: text("logoUrl"),
   website: text("website"),
   phone: varchar("phone", { length: 50 }),
   email: varchar("email", { length: 320 }),
