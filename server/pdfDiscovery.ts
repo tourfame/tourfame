@@ -175,9 +175,13 @@ export async function discoverPDFsFromListing(
 
     // Extract tour detail links
     const tourLinks = await extractTourLinks(listingHtml, listingUrl);
-    console.log(`Found ${tourLinks.length} tour detail links`);
+    console.log(`Found ${tourLinks ? tourLinks.length : 0} tour detail links`);
 
     // Visit each detail page (limit to maxDetailPages)
+    if (!tourLinks || tourLinks.length === 0) {
+      console.log("No tour detail links found");
+      return allPdfLinks;
+    }
     const linksToVisit = tourLinks.slice(0, maxDetailPages);
     for (const tourLink of linksToVisit) {
       try {
@@ -191,10 +195,14 @@ export async function discoverPDFsFromListing(
 
         // Search for PDFs in detail page
         const detailPdfs = await searchPDFLinks(detailHtml, tourLink);
-        detailPdfs.forEach((pdf) => {
-          pdf.tourId = tourLink.split("/").pop();
-          allPdfLinks.push(pdf);
-        });
+        if (detailPdfs && detailPdfs.length > 0) {
+          detailPdfs.forEach((pdf) => {
+            if (tourLink) {
+              pdf.tourId = tourLink.split("/").pop();
+            }
+            allPdfLinks.push(pdf);
+          });
+        }
         console.log(`Found ${detailPdfs.length} PDFs in detail page ${tourLink}`);
 
         // Add delay to avoid overwhelming the server

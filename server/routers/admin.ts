@@ -101,14 +101,24 @@ export const adminRouter = router({
           console.log(`Detected listing page: ${job.url}`);
           const discoveredPdfs = await discoverPDFsFromListing(job.url, 5); // Limit to 5 detail pages
           
-          if (discoveredPdfs.length > 0) {
+          if (discoveredPdfs && discoveredPdfs.length > 0) {
             console.log(`Discovered ${discoveredPdfs.length} PDFs from listing page`);
             // Use the first PDF found
             const firstPdf = discoveredPdfs[0];
-            sourceUrl = firstPdf.url;
-            content = await extractTextFromPDF(firstPdf.url);
-            sourceType = "PDF (discovered)";
-            console.log(`Extracted text from discovered PDF, length: ${content.length}`);
+            if (firstPdf && firstPdf.url) {
+              sourceUrl = firstPdf.url;
+              content = await extractTextFromPDF(firstPdf.url);
+              sourceType = "PDF (discovered)";
+              console.log(`Extracted text from discovered PDF, length: ${content.length}`);
+            } else {
+              // Invalid PDF data, fallback to normal scraping
+              console.log("Invalid PDF data, using normal scraping");
+              const { smartScrape } = await import("../scraper");
+              const { html, method } = await smartScrape(job.url);
+              content = html;
+              sourceType = method;
+              console.log(`Scraped ${job.url} using ${method} method`);
+            }
           } else {
             // No PDFs found, fallback to normal scraping
             console.log("No PDFs found in listing page, using normal scraping");

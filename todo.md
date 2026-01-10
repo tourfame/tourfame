@@ -377,3 +377,11 @@
 - [x] 增加所有垂直按鈕之間的距離（space-y-4 → space-y-6）
 - [x] 測試圖片上傳和顯示功能
 - [x] 保存檢查點
+
+## 修復爬蟲執行錯誤（用戶反饋）
+- [x] 診斷 "Cannot read properties of undefined (reading '0')" 錯誤
+- [x] 檢查 executeScrape API 的代碼
+- [x] 檢查 PDF 發現功能的代碼
+- [x] 修復未定義變數的問題（添加 null 檢查）
+- [x] 測試爬蟲功能（網頁和 PDF）
+- [x] 保存檢查點
