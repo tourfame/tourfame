@@ -68,7 +68,7 @@ export default function Navbar() {
           {/* Right Side Actions */}
           <div className="hidden md:flex items-center space-x-4">
             <Link href="/tours">
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" onClick={() => window.scrollTo(0, 0)}>
                 <Search className="h-5 w-5" />
               </Button>
             </Link>
@@ -89,7 +89,7 @@ export default function Navbar() {
                   <DropdownMenuSeparator />
                   {user.role === "admin" && (
                     <>
-                      <DropdownMenuItem onClick={() => setLocation("/admin")}>
+                      <DropdownMenuItem onClick={() => { setLocation("/admin"); window.scrollTo(0, 0); }}>
                         管理後台
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
@@ -107,10 +107,10 @@ export default function Navbar() {
             ) : (
               <div className="flex items-center space-x-2">
                 <Link href="/login">
-                  <Button variant="ghost">登入</Button>
+                  <Button variant="ghost" onClick={() => window.scrollTo(0, 0)}>登入</Button>
                 </Link>
                 <Link href="/register">
-                  <Button variant="default">註冊</Button>
+                  <Button variant="default" onClick={() => window.scrollTo(0, 0)}>註冊</Button>
                 </Link>
               </div>
             )}
@@ -180,7 +180,7 @@ export default function Navbar() {
                       <Button
                         variant="outline"
                         className="w-full"
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
                       >
                         管理後台
                       </Button>
@@ -204,7 +204,7 @@ export default function Navbar() {
                     <Button
                       variant="outline"
                       className="w-full"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
                     >
                       登入
                     </Button>
@@ -212,7 +212,7 @@ export default function Navbar() {
                   <Link href="/register">
                     <Button
                       className="w-full"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
                     >
                       註冊
                     </Button>

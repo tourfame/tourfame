@@ -151,7 +151,7 @@ export default function Home() {
                 </p>
               </div>
               <Link href="/tours">
-                <Button variant="outline">查看全部</Button>
+                <Button variant="outline" onClick={() => window.scrollTo(0, 0)}>查看全部</Button>
               </Link>
             </div>
 
@@ -180,7 +180,7 @@ export default function Home() {
                 </p>
               </div>
               <Link href="/tours?tourType=pure_play">
-                <Button variant="outline">查看更多</Button>
+                <Button variant="outline" onClick={() => window.scrollTo(0, 0)}>查看更多</Button>
               </Link>
             </div>
 

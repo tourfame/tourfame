@@ -86,7 +86,7 @@ export default function Login() {
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               還沒有帳號？{" "}
-              <Link href="/register" className="text-primary hover:underline">
+              <Link href="/register" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
                 立即註冊
               </Link>
             </div>

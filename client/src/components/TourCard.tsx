@@ -165,7 +165,7 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
             </p>
           </div>
           <Link href={`/tours/${tour.id}`}>
-            <Button size="sm">查看詳情</Button>
+            <Button size="sm" onClick={() => window.scrollTo(0, 0)}>查看詳情</Button>
           </Link>
         </div>
 

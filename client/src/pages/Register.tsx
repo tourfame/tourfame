@@ -139,7 +139,7 @@ export default function Register() {
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               已有帳號？{" "}
-              <Link href="/login" className="text-primary hover:underline">
+              <Link href="/login" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
                 立即登入
               </Link>
             </div>
