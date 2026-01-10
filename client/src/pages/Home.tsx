@@ -125,8 +125,9 @@ export default function Home() {
   // Fetch real data from API
   const { data: featuredTours, isLoading: loadingFeatured } = trpc.tours.getFeatured.useQuery({ limit: 6 });
   const { data: noShoppingTours, isLoading: loadingNoShopping } = trpc.tours.getNoShopping.useQuery({ limit: 3 });
+  const { data: latestTours, isLoading: loadingLatest } = trpc.tours.search.useQuery({ limit: 6 });
   
-  const isLoading = loadingFeatured || loadingNoShopping;
+  const isLoading = loadingFeatured || loadingNoShopping || loadingLatest;
   
   // Use real data if available, otherwise fall back to mock data
   const displayFeaturedTours = featuredTours && featuredTours.length > 0 ? featuredTours : mockTours;
@@ -204,8 +205,41 @@ export default function Home() {
           </div>
         </section>
 
-        {/* No Shopping Tours Section */}
+        {/* Latest Tours Section */}
         <section className="py-16 bg-secondary/30">
+          <div className="container">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="mb-2">最新旅行團</h2>
+                <p className="text-muted-foreground">
+                  最新上架的旅行團，把握最新優惠
+                </p>
+              </div>
+              <Link href="/tours">
+                <Button variant="outline">查看全部</Button>
+              </Link>
+            </div>
+
+            {loadingLatest ? (
+              <div className="flex justify-center items-center py-20">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : latestTours && latestTours.tours && latestTours.tours.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {latestTours.tours.map((tour) => (
+                  <TourCard key={tour.id} tour={tour as any} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20 text-muted-foreground">
+                <p>暂無最新旅行團</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* No Shopping Tours Section */}
+        <section className="py-16">
           <div className="container">
             <div className="flex items-center justify-between mb-8">
               <div>

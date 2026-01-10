@@ -54,6 +54,7 @@ describe("admin API", () => {
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.admin.createScrapeJob({
+      name: "測試爬蟲任務",
       url: "https://example.com/tours",
     });
 

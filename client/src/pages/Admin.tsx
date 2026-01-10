@@ -18,6 +18,7 @@ export default function Admin() {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [selectedAgencyId, setSelectedAgencyId] = useState<string>("1");
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -92,11 +93,11 @@ export default function Admin() {
       return;
     }
 
-    // Add default values for import
+    // Use selected agency and LLM-extracted tourType
     const toursWithDefaults = scrapedTours.map((tour) => ({
       ...tour,
-      agencyId: 1, // Default agency, should be selected by user
-      tourType: "pure_play" as const,
+      agencyId: parseInt(selectedAgencyId),
+      tourType: tour.tourType || "budget", // Use LLM-extracted tourType, fallback to budget
     }));
 
     importMutation.mutate({
@@ -313,6 +314,22 @@ export default function Admin() {
               共找到 {scrapedTours.length} 個旅行團，確認後點擊導入
             </DialogDescription>
           </DialogHeader>
+
+          <div className="mb-4">
+            <Label htmlFor="agency-select">選擇旅行社</Label>
+            <Select value={selectedAgencyId} onValueChange={setSelectedAgencyId}>
+              <SelectTrigger id="agency-select" className="mt-2">
+                <SelectValue placeholder="選擇旅行社" />
+              </SelectTrigger>
+              <SelectContent>
+                {agencies?.map((agency) => (
+                  <SelectItem key={agency.id} value={agency.id.toString()}>
+                    {agency.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           <div className="space-y-4">
             {scrapedTours.map((tour, index) => (

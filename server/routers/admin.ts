@@ -129,8 +129,8 @@ Return absolute URLs only. If the URL is relative, prepend the base URL.`,
         );
         const tourPages = discoveryData.tourPages || [];
 
-        // Limit to first 5 pages to avoid excessive processing
-        const pagesToScrape = tourPages.slice(0, 5);
+        // Limit to first 10 pages to get more tours
+        const pagesToScrape = tourPages.slice(0, 10);
         const allTours: any[] = [];
 
         // Step 2: Scrape each tour listing page
@@ -155,12 +155,13 @@ For each tour found, extract:
 - departureDate: Departure date (optional, ISO format YYYY-MM-DD if available, otherwise empty string)
 - highlights: Tour highlights (optional, empty string if not available)
 - itinerary: Detailed itinerary (optional, empty string if not available)
+- tourType: Tour type (required, must be one of: pure_play, luxury, cruise, budget, family. Analyze the tour description and price to determine the type. If unclear, use budget)
 
 IMPORTANT: Only include tours you can actually extract from the HTML. Do not make up or guess information. If you cannot find clear tour information, return an empty array.`,
                 },
                 {
                   role: "user",
-                  content: `Extract tour information from this HTML:\n\n${pageHtml.slice(0, 50000)}`,
+                  content: `Extract tour information from this HTML:\n\n${pageHtml.slice(0, 100000)}`,
                 },
               ],
           response_format: {
@@ -184,6 +185,7 @@ IMPORTANT: Only include tours you can actually extract from the HTML. Do not mak
                         departureDate: { type: "string" },
                         highlights: { type: "string" },
                         itinerary: { type: "string" },
+                        tourType: { type: "string", enum: ["pure_play", "luxury", "cruise", "budget", "family"] },
                       },
                       required: [
                         "title",
@@ -191,6 +193,7 @@ IMPORTANT: Only include tours you can actually extract from the HTML. Do not mak
                         "days",
                         "nights",
                         "price",
+                        "tourType",
                       ],
                       additionalProperties: false,
                     },
