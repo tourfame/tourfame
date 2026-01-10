@@ -29,6 +29,7 @@ export const adminRouter = router({
       z.object({
         name: z.string(),
         url: z.string().url(),
+        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).default("asia"),
         agencyId: z.number().optional(),
       })
     )
@@ -36,6 +37,7 @@ export const adminRouter = router({
       const result = await createScrapeJob({
         name: input.name,
         url: input.url,
+        category: input.category,
         agencyId: input.agencyId,
         createdBy: ctx.user.id,
       });
@@ -313,6 +315,26 @@ IMPORTANT: Only include tours you can actually extract from the HTML. Do not mak
           message: `Import failed: ${error.message}`,
         });
       }
+    }),
+
+  // Update scrape job info
+  updateScrapeJobInfo: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        url: z.string().url().optional(),
+        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const updates: any = {};
+      if (input.name) updates.name = input.name;
+      if (input.url) updates.url = input.url;
+      if (input.category) updates.category = input.category;
+
+      await updateScrapeJob(input.id, updates);
+      return { success: true };
     }),
 
   // Delete scrape job

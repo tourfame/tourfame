@@ -215,6 +215,7 @@ export async function incrementTourViewCount(tourId: number) {
 export async function createScrapeJob(data: {
   name: string;
   url: string;
+  category?: "asia" | "long_haul" | "china_long_haul" | "guangdong";
   agencyId?: number;
   createdBy: number;
 }) {
@@ -224,6 +225,7 @@ export async function createScrapeJob(data: {
   const result = await db.insert(scrapeJobs).values({
     name: data.name,
     url: data.url,
+    category: data.category || "asia",
     agencyId: data.agencyId,
     createdBy: data.createdBy,
     status: "pending",
@@ -259,6 +261,9 @@ export async function getAllScrapeJobs(limit: number = 50) {
 export async function updateScrapeJob(
   id: number,
   data: {
+    name?: string;
+    url?: string;
+    category?: "asia" | "long_haul" | "china_long_haul" | "guangdong";
     status?: "pending" | "processing" | "completed" | "failed";
     toursFound?: number;
     toursImported?: number;

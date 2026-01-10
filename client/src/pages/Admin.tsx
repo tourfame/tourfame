@@ -15,20 +15,37 @@ import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Trash2 } from
 export default function Admin() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
+  const [category, setCategory] = useState<"asia" | "long_haul" | "china_long_haul" | "guangdong">("asia");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingJob, setEditingJob] = useState<any>(null);
+  const [editName, setEditName] = useState("");
+  const [editUrl, setEditUrl] = useState("");
+  const [editCategory, setEditCategory] = useState<"asia" | "long_haul" | "china_long_haul" | "guangdong">("asia");
   const [selectedAgencyId, setSelectedAgencyId] = useState<string>("1");
 
-  const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
+  const { data: allJobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
+  
+  // Filter jobs by category
+  const jobs = allJobs?.filter((job: any) => 
+    categoryFilter === "all" || job.category === categoryFilter
+  );
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
-    onSuccess: () => {
-      toast.success("爬蟲任務已創建");
+    onSuccess: (data) => {
+      toast.success("爬蟲任務已創建，正在執行...");
       setName("");
       setUrl("");
+      setCategory("asia");
       refetchJobs();
+      // 自動執行爬蟲
+      if (data.jobId) {
+        executeMutation.mutate({ jobId: data.jobId });
+      }
     },
     onError: (error) => {
       toast.error(`創建失敗: ${error.message}`);
@@ -69,6 +86,18 @@ export default function Admin() {
     },
   });
 
+  const updateJobMutation = trpc.admin.updateScrapeJobInfo.useMutation({
+    onSuccess: () => {
+      toast.success("任務已更新");
+      setShowEditDialog(false);
+      setEditingJob(null);
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`更新失敗: ${error.message}`);
+    },
+  });
+
   const handleCreateJob = () => {
     if (!name) {
       toast.error("請輸入名稱");
@@ -79,7 +108,7 @@ export default function Admin() {
       return;
     }
 
-    createJobMutation.mutate({ name, url });
+    createJobMutation.mutate({ name, url, category });
   };
 
   const handleExecute = (jobId: number) => {
@@ -103,6 +132,33 @@ export default function Admin() {
     importMutation.mutate({
       jobId: selectedJobId,
       tours: toursWithDefaults,
+    });
+  };
+
+  const handleEdit = (job: any) => {
+    setEditingJob(job);
+    setEditName(job.name);
+    setEditUrl(job.url);
+    setEditCategory(job.category || "asia");
+    setShowEditDialog(true);
+  };
+
+  const handleUpdate = () => {
+    if (!editingJob) return;
+    if (!editName) {
+      toast.error("請輸入名稱");
+      return;
+    }
+    if (!editUrl) {
+      toast.error("請輸入網站URL");
+      return;
+    }
+
+    updateJobMutation.mutate({
+      id: editingJob.id,
+      name: editName,
+      url: editUrl,
+      category: editCategory,
     });
   };
 
@@ -163,11 +219,24 @@ export default function Admin() {
                 <Label htmlFor="name">名稱</Label>
                 <Input
                   id="name"
-                  placeholder="例如：永安旅遊、康泰旅行社"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="mt-2"
                 />
+              </div>
+              <div>
+                <Label htmlFor="category">頁面標籤類別</Label>
+                <Select value={category} onValueChange={(value: any) => setCategory(value)}>
+                  <SelectTrigger id="category" className="mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="asia">亞洲</SelectItem>
+                    <SelectItem value="long_haul">長線</SelectItem>
+                    <SelectItem value="china_long_haul">中國長線</SelectItem>
+                    <SelectItem value="guangdong">廣東省</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
@@ -210,6 +279,45 @@ export default function Admin() {
             <CardDescription>查看所有爬蟲任務的狀態</CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Category Filter Tabs */}
+            <div className="flex gap-2 mb-6">
+              <Button
+                variant={categoryFilter === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("all")}
+              >
+                全部
+              </Button>
+              <Button
+                variant={categoryFilter === "asia" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("asia")}
+              >
+                亞洲
+              </Button>
+              <Button
+                variant={categoryFilter === "long_haul" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("long_haul")}
+              >
+                長線
+              </Button>
+              <Button
+                variant={categoryFilter === "china_long_haul" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("china_long_haul")}
+              >
+                中國長線
+              </Button>
+              <Button
+                variant={categoryFilter === "guangdong" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("guangdong")}
+              >
+                廣東省
+              </Button>
+            </div>
+
             {!jobs || jobs.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
                 還沒有任何爬蟲任務
@@ -220,6 +328,7 @@ export default function Admin() {
                   <TableRow>
                     <TableHead>ID</TableHead>
                     <TableHead>名稱</TableHead>
+                    <TableHead>類別</TableHead>
                     <TableHead>URL</TableHead>
                     <TableHead>狀態</TableHead>
                     <TableHead>找到</TableHead>
@@ -234,6 +343,14 @@ export default function Admin() {
                       <TableCell>{job.id}</TableCell>
                       <TableCell>
                         <span className="font-medium">{job.name}</span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {job.category === "asia" && "亞洲"}
+                          {job.category === "long_haul" && "長線"}
+                          {job.category === "china_long_haul" && "中國長線"}
+                          {job.category === "guangdong" && "廣東省"}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <a
@@ -256,6 +373,13 @@ export default function Admin() {
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEdit(job)}
+                          >
+                            編輯
+                          </Button>
                           {job.status === "pending" && (
                             <Button
                               size="sm"
@@ -304,6 +428,69 @@ export default function Admin() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>編輯爬蟲任務</DialogTitle>
+            <DialogDescription>
+              修改任務的名稱、網址和類別
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-name">名稱</Label>
+              <Input
+                id="edit-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="mt-2"
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-category">頁面標籤類別</Label>
+              <Select value={editCategory} onValueChange={(value: any) => setEditCategory(value)}>
+                <SelectTrigger id="edit-category" className="mt-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="asia">亞洲</SelectItem>
+                  <SelectItem value="long_haul">長線</SelectItem>
+                  <SelectItem value="china_long_haul">中國長線</SelectItem>
+                  <SelectItem value="guangdong">廣東省</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="edit-url">網站URL</Label>
+              <Input
+                id="edit-url"
+                value={editUrl}
+                onChange={(e) => setEditUrl(e.target.value)}
+                className="mt-2"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 mt-6">
+            <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+              取消
+            </Button>
+            <Button onClick={handleUpdate} disabled={updateJobMutation.isPending}>
+              {updateJobMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  更新中...
+                </>
+              ) : (
+                "保存"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Import Dialog */}
       <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>

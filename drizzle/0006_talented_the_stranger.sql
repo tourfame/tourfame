@@ -1,0 +1,1 @@
+ALTER TABLE `scrape_jobs` ADD `category` enum('asia','long_haul','china_long_haul','guangdong') DEFAULT 'asia' NOT NULL;
