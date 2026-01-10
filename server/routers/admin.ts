@@ -83,31 +83,15 @@ export const adminRouter = router({
 
         let content: string;
         let sourceType: string;
-        let pdfUrl: string | null = null;
+        let sourceUrl: string | null = null;
 
         // Check if URL is a PDF file
         const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");
         
         if (isPDFUrl(job.url)) {
-          // Download PDF and upload to S3 for preview
+          // Extract text from PDF (no upload at this stage)
           console.log(`Detected PDF URL: ${job.url}`);
-          
-          // Download PDF
-          const pdfResponse = await fetch(job.url);
-          if (!pdfResponse.ok) {
-            throw new Error(`Failed to download PDF: ${pdfResponse.statusText}`);
-          }
-          const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
-          console.log(`Downloaded PDF, size: ${pdfBuffer.length} bytes`);
-          
-          // Upload to S3
-          const { storagePut } = await import("../storage");
-          const pdfKey = `scrape-jobs/${input.jobId}/${Date.now()}.pdf`;
-          const uploadResult = await storagePut(pdfKey, pdfBuffer, "application/pdf");
-          pdfUrl = uploadResult.url;
-          console.log(`Uploaded PDF to S3: ${pdfUrl}`);
-          
-          // Extract text from PDF
+          sourceUrl = job.url; // Save original PDF URL for on-demand upload
           content = await extractTextFromPDF(job.url);
           sourceType = "PDF";
           console.log(`Extracted text from PDF, length: ${content.length}`);
@@ -197,7 +181,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           status: "completed",
           toursFound: tours.length,
           rawData: JSON.stringify(tours),
-          pdfUrl: pdfUrl,
+          sourceUrl: sourceUrl, // Save original PDF URL (not uploaded yet)
           completedAt: new Date(),
         });
 
@@ -380,6 +364,73 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: `Upload failed: ${error.message}`,
+        });
+      }
+    }),
+
+  // Upload PDF for preview (on-demand)
+  uploadPdfForPreview: adminProcedure
+    .input(
+      z.object({
+        jobId: z.number(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const job = await getScrapeJobById(input.jobId);
+        if (!job) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Job not found",
+          });
+        }
+
+        // Check if already uploaded
+        if (job.pdfUrl) {
+          return {
+            success: true,
+            pdfUrl: job.pdfUrl,
+            alreadyUploaded: true,
+          };
+        }
+
+        // Check if sourceUrl exists (PDF)
+        if (!job.sourceUrl) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "No PDF source URL found",
+          });
+        }
+
+        // Download PDF
+        console.log(`Downloading PDF from: ${job.sourceUrl}`);
+        const pdfResponse = await fetch(job.sourceUrl);
+        if (!pdfResponse.ok) {
+          throw new Error(`Failed to download PDF: ${pdfResponse.statusText}`);
+        }
+        const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+        console.log(`Downloaded PDF, size: ${pdfBuffer.length} bytes`);
+
+        // Upload to S3
+        const { storagePut } = await import("../storage");
+        const pdfKey = `scrape-jobs/${input.jobId}/${Date.now()}.pdf`;
+        const uploadResult = await storagePut(pdfKey, pdfBuffer, "application/pdf");
+        console.log(`Uploaded PDF to S3: ${uploadResult.url}`);
+
+        // Update job with PDF URL
+        await updateScrapeJob(input.jobId, {
+          pdfUrl: uploadResult.url,
+        });
+
+        return {
+          success: true,
+          pdfUrl: uploadResult.url,
+          alreadyUploaded: false,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `PDF upload failed: ${error.message}`,
         });
       }
     }),

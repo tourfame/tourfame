@@ -85,10 +85,21 @@ export default function Admin() {
       toast.success(`成功導入 ${data.imported} 個旅行團`);
       setShowImportDialog(false);
       setScrapedTours([]);
+      setSelectedJobId(null);
       refetchJobs();
     },
     onError: (error) => {
       toast.error(`導入失敗: ${error.message}`);
+    },
+  });
+
+  const uploadPdfMutation = trpc.admin.uploadPdfForPreview.useMutation({
+    onSuccess: () => {
+      // Refetch jobs to get updated pdfUrl
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`PDF 上傳失敗: ${error.message}`);
     },
   });
 
@@ -628,9 +639,20 @@ export default function Admin() {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {
+                              onClick={async () => {
                                 setSelectedJobId(job.id);
                                 setScrapedTours(JSON.parse(job.rawData!));
+                                
+                                // If sourceUrl exists but no pdfUrl, upload PDF on-demand
+                                if (job.sourceUrl && !job.pdfUrl) {
+                                  try {
+                                    await uploadPdfMutation.mutateAsync({ jobId: job.id });
+                                  } catch (error) {
+                                    console.error('Failed to upload PDF:', error);
+                                    // Still show dialog even if upload fails
+                                  }
+                                }
+                                
                                 setShowImportDialog(true);
                               }}
                             >

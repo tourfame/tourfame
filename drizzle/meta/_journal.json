@@ -50,6 +50,13 @@
       "when": 1768059453604,
       "tag": "0006_lumpy_amphibian",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1768077321253,
+      "tag": "0007_dashing_cobalt_man",
+      "breakpoints": true
     }
   ]
 }

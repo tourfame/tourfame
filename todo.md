@@ -342,3 +342,12 @@
 - [x] 添加 S3 文件刪除函數到 storage.ts（發現 API 不支持，改為清空 URL）
 - [x] 測試完整流程（抓取 PDF → 預覽 → 導入 → 清空 URL）
 - [x] 保存檢查點
+
+## 改為按需下載 PDF（用戶需求）
+- [x] 修改 executeScrape API，移除 PDF 自動上傳邏輯
+- [x] 在 scrapeJobs 表添加 sourceUrl 欄位存儲原始 PDF URL
+- [x] 創建新的 uploadPdfForPreview API，按需上傳 PDF 到 S3
+- [x] 修改前端「查看結果」按鈕，點擊時先檢查是否有 pdfUrl
+- [x] 如果沒有 pdfUrl 但有 sourceUrl（PDF），則調用上傳 API
+- [x] 測試完整流程（抓取不上傳 → 點擊查看時上傳 → 預覽 → 導入清空）
+- [x] 保存檢查點

@@ -368,6 +368,7 @@ export async function updateScrapeJob(
     toursImported?: number;
     errorMessage?: string;
     rawData?: string;
+    sourceUrl?: string | null;
     pdfUrl?: string | null;
     completedAt?: Date;
   }
