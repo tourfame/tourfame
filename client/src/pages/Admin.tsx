@@ -21,6 +21,8 @@ export default function Admin() {
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [selectedAgencyForImport, setSelectedAgencyForImport] = useState<number | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -79,6 +81,62 @@ export default function Admin() {
       toast.error(`導入失敗: ${error.message}`);
     },
   });
+
+  const uploadLogoMutation = trpc.admin.uploadAgencyLogo.useMutation({
+    onSuccess: (data) => {
+      toast.success("旅行社Logo上傳成功");
+      setLogoFile(null);
+      setLogoPreview(null);
+    },
+    onError: (error) => {
+      toast.error(`上傳失敗: ${error.message}`);
+    },
+  });
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("請選擇圖片檔案");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("圖片大小不能超過5MB");
+      return;
+    }
+
+    setLogoFile(file);
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setLogoPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadLogo = async () => {
+    if (!logoFile || !agencyId) {
+      toast.error("請選擇旅行社和圖片");
+      return;
+    }
+
+    // Convert file to base64
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = (reader.result as string).split(",")[1];
+      uploadLogoMutation.mutate({
+        agencyId,
+        imageData: base64,
+        mimeType: logoFile.type,
+      });
+    };
+    reader.readAsDataURL(logoFile);
+  };
 
   const handleCreateJob = () => {
     if (!url) {
@@ -188,6 +246,54 @@ export default function Admin() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
+              {/* Logo Upload Section */}
+              <div>
+                <Label htmlFor="logo-upload">旅行社Logo（可選）</Label>
+                <div className="mt-2 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <Input
+                      id="logo-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoChange}
+                      className="flex-1"
+                    />
+                    {logoFile && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleUploadLogo}
+                        disabled={!agencyId || uploadLogoMutation.isPending}
+                      >
+                        {uploadLogoMutation.isPending ? (
+                          <>
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                            上傳中...
+                          </>
+                        ) : (
+                          "上傳Logo"
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                  {logoPreview && (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={logoPreview}
+                        alt="Logo preview"
+                        className="h-16 w-16 object-contain border rounded"
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        {logoFile?.name}
+                      </p>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    請先選擇旅行社，再上傳Logo（支持JPG/PNG，最大5MB）
+                  </p>
+                </div>
+              </div>
+
               <div>
                 <Label htmlFor="agency">旅行社</Label>
                 <Select
