@@ -20,7 +20,7 @@ export default function Admin() {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
-  const [selectedAgencyForImport, setSelectedAgencyForImport] = useState<number | null>(null);
+
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
@@ -52,11 +52,15 @@ export default function Admin() {
   }) : [];
 
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
-    onSuccess: () => {
-      toast.success("爬蟲任務已創建");
+    onSuccess: (data) => {
+      toast.success("爬蟲任務已創建，正在執行爬取...");
       setUrl("");
       setAgencyId(null);
       refetchJobs();
+      // Auto-execute the scrape job
+      if (data.jobId) {
+        handleExecute(data.jobId);
+      }
     },
     onError: (error) => {
       toast.error(`創建失敗: ${error.message}`);
@@ -222,15 +226,17 @@ export default function Admin() {
       return;
     }
 
-    if (!selectedAgencyForImport) {
-      toast.error("請選擇旅行社");
+    // Get agency ID from the job
+    const job = jobs?.find(j => j.id === selectedJobId);
+    if (!job || !job.agencyId) {
+      toast.error("找不到任務的旅行社資訊");
       return;
     }
 
     // Add agency ID and tour type from scraped data
     const toursWithDefaults = scrapedTours.map((tour) => ({
       ...tour,
-      agencyId: selectedAgencyForImport,
+      agencyId: job.agencyId,
       tourType: tour.tourType || "pure_play" as const,
     }));
 
@@ -807,25 +813,6 @@ export default function Admin() {
           </DialogHeader>
 
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="import-agency">選擇旅行社</Label>
-              <Select
-                value={selectedAgencyForImport?.toString() || ""}
-                onValueChange={(value) => setSelectedAgencyForImport(Number(value))}
-              >
-                <SelectTrigger className="mt-2">
-                  <SelectValue placeholder="選擇旅行社" />
-                </SelectTrigger>
-                <SelectContent>
-                  {sortedAgencies.map((agency) => (
-                    <SelectItem key={agency.id} value={agency.id.toString()}>
-                      {agency.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             {scrapedTours.map((tour, index) => (
               <Card key={index}>
                 <CardHeader>
