@@ -222,6 +222,10 @@ export async function createScrapeJob(data: {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  // Set next execution to 24 hours from now
+  const now = new Date();
+  const nextExecution = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
   const result = await db.insert(scrapeJobs).values({
     name: data.name,
     url: data.url,
@@ -229,6 +233,8 @@ export async function createScrapeJob(data: {
     agencyId: data.agencyId,
     createdBy: data.createdBy,
     status: "pending",
+    scheduleEnabled: true,
+    nextExecutionAt: nextExecution,
   });
 
   return result;
@@ -269,6 +275,9 @@ export async function updateScrapeJob(
     toursImported?: number;
     errorMessage?: string;
     rawData?: string;
+    scheduleEnabled?: boolean;
+    lastExecutedAt?: Date;
+    nextExecutionAt?: Date;
     completedAt?: Date;
   }
 ) {

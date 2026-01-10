@@ -290,6 +290,9 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   toursImported: int("toursImported").default(0).notNull(),
   errorMessage: text("errorMessage"),
   rawData: text("rawData"), // JSON string of scraped data
+  scheduleEnabled: boolean("scheduleEnabled").default(true).notNull(), // Enable 24-hour auto-execution
+  lastExecutedAt: timestamp("lastExecutedAt"), // Last execution time
+  nextExecutionAt: timestamp("nextExecutionAt"), // Next scheduled execution time
   createdBy: int("createdBy").notNull().references(() => users.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   completedAt: timestamp("completedAt"),

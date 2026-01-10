@@ -50,6 +50,13 @@
       "when": 1768046798851,
       "tag": "0006_talented_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1768047352403,
+      "tag": "0007_perpetual_karma",
+      "breakpoints": true
     }
   ]
 }

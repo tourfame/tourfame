@@ -242,3 +242,17 @@
 - [x] 實現編輯任務的API和UI對話框
 - [ ] 將「執行」按鈕改為「暫停」按鈕（用於暫停正在執行的任務）
 - [ ] 實現暫停任務的API邏輯（需要確認具體需求）
+
+## 定時自動爬蟲功能（用戶反饋）
+- [x] 在數據庫schema添加scheduleEnabled和lastExecutedAt欄位
+- [x] 在數據庫schema添加nextExecutionAt欄位用於顯示下次執行時間
+- [x] 安裝node-cron套件
+- [x] 實現定時任務檢查器（每小時檢查一次）
+- [x] 實現自動執行爬蟲的邏輯（距離上次執行超過24小時）
+- [x] 在任務列表顯示「下次執行時間」
+- [x] 在任務列表顯示「排程狀態」（啟用/停用）
+- [x] 更新createScrapeJob預設啟用排程
+- [x] 執行完成後更新lastExecutedAt和nextExecutionAt
+- [x] 將executeScrape邏輯提取為獨立函數供scheduler調用
+- [x] 在server啟動時初始化scheduler
+- [ ] 添加「啟用/停用排程」按鈕（可選）

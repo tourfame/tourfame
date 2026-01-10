@@ -333,7 +333,8 @@ export default function Admin() {
                     <TableHead>狀態</TableHead>
                     <TableHead>找到</TableHead>
                     <TableHead>已導入</TableHead>
-                    <TableHead>創建時間</TableHead>
+                    <TableHead>下次執行</TableHead>
+                    <TableHead>排程</TableHead>
                     <TableHead>操作</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -369,7 +370,23 @@ export default function Admin() {
                       <TableCell>{job.toursFound}</TableCell>
                       <TableCell>{job.toursImported}</TableCell>
                       <TableCell>
-                        {new Date(job.createdAt).toLocaleString("zh-HK")}
+                        {job.nextExecutionAt ? (
+                          <span className="text-sm">
+                            {new Date(job.nextExecutionAt).toLocaleString("zh-HK", {
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-sm">未設定</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={job.scheduleEnabled ? "default" : "secondary"}>
+                          {job.scheduleEnabled ? "啟用" : "停用"}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2">
