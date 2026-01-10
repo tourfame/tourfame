@@ -95,11 +95,9 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
 
       <CardContent className="p-4">
         <Link href={`/tours/${tour.id}`}>
-          <a>
-            <h3 className="font-semibold text-lg mb-2 line-clamp-2 hover:text-primary transition-colors">
-              {tour.title}
-            </h3>
-          </a>
+          <h3 className="font-semibold text-lg mb-2 line-clamp-2 hover:text-primary transition-colors cursor-pointer">
+            {tour.title}
+          </h3>
         </Link>
 
         {/* Agency */}
