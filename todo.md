@@ -361,3 +361,10 @@
 - [x] 前端添加「自動搜索 PDF」選項（不需要，後端自動偵測）
 - [x] 測試東瀛遊網站的 PDF 發現功能（單元測試通過）
 - [x] 保存檢查點
+
+## 修復預覽對話框 imageUrl 驗證錯誤（用戶反饋）
+- [x] 診斷問題來源（LLM 解析返回的 imageUrl 為 null）
+- [x] 修復 executeScrape API 的 LLM 解析 schema
+- [x] 確保 imageUrl 欄位標記為可選（nullable）
+- [x] 測試預覽對話框是否正常顯示
+- [x] 保存檢查點
