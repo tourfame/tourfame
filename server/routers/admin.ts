@@ -138,6 +138,9 @@ export const adminRouter = router({
         }
 
         // Use LLM to extract tour information
+        console.log(`[Scraper] Calling LLM to extract tour information from ${sourceType}`);
+        console.log(`[Scraper] Content length: ${content.length} characters`);
+        
         const llmResponse = await invokeLLM({
           messages: [
             {
@@ -182,7 +185,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         departureDate: { type: "string" },
                         highlights: { type: "string" },
                         itinerary: { type: "string" },
-                        imageUrl: { type: ["string", "null"] },
+                        imageUrl: { type: "string", description: "Image URL or empty string if not available" },
                       },
                       required: [
                         "title",
@@ -190,7 +193,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         "days",
                         "nights",
                         "price",
-                        "imageUrl",
                       ],
                       additionalProperties: false,
                     },
@@ -204,7 +206,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
 
         // Safely access LLM response with detailed error messages
+        console.log(`[Scraper] LLM response received:`, JSON.stringify(llmResponse, null, 2));
+        
         if (!llmResponse || !llmResponse.choices) {
+          console.error(`[Scraper] Invalid LLM response:`, llmResponse);
           throw new Error("LLM response is undefined or has no choices");
         }
         if (!llmResponse.choices[0]) {

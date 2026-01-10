@@ -424,3 +424,14 @@
 - [x] 添加空值檢查和詳細錯誤訊息
 - [x] 重啟服務器應用更新
 - [x] 保存檢查點
+
+## 修復 LLM API 調用返回空回應（用戶反饋）
+- [x] 檢查 LLM API 調用配置
+- [x] 檢查 invokeLLM 函數實現
+- [x] 添加更詳細的日誌記錄
+- [x] 發現問題：JSON schema 中 imageUrl 的類型定義不被 API 支持
+- [x] 修復 imageUrl 類型從 { type: ["string", "null"] } 改為 { type: "string" }
+- [x] 移除 imageUrl 從 required 數組中
+- [x] 重啟服務器
+- [x] 測試爬蟲執行
+- [x] 保存檢查點
