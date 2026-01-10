@@ -29,7 +29,7 @@ export const adminRouter = router({
         name: z.string(),
         url: z.string().url(),
         agencyId: z.number(),
-        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
+        category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -320,7 +320,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         name: z.string().optional(),
         url: z.string().url().optional(),
         agencyId: z.number().optional(),
-        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
+        category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
     )
     .mutation(async ({ input }) => {

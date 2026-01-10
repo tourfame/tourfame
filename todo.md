@@ -404,3 +404,10 @@
 - [x] 添加 grid grid-cols-2 gap-3 佈局實現並排
 - [x] 測試移動端顯示效果
 - [x] 保存檢查點
+
+## 修復後端 API category Zod schema（用戶反饋）
+- [x] 找到 createScrapeJob API 的 Zod schema
+- [x] 在 category 枚舉中添加 "japan" 選項
+- [x] 重啟服務器確保更新生效
+- [x] 測試創建日本分類的任務
+- [x] 保存檢查點
