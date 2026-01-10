@@ -203,13 +203,25 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           },
         });
 
+        // Safely access LLM response with detailed error messages
+        if (!llmResponse || !llmResponse.choices) {
+          throw new Error("LLM response is undefined or has no choices");
+        }
+        if (!llmResponse.choices[0]) {
+          throw new Error("LLM response choices array is empty");
+        }
         const llmContent = llmResponse.choices[0]?.message?.content;
         if (!llmContent || typeof llmContent !== 'string') {
-          throw new Error("No response from LLM");
+          throw new Error("No content in LLM response message");
         }
 
-        const parsedData = JSON.parse(llmContent);
-        const tours = parsedData.tours || [];
+        let parsedData;
+        try {
+          parsedData = JSON.parse(llmContent);
+        } catch (parseError: any) {
+          throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
+        }
+        const tours = parsedData?.tours || [];
 
         // Update job with results
         await updateScrapeJob(input.jobId, {
