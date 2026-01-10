@@ -84,7 +84,7 @@ export default function Admin() {
 
   const uploadLogoMutation = trpc.admin.uploadAgencyLogo.useMutation({
     onSuccess: (data) => {
-      toast.success("旅行社Logo上傳成功");
+      toast.success("旅行團圖片上傳成功");
       setLogoFile(null);
       setLogoPreview(null);
     },
@@ -248,7 +248,7 @@ export default function Admin() {
             <div className="space-y-4">
               {/* Logo Upload Section */}
               <div>
-                <Label htmlFor="logo-upload">旅行社Logo（可選）</Label>
+                <Label htmlFor="logo-upload">旅行團圖片（可選）</Label>
                 <div className="mt-2 space-y-3">
                   <div className="flex items-center gap-3">
                     <Input
@@ -271,7 +271,7 @@ export default function Admin() {
                             上傳中...
                           </>
                         ) : (
-                          "上傳Logo"
+                          "上傳"
                         )}
                       </Button>
                     )}
@@ -289,7 +289,7 @@ export default function Admin() {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    請先選擇旅行社，再上傳Logo（支持JPG/PNG，最大5MB）
+                    請先選擇旅行社，再上傳圖片（支持JPG/PNG，最大5MB）
                   </p>
                 </div>
               </div>
@@ -312,6 +312,46 @@ export default function Admin() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Category Selection */}
+              <div>
+                <Label>分類</Label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={category === "asia" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCategory("asia")}
+                  >
+                    亞洲
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "long_haul" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCategory("long_haul")}
+                  >
+                    長線
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "guangdong" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCategory("guangdong")}
+                  >
+                    廣東省
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "china_long_haul" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCategory("china_long_haul")}
+                  >
+                    中國長線
+                  </Button>
+                </div>
+              </div>
+
               <div>
                 <Label htmlFor="url">網站URL</Label>
                 <Input
@@ -348,6 +388,49 @@ export default function Admin() {
           <CardHeader>
             <CardTitle>爬蟲任務列表</CardTitle>
             <CardDescription>查看所有爬蟲任務的狀態</CardDescription>
+            {/* Category Filter Tabs */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant={categoryFilter === null ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter(null)}
+              >
+                全部
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "asia" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("asia")}
+              >
+                亞洲
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "long_haul" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("long_haul")}
+              >
+                長線
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "guangdong" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("guangdong")}
+              >
+                廣東省
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "china_long_haul" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("china_long_haul")}
+              >
+                中國長線
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {!jobs || jobs.length === 0 ? (
@@ -368,7 +451,9 @@ export default function Admin() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {jobs.map((job) => (
+                  {jobs
+                    .filter((job) => categoryFilter === null || job.category === categoryFilter)
+                    .map((job) => (
                     <TableRow key={job.id}>
                       <TableCell>{job.id}</TableCell>
                       <TableCell>
