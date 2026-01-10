@@ -7,119 +7,7 @@ import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 
-// Mock data for demonstration
-const mockTours = [
-  {
-    id: 1,
-    title: "東京富士山溫泉美食5日遊",
-    destination: "日本東京",
-    days: 5,
-    nights: 4,
-    price: "5,999",
-    originalPrice: "7,999",
-    rating: "4.8",
-    reviewCount: 156,
-    availableSeats: 12,
-    isNoShopping: true,
-    isVerified: true,
-    tourType: "pure_play",
-    agencyName: "永安旅遊",
-    tags: ["導遊好", "酒店優質", "行程豐富"],
-    departureDate: new Date("2026-02-15"),
-  },
-  {
-    id: 2,
-    title: "首爾明洞購物美食4日遊",
-    destination: "韓國首爾",
-    days: 4,
-    nights: 3,
-    price: "3,999",
-    originalPrice: "4,999",
-    rating: "4.6",
-    reviewCount: 203,
-    availableSeats: 8,
-    isNoShopping: false,
-    isVerified: true,
-    tourType: "budget",
-    agencyName: "康泰旅行社",
-    tags: ["性價比高", "購物天堂"],
-    departureDate: new Date("2026-02-20"),
-  },
-  {
-    id: 3,
-    title: "台北阿里山日月潭5日深度遊",
-    destination: "台灣台北",
-    days: 5,
-    nights: 4,
-    price: "4,599",
-    originalPrice: null,
-    rating: "4.9",
-    reviewCount: 89,
-    availableSeats: 15,
-    isNoShopping: true,
-    isVerified: true,
-    tourType: "pure_play",
-    agencyName: "縱橫遊",
-    tags: ["無強迫購物", "風景優美", "文化體驗"],
-    departureDate: new Date("2026-03-01"),
-  },
-  {
-    id: 4,
-    title: "曼谷芭堤雅沙美島豪華5日遊",
-    destination: "泰國曼谷",
-    days: 5,
-    nights: 4,
-    price: "4,299",
-    originalPrice: "5,299",
-    rating: "4.7",
-    reviewCount: 178,
-    availableSeats: 20,
-    isNoShopping: false,
-    isVerified: true,
-    tourType: "luxury",
-    agencyName: "東瀛遊",
-    tags: ["海島度假", "五星酒店"],
-    departureDate: new Date("2026-02-25"),
-  },
-  {
-    id: 5,
-    title: "沖繩美麗海水族館親子4日遊",
-    destination: "日本沖繩",
-    days: 4,
-    nights: 3,
-    price: "6,299",
-    originalPrice: null,
-    rating: "4.8",
-    reviewCount: 124,
-    availableSeats: 10,
-    isNoShopping: true,
-    isVerified: true,
-    tourType: "family",
-    agencyName: "永安旅遊",
-    tags: ["親子友善", "海洋主題", "輕鬆行程"],
-    departureDate: new Date("2026-03-10"),
-  },
-  {
-    id: 6,
-    title: "北海道雪祭溫泉美食6日遊",
-    destination: "日本北海道",
-    days: 6,
-    nights: 5,
-    price: "8,999",
-    originalPrice: "10,999",
-    rating: "4.9",
-    reviewCount: 267,
-    availableSeats: 5,
-    isNoShopping: true,
-    isVerified: true,
-    tourType: "luxury",
-    agencyName: "康泰旅行社",
-    tags: ["冬季限定", "溫泉體驗", "美食之旅"],
-    departureDate: new Date("2026-02-18"),
-  },
-];
 
-const mockNoShoppingTours = mockTours.filter((tour: any) => tour.isNoShopping).slice(0, 3);
 
 export default function Home() {
   // Fetch real data from API
@@ -128,9 +16,9 @@ export default function Home() {
   
   const isLoading = loadingFeatured || loadingNoShopping;
   
-  // Use real data if available, otherwise fall back to mock data
-  const displayFeaturedTours = featuredTours && featuredTours.length > 0 ? featuredTours : mockTours;
-  const displayNoShoppingTours = noShoppingTours && noShoppingTours.length > 0 ? noShoppingTours : mockNoShoppingTours;
+  // Only use real data from database
+  const displayFeaturedTours = featuredTours || [];
+  const displayNoShoppingTours = noShoppingTours || [];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -159,6 +47,11 @@ export default function Home() {
               <div className="flex justify-center items-center py-20">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
+            ) : displayFeaturedTours.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-muted-foreground text-lg mb-2">暂無旅行團資訊</p>
+                <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {displayFeaturedTours.map((tour: any) => (
@@ -184,11 +77,18 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayNoShoppingTours.map((tour: any) => (
-                <TourCard key={tour.id} tour={tour as any} />
-              ))}
-            </div>
+            {displayNoShoppingTours.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-muted-foreground text-lg mb-2">暂無無購物團資訊</p>
+                <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {displayNoShoppingTours.map((tour: any) => (
+                  <TourCard key={tour.id} tour={tour as any} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
