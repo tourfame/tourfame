@@ -7,6 +7,7 @@ import {
   getAllScrapeJobs,
   updateScrapeJob,
   bulkInsertTours,
+  deleteScrapeJob,
 } from "../db";
 import { invokeLLM } from "../_core/llm";
 
@@ -26,12 +27,14 @@ export const adminRouter = router({
   createScrapeJob: adminProcedure
     .input(
       z.object({
+        name: z.string(),
         url: z.string().url(),
         agencyId: z.number().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
       const result = await createScrapeJob({
+        name: input.name,
         url: input.url,
         agencyId: input.agencyId,
         createdBy: ctx.user.id,
@@ -248,5 +251,13 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           message: `Import failed: ${error.message}`,
         });
       }
+    }),
+
+  // Delete scrape job
+  deleteScrapeJob: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      await deleteScrapeJob(input.id);
+      return { success: true };
     }),
 });

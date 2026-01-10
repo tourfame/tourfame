@@ -279,6 +279,7 @@ export type InsertViewHistory = typeof viewHistory.$inferInsert;
  */
 export const scrapeJobs = mysqlTable("scrape_jobs", {
   id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
   url: text("url").notNull(),
   agencyId: int("agencyId").references(() => agencies.id),
   status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),

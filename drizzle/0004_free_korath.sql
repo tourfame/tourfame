@@ -1,0 +1,1 @@
+ALTER TABLE `scrape_jobs` ADD `name` varchar(255) NOT NULL;

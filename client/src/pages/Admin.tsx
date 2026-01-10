@@ -10,9 +10,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Trash2 } from "lucide-react";
 
 export default function Admin() {
+  const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
@@ -24,6 +25,7 @@ export default function Admin() {
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
     onSuccess: () => {
       toast.success("爬蟲任務已創建");
+      setName("");
       setUrl("");
       refetchJobs();
     },
@@ -56,13 +58,27 @@ export default function Admin() {
     },
   });
 
+  const deleteMutation = trpc.admin.deleteScrapeJob.useMutation({
+    onSuccess: () => {
+      toast.success("任務已刪除");
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
   const handleCreateJob = () => {
+    if (!name) {
+      toast.error("請輸入名稱");
+      return;
+    }
     if (!url) {
       toast.error("請輸入網站URL");
       return;
     }
 
-    createJobMutation.mutate({ url });
+    createJobMutation.mutate({ name, url });
   };
 
   const handleExecute = (jobId: number) => {
@@ -141,18 +157,29 @@ export default function Admin() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <Label htmlFor="url">網站URL</Label>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="name">名稱</Label>
                 <Input
-                  id="url"
-                  placeholder="https://example.com/tours"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  id="name"
+                  placeholder="例如：永安旅遊、康泰旅行社"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="mt-2"
                 />
               </div>
-              <div className="flex items-end">
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <Label htmlFor="url">網站URL</Label>
+                  <Input
+                    id="url"
+                    placeholder="https://example.com/tours"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    className="mt-2"
+                  />
+                </div>
+                <div className="flex items-end">
                 <Button
                   onClick={handleCreateJob}
                   disabled={createJobMutation.isPending}
@@ -169,6 +196,7 @@ export default function Admin() {
                     </>
                   )}
                 </Button>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -190,6 +218,7 @@ export default function Admin() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>ID</TableHead>
+                    <TableHead>名稱</TableHead>
                     <TableHead>URL</TableHead>
                     <TableHead>狀態</TableHead>
                     <TableHead>找到</TableHead>
@@ -202,6 +231,9 @@ export default function Admin() {
                   {jobs.map((job) => (
                     <TableRow key={job.id}>
                       <TableCell>{job.id}</TableCell>
+                      <TableCell>
+                        <span className="font-medium">{job.name}</span>
+                      </TableCell>
                       <TableCell>
                         <a
                           href={job.url}
@@ -222,33 +254,46 @@ export default function Admin() {
                         {new Date(job.createdAt).toLocaleString("zh-HK")}
                       </TableCell>
                       <TableCell>
-                        {job.status === "pending" && (
+                        <div className="flex gap-2">
+                          {job.status === "pending" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleExecute(job.id)}
+                              disabled={executeMutation.isPending}
+                            >
+                              {executeMutation.isPending &&
+                              selectedJobId === job.id ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                  爬取中...
+                                </>
+                              ) : (
+                                "執行"
+                              )}
+                            </Button>
+                          )}
+                          {job.status === "completed" && job.rawData && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedJobId(job.id);
+                                setScrapedTours(JSON.parse(job.rawData!));
+                                setShowImportDialog(true);
+                              }}
+                            >
+                              查看結果
+                            </Button>
+                          )}
                           <Button
                             size="sm"
-                            onClick={() => handleExecute(job.id)}
-                            disabled={executeMutation.isPending}
+                            variant="destructive"
+                            onClick={() => deleteMutation.mutate({ id: job.id })}
+                            disabled={deleteMutation.isPending}
                           >
-                            {executeMutation.isPending &&
-                            selectedJobId === job.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              "執行"
-                            )}
+                            <Trash2 className="h-4 w-4" />
                           </Button>
-                        )}
-                        {job.status === "completed" && job.rawData && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedJobId(job.id);
-                              setScrapedTours(JSON.parse(job.rawData!));
-                              setShowImportDialog(true);
-                            }}
-                          >
-                            查看結果
-                          </Button>
-                        )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

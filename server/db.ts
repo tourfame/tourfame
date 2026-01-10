@@ -219,6 +219,7 @@ export async function getAllAgencies() {
 // ==================== Scrape Job Queries ====================
 
 export async function createScrapeJob(data: {
+  name: string;
   url: string;
   agencyId?: number;
   createdBy: number;
@@ -227,6 +228,7 @@ export async function createScrapeJob(data: {
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(scrapeJobs).values({
+    name: data.name,
     url: data.url,
     agencyId: data.agencyId,
     createdBy: data.createdBy,
@@ -286,4 +288,11 @@ export async function bulkInsertTours(toursData: any[]) {
   if (toursData.length === 0) return;
 
   await db.insert(tours).values(toursData);
+}
+
+export async function deleteScrapeJob(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(scrapeJobs).where(eq(scrapeJobs.id, id));
 }
