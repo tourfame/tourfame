@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2 } from "lucide-react";
 
 export default function Admin() {
   const [url, setUrl] = useState("");
@@ -285,33 +285,49 @@ export default function Admin() {
                         {new Date(job.createdAt).toLocaleString("zh-HK")}
                       </TableCell>
                       <TableCell>
-                        {job.status === "pending" && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleExecute(job.id)}
-                            disabled={executeMutation.isPending}
-                          >
-                            {executeMutation.isPending &&
-                            selectedJobId === job.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              "執行"
-                            )}
-                          </Button>
-                        )}
-                        {job.status === "completed" && job.rawData && (
+                        <div className="flex items-center gap-2">
+                          {job.status === "pending" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleExecute(job.id)}
+                              disabled={executeMutation.isPending}
+                            >
+                              {executeMutation.isPending &&
+                              selectedJobId === job.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                "執行"
+                              )}
+                            </Button>
+                          )}
+                          {job.status === "completed" && job.rawData && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedJobId(job.id);
+                                setScrapedTours(JSON.parse(job.rawData!));
+                                setShowImportDialog(true);
+                              }}
+                            >
+                              查看結果
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => {
-                              setSelectedJobId(job.id);
-                              setScrapedTours(JSON.parse(job.rawData!));
-                              setShowImportDialog(true);
-                            }}
+                            onClick={() => toast.info("編輯功能即將推出")}
                           >
-                            查看結果
+                            <Edit className="h-4 w-4" />
                           </Button>
-                        )}
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => toast.info("刪除功能即將推出")}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
