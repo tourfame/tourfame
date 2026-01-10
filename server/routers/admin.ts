@@ -85,8 +85,9 @@ export const adminRouter = router({
         let sourceType: string;
         let sourceUrl: string | null = null;
 
-        // Check if URL is a PDF file
+        // Check if URL is a PDF file or a listing page
         const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");
+        const { discoverPDFsFromListing } = await import("../pdfDiscovery");
         
         if (isPDFUrl(job.url)) {
           // Extract text from PDF (no upload at this stage)
@@ -95,6 +96,28 @@ export const adminRouter = router({
           content = await extractTextFromPDF(job.url);
           sourceType = "PDF";
           console.log(`Extracted text from PDF, length: ${content.length}`);
+        } else if (job.url.includes("/tour-line/") || job.url.includes("/tours") || job.url.includes("/list")) {
+          // Detected listing page - discover PDFs
+          console.log(`Detected listing page: ${job.url}`);
+          const discoveredPdfs = await discoverPDFsFromListing(job.url, 5); // Limit to 5 detail pages
+          
+          if (discoveredPdfs.length > 0) {
+            console.log(`Discovered ${discoveredPdfs.length} PDFs from listing page`);
+            // Use the first PDF found
+            const firstPdf = discoveredPdfs[0];
+            sourceUrl = firstPdf.url;
+            content = await extractTextFromPDF(firstPdf.url);
+            sourceType = "PDF (discovered)";
+            console.log(`Extracted text from discovered PDF, length: ${content.length}`);
+          } else {
+            // No PDFs found, fallback to normal scraping
+            console.log("No PDFs found in listing page, using normal scraping");
+            const { smartScrape } = await import("../scraper");
+            const { html, method } = await smartScrape(job.url);
+            content = html;
+            sourceType = method;
+            console.log(`Scraped ${job.url} using ${method} method`);
+          }
         } else {
           // Fetch the webpage using smart scraping (Puppeteer fallback)
           const { smartScrape } = await import("../scraper");
