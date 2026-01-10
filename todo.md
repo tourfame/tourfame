@@ -321,3 +321,14 @@
 - [x] 確保 imageUrl 欄位可以正確處理 null 值
 - [x] 測試首頁是否正常顯示旅行團
 - [x] 保存檢查點
+
+## 加強爬蟲功能支持 PDF 抓取（用戶需求）
+- [x] 設計 PDF 抓取策略（從網頁中找到 PDF 連結）
+- [x] 安裝 PDF 處理套件（pdf-parse）
+- [x] 實現 PDF 下載功能
+- [x] 實現 PDF 文字提取功能
+- [x] 整合 LLM 解析 PDF 內容提取旅行團資訊
+- [x] 更新 executeScrape API 支持 PDF URL
+- [x] 更新前端支持輸入 PDF URL（不需修改，前端只是 URL 輸入框）
+- [x] 測試 PDF 抓取功能（單元測試通過）
+- [x] 保存檢查點

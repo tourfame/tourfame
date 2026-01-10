@@ -81,10 +81,26 @@ export const adminRouter = router({
           status: "processing",
         });
 
-        // Fetch the webpage using smart scraping (Puppeteer fallback)
-        const { smartScrape } = await import("../scraper");
-        const { html, method } = await smartScrape(job.url);
-        console.log(`Scraped ${job.url} using ${method} method`);
+        let content: string;
+        let sourceType: string;
+
+        // Check if URL is a PDF file
+        const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");
+        
+        if (isPDFUrl(job.url)) {
+          // Extract text from PDF
+          console.log(`Detected PDF URL: ${job.url}`);
+          content = await extractTextFromPDF(job.url);
+          sourceType = "PDF";
+          console.log(`Extracted text from PDF, length: ${content.length}`);
+        } else {
+          // Fetch the webpage using smart scraping (Puppeteer fallback)
+          const { smartScrape } = await import("../scraper");
+          const { html, method } = await smartScrape(job.url);
+          content = html;
+          sourceType = method;
+          console.log(`Scraped ${job.url} using ${method} method`);
+        }
 
         // Use LLM to extract tour information
         const llmResponse = await invokeLLM({
@@ -107,7 +123,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             },
             {
               role: "user",
-              content: `Extract tour information from this HTML:\n\n${html.slice(0, 50000)}`,
+              content: `Extract tour information from this content (${sourceType}):\n\n${content.slice(0, 50000)}`,
             },
           ],
           response_format: {
@@ -150,12 +166,12 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           },
         });
 
-        const content = llmResponse.choices[0]?.message?.content;
-        if (!content || typeof content !== 'string') {
+        const llmContent = llmResponse.choices[0]?.message?.content;
+        if (!llmContent || typeof llmContent !== 'string') {
           throw new Error("No response from LLM");
         }
 
-        const parsedData = JSON.parse(content);
+        const parsedData = JSON.parse(llmContent);
         const tours = parsedData.tours || [];
 
         // Update job with results
