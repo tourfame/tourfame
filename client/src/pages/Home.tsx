@@ -161,7 +161,7 @@ export default function Home() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayFeaturedTours.map((tour) => (
+                {displayFeaturedTours.map((tour: any) => (
                   <TourCard key={tour.id} tour={tour as any} />
                 ))}
               </div>
@@ -185,7 +185,7 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {displayNoShoppingTours.map((tour) => (
+              {displayNoShoppingTours.map((tour: any) => (
                 <TourCard key={tour.id} tour={tour as any} />
               ))}
             </div>
@@ -235,7 +235,7 @@ export default function Home() {
               立即搜尋並比較數百個旅行團，找到最適合您的完美行程
             </p>
             <Link href="/tours">
-              <Button size="lg" variant="secondary">
+              <Button size="lg" variant="secondary" onClick={() => window.scrollTo(0, 0)}>
                 立即搜尋旅行團
               </Button>
             </Link>

@@ -8,6 +8,8 @@ import type { Tour } from "../../../drizzle/schema";
 interface TourCardProps {
   tour: Tour & {
     agencyName?: string;
+    agencyLogoUrl?: string | null;
+    imageUrl?: string | null;
     tags?: string[];
   };
   onWatchToggle?: (tourId: number) => void;
@@ -40,11 +42,13 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
   return (
     <Card className="overflow-hidden card-hover group">
       <div className="relative h-48 overflow-hidden">
-        {/* Placeholder image - replace with actual tour images */}
+        {/* Tour image or placeholder */}
         <div
           className="w-full h-full bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800')`,
+            backgroundImage: tour.imageUrl 
+              ? `url('${tour.imageUrl}')`
+              : `url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800')`,
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -96,9 +100,18 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
 
         {/* Agency */}
         {tour.agencyName && (
-          <p className="text-sm text-muted-foreground mb-2">
-            {tour.agencyName}
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            {tour.agencyLogoUrl && (
+              <img
+                src={tour.agencyLogoUrl}
+                alt={`${tour.agencyName} logo`}
+                className="h-5 w-auto object-contain"
+              />
+            )}
+            <p className="text-sm text-muted-foreground">
+              {tour.agencyName}
+            </p>
+          </div>
         )}
 
         {/* Tour Details */}
@@ -160,6 +173,27 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
         <p className="text-xs text-muted-foreground mt-2">
           出發日期: {formatDate(tour.departureDate)}
         </p>
+        
+        {/* Rating Stars below Departure Date */}
+        {tour.rating && parseFloat(tour.rating) > 0 && (
+          <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-3.5 w-3.5 ${
+                    star <= Math.round(parseFloat(tour.rating || "0"))
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "fill-gray-200 text-gray-200"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {parseFloat(tour.rating || "0").toFixed(1)} ({tour.reviewCount} 評價)
+            </span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

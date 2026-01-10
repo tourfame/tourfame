@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "8e292b76-3162-46bf-9efc-1a06e2a568e3",
-  "prevId": "e8d57bea-755a-488c-8c5b-9de6ab602da6",
+  "id": "201e40b1-3461-43c5-abc8-e3e1044ec8c0",
+  "prevId": "8e292b76-3162-46bf-9efc-1a06e2a568e3",
   "tables": {
     "affiliate_clicks": {
       "name": "affiliate_clicks",
@@ -1540,6 +1540,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "imageUrl": {
+          "name": "imageUrl",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "status": {

@@ -91,12 +91,35 @@ export async function getFeaturedTours(limit: number = 6) {
   const db = await getDb();
   if (!db) return [];
 
-  return await db
-    .select()
+  const result = await db
+    .select({
+      id: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      originalPrice: tours.originalPrice,
+      departureDate: tours.departureDate,
+      availableSeats: tours.availableSeats,
+      tourType: tours.tourType,
+      isNoShopping: tours.isNoShopping,
+      isVerified: tours.isVerified,
+      rating: tours.rating,
+      reviewCount: tours.reviewCount,
+      affiliateLink: tours.affiliateLink,
+      status: tours.status,
+      agencyId: tours.agencyId,
+      agencyName: agencies.name,
+      agencyLogoUrl: sql<string | null>`${agencies}.logoUrl`,
+    })
     .from(tours)
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
     .where(eq(tours.status, "active"))
     .orderBy(desc(tours.rating))
     .limit(limit);
+
+  return result as any;
 }
 
 export async function getNoShoppingTours(limit: number = 10) {

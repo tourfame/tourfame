@@ -68,6 +68,7 @@ export const tours = mysqlTable("tours", {
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: int("reviewCount").default(0).notNull(),
   affiliateLink: text("affiliateLink").notNull(),
+  imageUrl: text("imageUrl"),
   status: mysqlEnum("status", ["active", "sold_out", "cancelled", "draft"]).default("active").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

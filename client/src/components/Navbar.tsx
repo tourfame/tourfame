@@ -44,23 +44,23 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
             <Link href="/">
-              <a className="text-foreground hover:text-primary transition-colors font-medium">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 首頁
               </a>
             </Link>
             <Link href="/tours">
-              <a className="text-foreground hover:text-primary transition-colors font-medium">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 搜尋旅行團
               </a>
             </Link>
-            <Link href="/community">
-              <a className="text-foreground hover:text-primary transition-colors font-medium">
-                社區問答
+            <Link href="/featured">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
+                熱門推薦旅行團
               </a>
             </Link>
-            <Link href="/about">
-              <a className="text-foreground hover:text-primary transition-colors font-medium">
-                關於我們
+            <Link href="/no-shopping">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
+                無購物團 Top 10
               </a>
             </Link>
           </div>
@@ -138,7 +138,7 @@ export default function Navbar() {
             <Link href="/">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
               >
                 首頁
               </a>
@@ -146,25 +146,25 @@ export default function Navbar() {
             <Link href="/tours">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
               >
                 搜尋旅行團
               </a>
             </Link>
-            <Link href="/community">
+            <Link href="/featured">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
               >
-                社區問答
+                熱門推薦旅行團
               </a>
             </Link>
-            <Link href="/about">
+            <Link href="/no-shopping">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
               >
-                關於我們
+                無購物團 Top 10
               </a>
             </Link>
 
