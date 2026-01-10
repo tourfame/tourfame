@@ -147,16 +147,16 @@ Return absolute URLs only. If the URL is relative, prepend the base URL.`,
                   content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
               
 For each tour found, extract:
-- title: Tour title/name
-- destination: Destination country/city
-- days: Number of days (integer)
-- nights: Number of nights (integer)
-- price: Price in HKD (decimal number only, no currency symbol)
-- departureDate: Departure date (ISO format YYYY-MM-DD, can be empty string if not found)
-- highlights: Tour highlights (string, can be empty)
-- itinerary: Detailed itinerary (string, can be empty)
+- title: Tour title/name (required)
+- destination: Destination country/city (required)
+- days: Number of days (required, must be integer)
+- nights: Number of nights (required, must be integer)
+- price: Price in HKD (required, decimal number only, no currency symbol)
+- departureDate: Departure date (optional, ISO format YYYY-MM-DD if available, otherwise empty string)
+- highlights: Tour highlights (optional, empty string if not available)
+- itinerary: Detailed itinerary (optional, empty string if not available)
 
-Return a JSON array of tour objects. If no tours found, return empty array.`,
+IMPORTANT: Only include tours you can actually extract from the HTML. Do not make up or guess information. If you cannot find clear tour information, return an empty array.`,
                 },
                 {
                   role: "user",

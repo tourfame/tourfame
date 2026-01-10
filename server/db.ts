@@ -208,13 +208,7 @@ export async function incrementTourViewCount(tourId: number) {
 }
 
 // ==================== Agency Queries ====================
-
-export async function getAllAgencies() {
-  const db = await getDb();
-  if (!db) return [];
-
-  return await db.select().from(agencies).orderBy(agencies.name);
-}
+// (Moved to Agency Management section below)
 
 // ==================== Scrape Job Queries ====================
 
@@ -295,4 +289,70 @@ export async function deleteScrapeJob(id: number) {
   if (!db) throw new Error("Database not available");
 
   await db.delete(scrapeJobs).where(eq(scrapeJobs.id, id));
+}
+
+
+// ==================== Agency Management ====================
+
+export async function getAllAgencies() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(agencies).orderBy(desc(agencies.createdAt));
+}
+
+export async function getAgencyById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(agencies).where(eq(agencies.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createAgency(data: {
+  name: string;
+  nameEn?: string;
+  logo?: string;
+  website?: string;
+  phone?: string;
+  email?: string;
+  affiliateUrl?: string;
+  autoUpdate?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(agencies).values(data);
+  return result;
+}
+
+export async function updateAgency(id: number, data: Partial<{
+  name: string;
+  nameEn: string | null;
+  logo: string | null;
+  website: string | null;
+  phone: string | null;
+  email: string | null;
+  affiliateUrl: string | null;
+  autoUpdate: number;
+  lastScraped: Date | null;
+}>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(agencies).set(data).where(eq(agencies.id, id));
+}
+
+export async function deleteAgency(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(agencies).where(eq(agencies.id, id));
+}
+
+export async function getAgenciesWithAutoUpdate() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(agencies).where(eq(agencies.autoUpdate, 1));
 }
