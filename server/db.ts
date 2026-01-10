@@ -112,6 +112,10 @@ export async function getFeaturedTours(limit: number = 6) {
       agencyId: tours.agencyId,
       agencyName: agencies.name,
       agencyLogoUrl: sql<string | null>`${agencies}.logoUrl`,
+      agencyWhatsapp: sql<string | null>`${agencies}.whatsapp`,
+      agencyPhone: sql<string | null>`${agencies}.phone`,
+      imageUrl: sql<string | null>`${tours}.imageUrl`,
+      sourceUrl: sql<string | null>`${tours}.sourceUrl`,
     })
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
@@ -189,8 +193,39 @@ export async function searchTours(params: {
 
   const [toursResult, countResult] = await Promise.all([
     db
-      .select()
+      .select({
+        id: tours.id,
+        title: tours.title,
+        destination: tours.destination,
+        days: tours.days,
+        nights: tours.nights,
+        price: tours.price,
+        originalPrice: tours.originalPrice,
+        departureDate: tours.departureDate,
+        returnDate: tours.returnDate,
+        availableSeats: tours.availableSeats,
+        minGroupSize: tours.minGroupSize,
+        itinerary: tours.itinerary,
+        highlights: tours.highlights,
+        tourType: tours.tourType,
+        isNoShopping: tours.isNoShopping,
+        isVerified: tours.isVerified,
+        rating: tours.rating,
+        reviewCount: tours.reviewCount,
+        affiliateLink: tours.affiliateLink,
+        status: tours.status,
+        agencyId: tours.agencyId,
+        agencyName: agencies.name,
+        agencyLogoUrl: sql<string | null>`${agencies}.logoUrl`,
+        agencyWhatsapp: sql<string | null>`${agencies}.whatsapp`,
+        agencyPhone: sql<string | null>`${agencies}.phone`,
+        imageUrl: sql<string | null>`${tours}.imageUrl`,
+        sourceUrl: sql<string | null>`${tours}.sourceUrl`,
+        createdAt: tours.createdAt,
+        updatedAt: tours.updatedAt,
+      })
       .from(tours)
+      .leftJoin(agencies, eq(tours.agencyId, agencies.id))
       .where(whereClause)
       .orderBy(orderBy)
       .limit(params.limit || 20)
@@ -246,6 +281,13 @@ export async function updateAgencyLogo(agencyId: number, logoUrl: string) {
   // Note: logoUrl field added to schema but needs full migration
   // Temporarily using raw SQL to update
   await db.execute(sql`UPDATE agencies SET logoUrl = ${logoUrl} WHERE id = ${agencyId}`);
+}
+
+export async function updateAgency(agencyId: number, data: { whatsapp?: string; phone?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(agencies).set(data).where(eq(agencies.id, agencyId));
 }
 
 // ==================== Scrape Job Queries ====================
@@ -315,6 +357,28 @@ export async function updateScrapeJob(
   if (!db) throw new Error("Database not available");
 
   await db.update(scrapeJobs).set(data).where(eq(scrapeJobs.id, id));
+}
+
+export async function updateScrapeJobInfo(
+  id: number,
+  data: {
+    name?: string;
+    url?: string;
+    agencyId?: number;
+    category?: string;
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(scrapeJobs).set(data as any).where(eq(scrapeJobs.id, id));
+}
+
+export async function deleteScrapeJob(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(scrapeJobs).where(eq(scrapeJobs.id, id));
 }
 
 // ==================== Bulk Tour Insert ====================

@@ -10,6 +10,8 @@ interface TourCardProps {
   tour: Tour & {
     agencyName?: string;
     agencyLogoUrl?: string | null;
+    agencyWhatsapp?: string | null;
+    agencyPhone?: string | null;
     imageUrl?: string | null;
     sourceUrl?: string | null;
     tags?: string[];
@@ -172,15 +174,35 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
             </p>
           </div>
           <div className="flex gap-2">
-            {tour.agencyName && (
-              <>
-                <Button size="sm" variant="outline" className="p-2" title="WhatsApp">
+            {tour.agencyWhatsapp && (
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="p-2" 
+                title="WhatsApp"
+                asChild
+              >
+                <a 
+                  href={`https://wa.me/${tour.agencyWhatsapp.replace(/[^0-9]/g, '')}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                >
                   <MessageCircle className="h-4 w-4" />
-                </Button>
-                <Button size="sm" variant="outline" className="p-2" title="電話">
+                </a>
+              </Button>
+            )}
+            {tour.agencyPhone && (
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="p-2" 
+                title="電話"
+                asChild
+              >
+                <a href={`tel:${tour.agencyPhone.replace(/[^0-9+]/g, '')}`}>
                   <Phone className="h-4 w-4" />
-                </Button>
-              </>
+                </a>
+              </Button>
             )}
             {tour.sourceUrl && (
               <Button size="sm" asChild>

@@ -24,6 +24,10 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
+  const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
+  const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingJob, setEditingJob] = useState<any>(null);
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -91,6 +95,48 @@ export default function Admin() {
     },
     onError: (error) => {
       toast.error(`上傳失敗: ${error.message}`);
+    },
+  });
+
+  const deleteMutation = trpc.admin.deleteScrapeJob.useMutation({
+    onSuccess: () => {
+      toast.success("任務已刪除");
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
+  const bulkDeleteMutation = trpc.admin.bulkDeleteScrapeJobs.useMutation({
+    onSuccess: (data) => {
+      toast.success(`成功刪除 ${data.deleted} 個任務`);
+      setSelectedJobIds(new Set());
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`批量刪除失敗: ${error.message}`);
+    },
+  });
+
+  const updateAgencyMutation = trpc.tours.updateAgency.useMutation({
+    onSuccess: () => {
+      toast.success("旅行社資訊已保存");
+    },
+    onError: (error) => {
+      toast.error(`保存失敗: ${error.message}`);
+    },
+  });
+
+  const updateJobMutation = trpc.admin.updateScrapeJobInfo.useMutation({
+    onSuccess: () => {
+      toast.success("任務已更新");
+      setShowEditDialog(false);
+      setEditingJob(null);
+      refetchJobs();
+    },
+    onError: (error) => {
+      toast.error(`更新失敗: ${error.message}`);
     },
   });
 
@@ -459,6 +505,25 @@ export default function Admin() {
                 中國長線
               </Button>
             </div>
+            {/* Bulk Delete Button */}
+            {selectedJobIds.size > 0 && (
+              <div className="mt-4">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm(`確定要刪除選中的 ${selectedJobIds.size} 個任務嗎？`)) {
+                      bulkDeleteMutation.mutate({ ids: Array.from(selectedJobIds) });
+                    }
+                  }}
+                  disabled={bulkDeleteMutation.isPending}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  刪除選中 ({selectedJobIds.size})
+                </Button>
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             {!jobs || jobs.length === 0 ? (
@@ -469,6 +534,21 @@ export default function Admin() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12">
+                      <input
+                        type="checkbox"
+                        checked={jobs.filter((job) => categoryFilter === null || job.category === categoryFilter).length > 0 && jobs.filter((job) => categoryFilter === null || job.category === categoryFilter).every((job) => selectedJobIds.has(job.id))}
+                        onChange={(e) => {
+                          const filteredJobs = jobs.filter((job) => categoryFilter === null || job.category === categoryFilter);
+                          if (e.target.checked) {
+                            setSelectedJobIds(new Set(filteredJobs.map((job) => job.id)));
+                          } else {
+                            setSelectedJobIds(new Set());
+                          }
+                        }}
+                        className="cursor-pointer"
+                      />
+                    </TableHead>
                     <TableHead>ID</TableHead>
                     <TableHead>URL</TableHead>
                     <TableHead>狀態</TableHead>
@@ -483,6 +563,22 @@ export default function Admin() {
                     .filter((job) => categoryFilter === null || job.category === categoryFilter)
                     .map((job) => (
                     <TableRow key={job.id}>
+                      <TableCell>
+                        <input
+                          type="checkbox"
+                          checked={selectedJobIds.has(job.id)}
+                          onChange={(e) => {
+                            const newSet = new Set(selectedJobIds);
+                            if (e.target.checked) {
+                              newSet.add(job.id);
+                            } else {
+                              newSet.delete(job.id);
+                            }
+                            setSelectedJobIds(newSet);
+                          }}
+                          className="cursor-pointer"
+                        />
+                      </TableCell>
                       <TableCell>{job.id}</TableCell>
                       <TableCell>
                         <a
@@ -535,14 +631,22 @@ export default function Admin() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => toast.info("編輯功能即將推出")}
+                            onClick={() => {
+                              setEditingJob(job);
+                              setShowEditDialog(true);
+                            }}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => toast.info("刪除功能即將推出")}
+                            onClick={() => {
+                              if (confirm('確定要刪除這個任務嗎？')) {
+                                deleteMutation.mutate({ id: job.id });
+                              }
+                            }}
+                            disabled={deleteMutation.isPending}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -593,8 +697,20 @@ export default function Admin() {
                         />
                       </div>
                     </div>
-                    <Button size="sm" onClick={() => toast.info("功能即將推出")}>
-                      保存
+                    <Button 
+                      size="sm" 
+                      onClick={() => {
+                        const whatsapp = (document.getElementById(`whatsapp-${agency.id}`) as HTMLInputElement)?.value;
+                        const phone = (document.getElementById(`phone-${agency.id}`) as HTMLInputElement)?.value;
+                        updateAgencyMutation.mutate({
+                          agencyId: agency.id,
+                          whatsapp: whatsapp || undefined,
+                          phone: phone || undefined,
+                        });
+                      }}
+                      disabled={updateAgencyMutation.isPending}
+                    >
+                      {updateAgencyMutation.isPending ? "保存中..." : "保存"}
                     </Button>
                   </div>
                 ))}
@@ -602,6 +718,83 @@ export default function Admin() {
             </CardContent>
           </Card>
         )}
+
+      {/* Edit Job Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>編輯爬蟲任務</DialogTitle>
+            <DialogDescription>更新任務的名稱、URL、旅行社和類別</DialogDescription>
+          </DialogHeader>
+          {editingJob && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-name">任務名稱</Label>
+                <Input
+                  id="edit-name"
+                  defaultValue={editingJob.name || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-url">網站URL</Label>
+                <Input
+                  id="edit-url"
+                  type="url"
+                  defaultValue={editingJob.url}
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-agency">旅行社</Label>
+                <Select defaultValue={editingJob.agencyId?.toString() || ""}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="選擇旅行社" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sortedAgencies.map((agency) => (
+                      <SelectItem key={agency.id} value={agency.id.toString()}>
+                        {agency.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="edit-category">類別</Label>
+                <Select defaultValue={editingJob.category || "asia"}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="asia">亞洲</SelectItem>
+                    <SelectItem value="long_haul">長線</SelectItem>
+                    <SelectItem value="guangdong">廣東省</SelectItem>
+                    <SelectItem value="china_long_haul">中國長線</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  取消
+                </Button>
+                <Button
+                  onClick={() => {
+                    const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
+                    const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
+                    updateJobMutation.mutate({
+                      id: editingJob.id,
+                      name: name || undefined,
+                      url: url || undefined,
+                    });
+                  }}
+                  disabled={updateJobMutation.isPending}
+                >
+                  {updateJobMutation.isPending ? "更新中..." : "保存"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Import Dialog */}
       <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>

@@ -6,6 +6,7 @@ import {
   searchTours,
   getTourById,
   getAllAgencies,
+  updateAgency,
 } from "../db";
 
 export const toursRouter = router({
@@ -75,4 +76,21 @@ export const toursRouter = router({
   getAgencies: publicProcedure.query(async () => {
     return await getAllAgencies();
   }),
+
+  // Update agency contact info (admin only)
+  updateAgency: publicProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+        whatsapp: z.string().optional(),
+        phone: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      await updateAgency(input.agencyId, {
+        whatsapp: input.whatsapp,
+        phone: input.phone,
+      });
+      return { success: true };
+    }),
 });

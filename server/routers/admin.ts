@@ -254,6 +254,56 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       }
     }),
 
+  // Update scrape job info (name, url, agency, category)
+  updateScrapeJobInfo: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        url: z.string().url().optional(),
+        agencyId: z.number().optional(),
+        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { id, ...updateData } = input;
+      const { updateScrapeJobInfo } = await import("../db");
+      await updateScrapeJobInfo(id, updateData);
+      return { success: true };
+    }),
+
+  // Delete single scrape job
+  deleteScrapeJob: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      try {
+        const { deleteScrapeJob } = await import("../db");
+        await deleteScrapeJob(input.id);
+        return { success: true };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Delete failed: ${error.message}`,
+        });
+      }
+    }),
+
+  // Bulk delete scrape jobs
+  bulkDeleteScrapeJobs: adminProcedure
+    .input(z.object({ ids: z.array(z.number()) }))
+    .mutation(async ({ input }) => {
+      try {
+        const { deleteScrapeJob } = await import("../db");
+        await Promise.all(input.ids.map((id) => deleteScrapeJob(id)));
+        return { success: true, deleted: input.ids.length };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `Bulk delete failed: ${error.message}`,
+        });
+      }
+    }),
+
   // Upload agency logo
   uploadAgencyLogo: adminProcedure
     .input(
