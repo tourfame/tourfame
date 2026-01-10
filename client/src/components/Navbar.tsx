@@ -138,7 +138,10 @@ export default function Navbar() {
             <Link href="/">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
               >
                 首頁
               </a>
@@ -146,7 +149,10 @@ export default function Navbar() {
             <Link href="/tours">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
               >
                 搜尋旅行團
               </a>
@@ -154,7 +160,10 @@ export default function Navbar() {
             <Link href="/featured">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
               >
                 熱門推薦旅行團
               </a>
@@ -162,7 +171,10 @@ export default function Navbar() {
             <Link href="/no-shopping">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={() => { setMobileMenuOpen(false); window.scrollTo(0, 0); }}
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
               >
                 無購物團 Top 10
               </a>
