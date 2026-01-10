@@ -8,15 +8,20 @@ import Home from "./pages/Home";
 import Tours from "./pages/Tours";
 import TourDetail from "./pages/TourDetail";
 import Admin from "./pages/Admin";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path="/tours" component={Tours} />
-      <Route path="/tours/:id" component={TourDetail} />
-      <Route path="/admin" component={Admin} />
+      <Route path={"/tours"} component={Tours} />
+      <Route path={"/tour/:id"} component={TourDetail} />
+      <Route path={"/admin"} component={Admin} />
+      <Route path={"/login"} component={Login} />
+      <Route path={"/register"} component={Register} />
       <Route path={"/404"} component={NotFound} />
+      {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
   );

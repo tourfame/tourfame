@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, like, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, tours, agencies, scrapeJobs } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import { users, tours, agencies, scrapeJobs } from "../drizzle/schema";
+import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -18,78 +18,72 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
+// ==================== User Authentication ====================
 
+export async function createUser(data: {
+  email: string;
+  password: string;
+  name?: string;
+  role?: "user" | "admin";
+}) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
-    return;
-  }
+  if (!db) throw new Error("Database not available");
 
-  try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
-    const updateSet: Record<string, unknown> = {};
+  // Hash password
+  const hashedPassword = await bcrypt.hash(data.password, 10);
 
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
+  const result = await db.insert(users).values({
+    email: data.email,
+    password: hashedPassword,
+    name: data.name || null,
+    role: data.role || "user",
+  });
 
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
-
-    textFields.forEach(assignNullable);
-
-    if (user.lastSignedIn !== undefined) {
-      values.lastSignedIn = user.lastSignedIn;
-      updateSet.lastSignedIn = user.lastSignedIn;
-    }
-    if (user.role !== undefined) {
-      values.role = user.role;
-      updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
-    }
-
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
-    throw error;
-  }
+  return result;
 }
 
-export async function getUserByOpenId(openId: string) {
+export async function getUserByEmail(email: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
+  if (!db) return null;
 
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
 
-  return result.length > 0 ? result[0] : undefined;
+  return result[0] || null;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+
+  return result[0] || null;
+}
+
+export async function verifyPassword(
+  plainPassword: string,
+  hashedPassword: string
+): Promise<boolean> {
+  return await bcrypt.compare(plainPassword, hashedPassword);
+}
+
+export async function updateUserLastSignIn(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, userId));
+}
 
 // ==================== Tour Queries ====================
 
@@ -97,203 +91,120 @@ export async function getFeaturedTours(limit: number = 6) {
   const db = await getDb();
   if (!db) return [];
 
-  const result = await db
-    .select({
-      id: tours.id,
-      title: tours.title,
-      destination: tours.destination,
-      days: tours.days,
-      nights: tours.nights,
-      price: tours.price,
-      originalPrice: tours.originalPrice,
-      rating: tours.rating,
-      reviewCount: tours.reviewCount,
-      availableSeats: tours.availableSeats,
-      isNoShopping: tours.isNoShopping,
-      isVerified: tours.isVerified,
-      tourType: tours.tourType,
-      departureDate: tours.departureDate,
-      agencyId: tours.agencyId,
-      agencyName: agencies.name,
-    })
+  return await db
+    .select()
     .from(tours)
-    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
     .where(eq(tours.status, "active"))
-    .orderBy(desc(tours.rating), desc(tours.reviewCount))
+    .orderBy(desc(tours.rating))
     .limit(limit);
-
-  return result;
 }
 
 export async function getNoShoppingTours(limit: number = 10) {
   const db = await getDb();
   if (!db) return [];
 
-  const result = await db
-    .select({
-      id: tours.id,
-      title: tours.title,
-      destination: tours.destination,
-      days: tours.days,
-      nights: tours.nights,
-      price: tours.price,
-      originalPrice: tours.originalPrice,
-      rating: tours.rating,
-      reviewCount: tours.reviewCount,
-      availableSeats: tours.availableSeats,
-      isNoShopping: tours.isNoShopping,
-      isVerified: tours.isVerified,
-      tourType: tours.tourType,
-      departureDate: tours.departureDate,
-      agencyId: tours.agencyId,
-      agencyName: agencies.name,
-    })
+  return await db
+    .select()
     .from(tours)
-    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
-    .where(and(eq(tours.status, "active"), eq(tours.isNoShopping, true)))
-    .orderBy(desc(tours.rating), desc(tours.reviewCount))
+    .where(and(eq(tours.isNoShopping, true), eq(tours.status, "active")))
+    .orderBy(desc(tours.rating))
     .limit(limit);
-
-  return result;
 }
 
-interface SearchToursParams {
+export async function searchTours(params: {
   destination?: string;
-  tourType?: string;
   minPrice?: number;
   maxPrice?: number;
   minDays?: number;
   maxDays?: number;
-  isNoShopping?: boolean;
-  sortBy?: "price_asc" | "price_desc" | "rating" | "popularity";
+  tourType?: string;
+  sortBy?: string;
   limit?: number;
   offset?: number;
-}
-
-export async function searchTours(params: SearchToursParams) {
+}) {
   const db = await getDb();
   if (!db) return { tours: [], total: 0 };
 
-  const {
-    destination,
-    tourType,
-    minPrice,
-    maxPrice,
-    minDays,
-    maxDays,
-    isNoShopping,
-    sortBy = "rating",
-    limit = 20,
-    offset = 0,
-  } = params;
-
-  // Build where conditions
   const conditions = [eq(tours.status, "active")];
 
-  if (destination) {
-    conditions.push(like(tours.destination, `%${destination}%`));
+  if (params.destination) {
+    conditions.push(like(tours.destination, `%${params.destination}%`));
   }
 
-  if (tourType) {
-    conditions.push(eq(tours.tourType, tourType as any));
+  if (params.minPrice !== undefined) {
+    conditions.push(gte(sql`CAST(${tours.price} AS DECIMAL)`, params.minPrice));
   }
 
-  if (minPrice !== undefined) {
-    conditions.push(gte(tours.price, minPrice.toString()));
+  if (params.maxPrice !== undefined) {
+    conditions.push(lte(sql`CAST(${tours.price} AS DECIMAL)`, params.maxPrice));
   }
 
-  if (maxPrice !== undefined) {
-    conditions.push(lte(tours.price, maxPrice.toString()));
+  if (params.minDays !== undefined) {
+    conditions.push(gte(tours.days, params.minDays));
   }
 
-  if (minDays !== undefined) {
-    conditions.push(gte(tours.days, minDays));
+  if (params.maxDays !== undefined) {
+    conditions.push(lte(tours.days, params.maxDays));
   }
 
-  if (maxDays !== undefined) {
-    conditions.push(lte(tours.days, maxDays));
+  if (params.tourType) {
+    conditions.push(eq(tours.tourType, params.tourType as any));
   }
 
-  if (isNoShopping !== undefined) {
-    conditions.push(eq(tours.isNoShopping, isNoShopping));
+  let orderBy: any = desc(tours.createdAt);
+  if (params.sortBy === "price_asc") {
+    orderBy = asc(sql`CAST(${tours.price} AS DECIMAL)`);
+  } else if (params.sortBy === "price_desc") {
+    orderBy = desc(sql`CAST(${tours.price} AS DECIMAL)`);
+  } else if (params.sortBy === "rating") {
+    orderBy = desc(tours.rating);
+  } else if (params.sortBy === "popularity") {
+    orderBy = desc(tours.viewCount);
   }
 
-  // Build order by
-  let orderByClause;
-  switch (sortBy) {
-    case "price_asc":
-      orderByClause = asc(tours.price);
-      break;
-    case "price_desc":
-      orderByClause = desc(tours.price);
-      break;
-    case "popularity":
-      orderByClause = desc(tours.reviewCount);
-      break;
-    case "rating":
-    default:
-      orderByClause = desc(tours.rating);
-      break;
-  }
+  const whereClause = and(...conditions);
 
-  // Get total count
-  const countResult = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(tours)
-    .where(and(...conditions));
+  const [toursResult, countResult] = await Promise.all([
+    db
+      .select()
+      .from(tours)
+      .where(whereClause)
+      .orderBy(orderBy)
+      .limit(params.limit || 20)
+      .offset(params.offset || 0),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(tours)
+      .where(whereClause),
+  ]);
 
-  const total = countResult[0]?.count || 0;
-
-  // Get tours
-  const result = await db
-    .select({
-      id: tours.id,
-      title: tours.title,
-      destination: tours.destination,
-      days: tours.days,
-      nights: tours.nights,
-      price: tours.price,
-      originalPrice: tours.originalPrice,
-      rating: tours.rating,
-      reviewCount: tours.reviewCount,
-      availableSeats: tours.availableSeats,
-      isNoShopping: tours.isNoShopping,
-      isVerified: tours.isVerified,
-      tourType: tours.tourType,
-      departureDate: tours.departureDate,
-      agencyId: tours.agencyId,
-      agencyName: agencies.name,
-    })
-    .from(tours)
-    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
-    .where(and(...conditions))
-    .orderBy(orderByClause)
-    .limit(limit)
-    .offset(offset);
-
-  return { tours: result, total };
+  return {
+    tours: toursResult,
+    total: Number(countResult[0]?.count || 0),
+  };
 }
 
-export async function getTourById(tourId: number) {
+export async function getTourById(id: number) {
   const db = await getDb();
   if (!db) return null;
 
   const result = await db
-    .select({
-      tour: tours,
-      agency: agencies,
-    })
+    .select()
     .from(tours)
-    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
-    .where(eq(tours.id, tourId))
+    .where(eq(tours.id, id))
     .limit(1);
 
-  if (result.length === 0) return null;
+  return result[0] || null;
+}
 
-  return {
-    ...result[0].tour,
-    agency: result[0].agency,
-  };
+export async function incrementTourViewCount(tourId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(tours)
+    .set({ viewCount: sql`${tours.viewCount} + 1` })
+    .where(eq(tours.id, tourId));
 }
 
 // ==================== Agency Queries ====================
@@ -302,7 +213,7 @@ export async function getAllAgencies() {
   const db = await getDb();
   if (!db) return [];
 
-  return await db.select().from(agencies);
+  return await db.select().from(agencies).orderBy(agencies.name);
 }
 
 // ==================== Scrape Job Queries ====================

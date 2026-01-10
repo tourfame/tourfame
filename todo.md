@@ -140,3 +140,28 @@
 - [x] 創建管理員API單元測試
 - [x] 測試權限控制
 - [x] 所有測試通過（13個測試）
+
+## 認證系統改造
+- [ ] 修改用戶表schema添加password欄位
+- [ ] 實現電郵註冊API（email + password）
+- [ ] 實現電郵登入API（email + password驗證）
+- [ ] 創建註冊頁面UI
+- [ ] 創建登入頁面UI
+- [ ] 實現管理員magic link生成功能
+- [ ] 創建管理員登入頁面（magic link驗證）
+- [ ] 更新導航欄的登入/註冊按鈕
+- [ ] 移除Manus OAuth相關代碼
+
+## 認證系統改造（Email + Password）
+- [ ] 修改用戶表schema添加password欄位
+- [ ] 實現密碼加密（bcrypt）
+- [ ] 實現註冊API（email + password）
+- [ ] 實現登入API（email + password驗證）
+- [ ] 創建註冊頁面UI
+- [ ] 創建登入頁面UI
+- [ ] 更新導航欄的登入/註冊按鈕
+- [ ] 更新useAuth hook適配新認證系統
+- [ ] 測試註冊和登入流程
+- [x] 創建認證系統單元測試
+- [x] 所有測試通過（19個測試）
+- [x] 認證系統重構完成

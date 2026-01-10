@@ -1,7 +1,7 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
+import { toast } from "sonner";
 import { Menu, X, User, LogOut, Search } from "lucide-react";
 import { useState } from "react";
 import {
@@ -16,11 +16,16 @@ import { trpc } from "@/lib/trpc";
 export default function Navbar() {
   const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const logoutMutation = trpc.auth.logout.useMutation();
+  const [, setLocation] = useLocation();
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      toast.success("已登出");
+      window.location.reload();
+    },
+  });
 
-  const handleLogout = async () => {
-    await logoutMutation.mutateAsync();
-    window.location.href = "/";
+  const handleLogout = () => {
+    logoutMutation.mutate();
   };
 
   return (
@@ -73,26 +78,23 @@ export default function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center space-x-2">
                     <User className="h-5 w-5" />
-                    <span>{user.name || "用戶"}</span>
+                    <span>{user.name || user.email}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile">
-                      <a className="w-full cursor-pointer">個人資料</a>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/watchlist">
-                      <a className="w-full cursor-pointer">關注列表</a>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/my-reviews">
-                      <a className="w-full cursor-pointer">我的評價</a>
-                    </Link>
-                  </DropdownMenuItem>
+                  <div className="px-2 py-1.5">
+                    <p className="text-sm font-medium">{user.name || user.email}</p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                  </div>
                   <DropdownMenuSeparator />
+                  {user.role === "admin" && (
+                    <>
+                      <DropdownMenuItem onClick={() => setLocation("/admin")}>
+                        管理後台
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
                   <DropdownMenuItem
                     onClick={handleLogout}
                     className="text-destructive cursor-pointer"
@@ -103,9 +105,14 @@ export default function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="default">
-                <a href={getLoginUrl()}>登入 / 註冊</a>
-              </Button>
+              <div className="flex items-center space-x-2">
+                <Link href="/login">
+                  <Button variant="ghost">登入</Button>
+                </Link>
+                <Link href="/register">
+                  <Button variant="default">註冊</Button>
+                </Link>
+              </div>
             )}
           </div>
 
@@ -164,35 +171,53 @@ export default function Navbar() {
             <div className="pt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
-                  <Link href="/profile">
-                    <a
-                      className="block py-2 text-foreground hover:text-primary transition-colors"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      個人資料
-                    </a>
-                  </Link>
-                  <Link href="/watchlist">
-                    <a
-                      className="block py-2 text-foreground hover:text-primary transition-colors"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      關注列表
-                    </a>
-                  </Link>
+                  <div className="px-2 py-1.5">
+                    <p className="text-sm font-medium">{user.name || user.email}</p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                  </div>
+                  {user.role === "admin" && (
+                    <Link href="/admin">
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        管理後台
+                      </Button>
+                    </Link>
+                  )}
                   <Button
                     variant="ghost"
                     className="w-full justify-start text-destructive"
-                    onClick={handleLogout}
+                    onClick={() => {
+                      handleLogout();
+                      setMobileMenuOpen(false);
+                    }}
                   >
                     <LogOut className="h-4 w-4 mr-2" />
                     登出
                   </Button>
                 </>
               ) : (
-                <Button asChild className="w-full">
-                  <a href={getLoginUrl()}>登入 / 註冊</a>
-                </Button>
+                <>
+                  <Link href="/login">
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      登入
+                    </Button>
+                  </Link>
+                  <Link href="/register">
+                    <Button
+                      className="w-full"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      註冊
+                    </Button>
+                  </Link>
+                </>
               )}
             </div>
           </div>

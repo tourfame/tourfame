@@ -264,34 +264,14 @@ export default function TourDetail() {
                 </Card>
 
                 {/* Agency Info */}
-                {tour.agency && (
+                {tour.agencyId && (
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-lg">旅行社資訊</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <p className="font-semibold mb-2">{tour.agency.name}</p>
-                      {tour.agency.rating && parseFloat(tour.agency.rating) > 0 && (
-                        <div className="flex items-center gap-2 mb-2">
-                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          <span className="text-sm">
-                            {parseFloat(tour.agency.rating).toFixed(1)} ({tour.agency.reviewCount} 評價)
-                          </span>
-                        </div>
-                      )}
-                      {tour.agency.phone && (
-                        <p className="text-sm text-muted-foreground">電話: {tour.agency.phone}</p>
-                      )}
-                      {tour.agency.website && (
-                        <a
-                          href={tour.agency.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-primary hover:underline"
-                        >
-                          官方網站
-                        </a>
-                      )}
+                      {/* Agency info would be loaded separately */}
+                      <p className="text-sm text-muted-foreground">旅行社ID: {tour.agencyId}</p>
                     </CardContent>
                   </Card>
                 )}

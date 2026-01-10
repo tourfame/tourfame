@@ -1,0 +1,144 @@
+import { z } from "zod";
+import { publicProcedure, router } from "../_core/trpc";
+import { TRPCError } from "@trpc/server";
+import {
+  createUser,
+  getUserByEmail,
+  getUserById,
+  verifyPassword,
+  updateUserLastSignIn,
+} from "../db";
+import { SignJWT } from "jose";
+import { COOKIE_NAME } from "@shared/const";
+import { getSessionCookieOptions } from "../_core/cookies";
+
+// Generate JWT token
+async function generateToken(userId: number): Promise<string> {
+  const secret = new TextEncoder().encode(process.env.JWT_SECRET || "default-secret");
+  const token = await new SignJWT({ userId })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(secret);
+
+  return token;
+}
+
+export const authRouter = router({
+  // Get current user
+  me: publicProcedure.query(({ ctx }) => ctx.user),
+
+  // Register new user
+  register: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+        name: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // Check if user already exists
+      const existingUser = await getUserByEmail(input.email);
+      if (existingUser) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "此電郵已被註冊",
+        });
+      }
+
+      // Create user
+      await createUser({
+        email: input.email,
+        password: input.password,
+        name: input.name,
+        role: "user",
+      });
+
+      // Get user data by email
+      const user = await getUserByEmail(input.email);
+
+      if (!user) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "註冊失敗",
+        });
+      }
+
+      // Generate token
+      const token = await generateToken(user.id);
+
+      // Set cookie
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.cookie(COOKIE_NAME, token, cookieOptions);
+
+      return {
+        success: true,
+        user: user
+          ? {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              role: user.role,
+            }
+          : null,
+      };
+    }),
+
+  // Login
+  login: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        password: z.string(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // Find user
+      const user = await getUserByEmail(input.email);
+      if (!user) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "電郵或密碼錯誤",
+        });
+      }
+
+      // Verify password
+      const isValid = await verifyPassword(input.password, user.password);
+      if (!isValid) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "電郵或密碼錯誤",
+        });
+      }
+
+      // Update last sign in
+      await updateUserLastSignIn(user.id);
+
+      // Generate token
+      const token = await generateToken(user.id);
+
+      // Set cookie
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.cookie(COOKIE_NAME, token, cookieOptions);
+
+      return {
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
+      };
+    }),
+
+  // Logout
+  logout: publicProcedure.mutation(({ ctx }) => {
+    const cookieOptions = getSessionCookieOptions(ctx.req);
+    ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+    return {
+      success: true,
+    } as const;
+  }),
+});
