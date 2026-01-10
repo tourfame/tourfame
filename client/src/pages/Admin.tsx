@@ -246,12 +246,16 @@ export default function Admin() {
       return;
     }
 
-    // Add agency ID, tour type, and uploaded image URL from scraped data
+    // Get agency logo as fallback image
+    const agency = agencies?.find(a => a.id === job.agencyId);
+    const fallbackImageUrl = agency?.logoUrl || null;
+
+    // Add agency ID, tour type, and image URL (uploaded or agency logo)
     const toursWithDefaults = scrapedTours.map((tour) => ({
       ...tour,
       agencyId: job.agencyId,
       tourType: tour.tourType || "pure_play" as const,
-      imageUrl: uploadedImageUrl, // Add the uploaded image URL
+      imageUrl: uploadedImageUrl || fallbackImageUrl, // Use uploaded image or agency logo
     }));
 
     importMutation.mutate({
@@ -339,7 +343,7 @@ export default function Admin() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
+            <div className="space-y-6">
               {/* Logo Upload Section */}
               <div>
                 <Label htmlFor="logo-upload">旅行團圖片（可選）</Label>
@@ -701,7 +705,7 @@ export default function Admin() {
               <CardDescription>編輯旅行社WhatsApp和電話號碼</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {sortedAgencies?.map((agency) => (
                   <div key={agency.id} className="p-4 border border-border rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
@@ -758,7 +762,7 @@ export default function Admin() {
             <DialogDescription>更新任務的名稱、URL、旅行社和類別</DialogDescription>
           </DialogHeader>
           {editingJob && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
                 <Label htmlFor="edit-name">任務名稱</Label>
                 <Input

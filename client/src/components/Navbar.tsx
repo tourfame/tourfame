@@ -211,7 +211,7 @@ export default function Navbar() {
                   </Button>
                 </>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <Link href="/login">
                     <Button
                       variant="outline"
