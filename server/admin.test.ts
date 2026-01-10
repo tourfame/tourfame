@@ -56,6 +56,8 @@ describe("admin API", () => {
     const result = await caller.admin.createScrapeJob({
       name: "測試爬蟲任務",
       url: "https://example.com/tours",
+      agencyId: 1, // Use first agency
+      category: "asia",
     });
 
     expect(result).toBeDefined();

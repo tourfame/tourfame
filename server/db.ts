@@ -208,33 +208,37 @@ export async function incrementTourViewCount(tourId: number) {
 }
 
 // ==================== Agency Queries ====================
-// (Moved to Agency Management section below)
+
+export async function getAllAgencies() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(agencies).orderBy(agencies.name);
+}
 
 // ==================== Scrape Job Queries ====================
 
 export async function createScrapeJob(data: {
   name: string;
   url: string;
-  category?: "asia" | "long_haul" | "china_long_haul" | "guangdong";
-  agencyId?: number;
+  agencyId: number;
+  category?: string;
   createdBy: number;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  // Set next execution to 24 hours from now
-  const now = new Date();
-  const nextExecution = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const nextExecutionAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
 
   const result = await db.insert(scrapeJobs).values({
     name: data.name,
     url: data.url,
-    category: data.category || "asia",
     agencyId: data.agencyId,
+    category: data.category as any,
     createdBy: data.createdBy,
     status: "pending",
-    scheduleEnabled: true,
-    nextExecutionAt: nextExecution,
+    scheduleEnabled: 1,
+    nextExecutionAt,
   });
 
   return result;
@@ -267,17 +271,11 @@ export async function getAllScrapeJobs(limit: number = 50) {
 export async function updateScrapeJob(
   id: number,
   data: {
-    name?: string;
-    url?: string;
-    category?: "asia" | "long_haul" | "china_long_haul" | "guangdong";
     status?: "pending" | "processing" | "completed" | "failed";
     toursFound?: number;
     toursImported?: number;
     errorMessage?: string;
     rawData?: string;
-    scheduleEnabled?: boolean;
-    lastExecutedAt?: Date;
-    nextExecutionAt?: Date;
     completedAt?: Date;
   }
 ) {
@@ -296,77 +294,4 @@ export async function bulkInsertTours(toursData: any[]) {
   if (toursData.length === 0) return;
 
   await db.insert(tours).values(toursData);
-}
-
-export async function deleteScrapeJob(id: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-
-  await db.delete(scrapeJobs).where(eq(scrapeJobs.id, id));
-}
-
-
-// ==================== Agency Management ====================
-
-export async function getAllAgencies() {
-  const db = await getDb();
-  if (!db) return [];
-  
-  return await db.select().from(agencies).orderBy(desc(agencies.createdAt));
-}
-
-export async function getAgencyById(id: number) {
-  const db = await getDb();
-  if (!db) return undefined;
-  
-  const result = await db.select().from(agencies).where(eq(agencies.id, id)).limit(1);
-  return result.length > 0 ? result[0] : undefined;
-}
-
-export async function createAgency(data: {
-  name: string;
-  nameEn?: string;
-  logo?: string;
-  website?: string;
-  phone?: string;
-  email?: string;
-  affiliateUrl?: string;
-  autoUpdate?: number;
-}) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(agencies).values(data);
-  return result;
-}
-
-export async function updateAgency(id: number, data: Partial<{
-  name: string;
-  nameEn: string | null;
-  logo: string | null;
-  website: string | null;
-  phone: string | null;
-  email: string | null;
-  affiliateUrl: string | null;
-  autoUpdate: number;
-  lastScraped: Date | null;
-}>) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  await db.update(agencies).set(data).where(eq(agencies.id, id));
-}
-
-export async function deleteAgency(id: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-  
-  await db.delete(agencies).where(eq(agencies.id, id));
-}
-
-export async function getAgenciesWithAutoUpdate() {
-  const db = await getDb();
-  if (!db) return [];
-  
-  return await db.select().from(agencies).where(eq(agencies.autoUpdate, 1));
 }

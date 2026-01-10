@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "835356f4-0660-4e52-8d57-6444da6b6af5",
+  "id": "e8d57bea-755a-488c-8c5b-9de6ab602da6",
   "prevId": "79f034e0-7d44-4021-bb3e-c1e9b2dc9fe2",
   "tables": {
     "affiliate_clicks": {
@@ -1015,7 +1015,7 @@
         },
         "name": {
           "name": "name",
-          "type": "varchar(255)",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -1030,6 +1030,13 @@
         "agencyId": {
           "name": "agencyId",
           "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "enum('asia','long_haul','china_long_haul','guangdong')",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1089,6 +1096,28 @@
         },
         "completedAt": {
           "name": "completedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "scheduleEnabled": {
+          "name": "scheduleEnabled",
+          "type": "tinyint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "lastExecutedAt": {
+          "name": "lastExecutedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nextExecutionAt": {
+          "name": "nextExecutionAt",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false,

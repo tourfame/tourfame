@@ -7,192 +7,8 @@ import {
   getAllScrapeJobs,
   updateScrapeJob,
   bulkInsertTours,
-  deleteScrapeJob,
 } from "../db";
 import { invokeLLM } from "../_core/llm";
-
-/**
- * Execute scrape job logic (can be called from API or scheduler)
- */
-export async function executeScrapeJob(jobId: number) {
-  const job = await getScrapeJobById(jobId);
-  if (!job) {
-    throw new Error("Scrape job not found");
-  }
-
-  try {
-    // Update status to processing
-    await updateScrapeJob(jobId, {
-      status: "processing",
-    });
-
-    // Step 1: Fetch homepage and find tour-related pages
-    const homepageResponse = await fetch(job.url);
-    const homepageHtml = await homepageResponse.text();
-
-    // Use LLM to find tour listing pages
-    const pageDiscoveryResponse = await invokeLLM({
-      messages: [
-        {
-          role: "system",
-          content: `You are a web scraping assistant. Analyze the homepage HTML and identify URLs that likely contain tour package listings.
-          
-Look for:
-- Links to tour listing pages (e.g., /tours, /packages, /travel)
-- Category pages for different destinations
-- Search or browse pages
-
-Return absolute URLs only. If the URL is relative, prepend the base URL.`,
-        },
-        {
-          role: "user",
-          content: `Base URL: ${job.url}\n\nFind tour listing page URLs from this HTML:\n\n${homepageHtml.slice(0, 30000)}`,
-        },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "page_discovery",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              tourPages: {
-                type: "array",
-                items: { type: "string" },
-              },
-            },
-            required: ["tourPages"],
-            additionalProperties: false,
-          },
-        },
-      },
-    });
-
-    const discoveryContent = pageDiscoveryResponse.choices[0]?.message?.content;
-    const discoveryData = JSON.parse(
-      typeof discoveryContent === 'string' ? discoveryContent : "{}"
-    );
-    const tourPages = discoveryData.tourPages || [];
-
-    // Limit to first 10 pages to get more tours
-    const pagesToScrape = tourPages.slice(0, 10);
-    const allTours: any[] = [];
-
-    // Step 2: Scrape each tour listing page
-    for (const pageUrl of pagesToScrape) {
-      try {
-        const pageResponse = await fetch(pageUrl);
-        const pageHtml = await pageResponse.text();
-
-        // Use LLM to extract tour information from this page
-        const llmResponse = await invokeLLM({
-          messages: [
-            {
-              role: "system",
-              content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
-          
-For each tour found, extract:
-- title: Tour title/name (required)
-- destination: Destination country/city (required)
-- days: Number of days (required, must be integer)
-- nights: Number of nights (required, must be integer)
-- price: Price in HKD (required, decimal number only, no currency symbol)
-- departureDate: Departure date (optional, ISO format YYYY-MM-DD if available, otherwise empty string)
-- highlights: Tour highlights (optional, empty string if not available)
-- itinerary: Detailed itinerary (optional, empty string if not available)
-- tourType: Tour type (required, must be one of: pure_play, luxury, cruise, budget, family. Analyze the tour description and price to determine the type. If unclear, use budget)
-
-IMPORTANT: Only include tours you can actually extract from the HTML. Do not make up or guess information. If you cannot find clear tour information, return an empty array.`,
-            },
-            {
-              role: "user",
-              content: `Extract tour information from this HTML:\n\n${pageHtml.slice(0, 100000)}`,
-            },
-          ],
-          response_format: {
-            type: "json_schema",
-            json_schema: {
-              name: "tour_extraction",
-              strict: true,
-              schema: {
-                type: "object",
-                properties: {
-                  tours: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        title: { type: "string" },
-                        destination: { type: "string" },
-                        days: { type: "integer" },
-                        nights: { type: "integer" },
-                        price: { type: "number" },
-                        departureDate: { type: "string" },
-                        highlights: { type: "string" },
-                        itinerary: { type: "string" },
-                        tourType: { type: "string", enum: ["pure_play", "luxury", "cruise", "budget", "family"] },
-                      },
-                      required: [
-                        "title",
-                        "destination",
-                        "days",
-                        "nights",
-                        "price",
-                        "tourType",
-                      ],
-                      additionalProperties: false,
-                    },
-                  },
-                },
-                required: ["tours"],
-                additionalProperties: false,
-              },
-            },
-          },
-        });
-
-        const content = llmResponse.choices[0]?.message?.content;
-        if (content && typeof content === 'string') {
-          const parsedData = JSON.parse(content);
-          const pageTours = parsedData.tours || [];
-          allTours.push(...pageTours);
-        }
-      } catch (pageError: any) {
-        console.error(`Failed to scrape page ${pageUrl}:`, pageError.message);
-        // Continue with next page
-      }
-    }
-
-    // Update job with results and schedule next execution
-    const now = new Date();
-    const nextExecution = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    
-    await updateScrapeJob(jobId, {
-      status: "completed",
-      toursFound: allTours.length,
-      rawData: JSON.stringify(allTours),
-      lastExecutedAt: now,
-      nextExecutionAt: nextExecution,
-      completedAt: new Date(),
-    });
-
-    return {
-      success: true,
-      toursFound: allTours.length,
-      tours: allTours,
-    };
-  } catch (error: any) {
-    // Update job with error
-    await updateScrapeJob(jobId, {
-      status: "failed",
-      errorMessage: error.message,
-      completedAt: new Date(),
-    });
-
-    throw error;
-  }
-};
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -212,16 +28,16 @@ export const adminRouter = router({
       z.object({
         name: z.string(),
         url: z.string().url(),
-        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).default("asia"),
-        agencyId: z.number().optional(),
+        agencyId: z.number(),
+        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
       const result = await createScrapeJob({
         name: input.name,
         url: input.url,
-        category: input.category,
         agencyId: input.agencyId,
+        category: input.category,
         createdBy: ctx.user.id,
       });
 
@@ -251,10 +67,117 @@ export const adminRouter = router({
   executeScrape: adminProcedure
     .input(z.object({ jobId: z.number() }))
     .mutation(async ({ input }) => {
+      const job = await getScrapeJobById(input.jobId);
+      if (!job) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Scrape job not found",
+        });
+      }
+
       try {
-        const result = await executeScrapeJob(input.jobId);
-        return result;
+        // Update status to processing
+        await updateScrapeJob(input.jobId, {
+          status: "processing",
+        });
+
+        // Fetch the webpage
+        const response = await fetch(job.url);
+        const html = await response.text();
+
+        // Use LLM to extract tour information
+        const llmResponse = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
+              
+For each tour found, extract:
+- title: Tour title/name
+- destination: Destination country/city
+- days: Number of days (integer)
+- nights: Number of nights (integer)
+- price: Price in HKD (decimal number only, no currency symbol)
+- departureDate: Departure date (ISO format YYYY-MM-DD)
+- highlights: Tour highlights (string)
+- itinerary: Detailed itinerary (string)
+
+Return a JSON array of tour objects. If no tours found, return empty array.`,
+            },
+            {
+              role: "user",
+              content: `Extract tour information from this HTML:\n\n${html.slice(0, 50000)}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "tour_extraction",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  tours: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        destination: { type: "string" },
+                        days: { type: "integer" },
+                        nights: { type: "integer" },
+                        price: { type: "number" },
+                        departureDate: { type: "string" },
+                        highlights: { type: "string" },
+                        itinerary: { type: "string" },
+                      },
+                      required: [
+                        "title",
+                        "destination",
+                        "days",
+                        "nights",
+                        "price",
+                      ],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["tours"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+
+        const content = llmResponse.choices[0]?.message?.content;
+        if (!content || typeof content !== 'string') {
+          throw new Error("No response from LLM");
+        }
+
+        const parsedData = JSON.parse(content);
+        const tours = parsedData.tours || [];
+
+        // Update job with results
+        await updateScrapeJob(input.jobId, {
+          status: "completed",
+          toursFound: tours.length,
+          rawData: JSON.stringify(tours),
+          completedAt: new Date(),
+        });
+
+        return {
+          success: true,
+          toursFound: tours.length,
+          tours,
+        };
       } catch (error: any) {
+        // Update job with error
+        await updateScrapeJob(input.jobId, {
+          status: "failed",
+          errorMessage: error.message,
+          completedAt: new Date(),
+        });
+
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: `Scraping failed: ${error.message}`,
@@ -329,33 +252,5 @@ export const adminRouter = router({
           message: `Import failed: ${error.message}`,
         });
       }
-    }),
-
-  // Update scrape job info
-  updateScrapeJobInfo: adminProcedure
-    .input(
-      z.object({
-        id: z.number(),
-        name: z.string().optional(),
-        url: z.string().url().optional(),
-        category: z.enum(["asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      const updates: any = {};
-      if (input.name) updates.name = input.name;
-      if (input.url) updates.url = input.url;
-      if (input.category) updates.category = input.category;
-
-      await updateScrapeJob(input.id, updates);
-      return { success: true };
-    }),
-
-  // Delete scrape job
-  deleteScrapeJob: adminProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ input }) => {
-      await deleteScrapeJob(input.id);
-      return { success: true };
     }),
 });

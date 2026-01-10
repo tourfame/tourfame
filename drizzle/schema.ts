@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, index, unique } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, index, unique, tinyint } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
 /**
@@ -29,8 +29,6 @@ export const agencies = mysqlTable("agencies", {
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: int("reviewCount").default(0).notNull(),
   affiliateUrl: text("affiliateUrl"),
-  autoUpdate: int("autoUpdate").default(0).notNull(), // 0=disabled, 1=enabled
-  lastScraped: timestamp("lastScraped"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -281,21 +279,21 @@ export type InsertViewHistory = typeof viewHistory.$inferInsert;
  */
 export const scrapeJobs = mysqlTable("scrape_jobs", {
   id: int("id").autoincrement().primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
+  name: text("name").notNull(),
   url: text("url").notNull(),
-  category: mysqlEnum("category", ["asia", "long_haul", "china_long_haul", "guangdong"]).default("asia").notNull(),
   agencyId: int("agencyId").references(() => agencies.id),
+  category: mysqlEnum("category", ["asia", "long_haul", "china_long_haul", "guangdong"]),
   status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
   toursFound: int("toursFound").default(0).notNull(),
   toursImported: int("toursImported").default(0).notNull(),
   errorMessage: text("errorMessage"),
   rawData: text("rawData"), // JSON string of scraped data
-  scheduleEnabled: boolean("scheduleEnabled").default(true).notNull(), // Enable 24-hour auto-execution
-  lastExecutedAt: timestamp("lastExecutedAt"), // Last execution time
-  nextExecutionAt: timestamp("nextExecutionAt"), // Next scheduled execution time
   createdBy: int("createdBy").notNull().references(() => users.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   completedAt: timestamp("completedAt"),
+  scheduleEnabled: tinyint("scheduleEnabled").default(1).notNull(),
+  lastExecutedAt: timestamp("lastExecutedAt"),
+  nextExecutionAt: timestamp("nextExecutionAt"),
 });
 
 export type ScrapeJob = typeof scrapeJobs.$inferSelect;
