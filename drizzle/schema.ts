@@ -1,17 +1,11 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, index, unique } from "drizzle-orm/mysql-core";
+import { relations } from "drizzle-orm";
 
 /**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
+ * 用戶表 - 核心認證系統
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -22,7 +16,261 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+/**
+ * 旅行社表
+ */
+export const agencies = mysqlTable("agencies", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  nameEn: varchar("nameEn", { length: 255 }),
+  logo: text("logo"),
+  website: text("website"),
+  phone: varchar("phone", { length: 50 }),
+  email: varchar("email", { length: 320 }),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: int("reviewCount").default(0).notNull(),
+  affiliateUrl: text("affiliateUrl"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
+ * 旅行團主表
+ */
+export const tours = mysqlTable("tours", {
+  id: int("id").autoincrement().primaryKey(),
+  agencyId: int("agencyId").notNull().references(() => agencies.id),
+  title: varchar("title", { length: 500 }).notNull(),
+  destination: varchar("destination", { length: 255 }).notNull(),
+  days: int("days").notNull(),
+  nights: int("nights").notNull(),
+  tourType: mysqlEnum("tourType", ["pure_play", "luxury", "cruise", "budget", "family"]).notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  originalPrice: decimal("originalPrice", { precision: 10, scale: 2 }),
+  currency: varchar("currency", { length: 10 }).default("HKD").notNull(),
+  departureDate: timestamp("departureDate").notNull(),
+  returnDate: timestamp("returnDate").notNull(),
+  availableSeats: int("availableSeats").default(0).notNull(),
+  minGroupSize: int("minGroupSize").default(1).notNull(),
+  itinerary: text("itinerary").notNull(),
+  highlights: text("highlights"),
+  inclusions: text("inclusions"),
+  exclusions: text("exclusions"),
+  optionalActivities: text("optionalActivities"),
+  hotels: text("hotels"),
+  meals: text("meals"),
+  transportation: text("transportation"),
+  tourGuideLanguage: varchar("tourGuideLanguage", { length: 100 }),
+  isNoShopping: boolean("isNoShopping").default(false).notNull(),
+  isVerified: boolean("isVerified").default(false).notNull(),
+  viewCount: int("viewCount").default(0).notNull(),
+  bookingCount: int("bookingCount").default(0).notNull(),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
+  reviewCount: int("reviewCount").default(0).notNull(),
+  affiliateLink: text("affiliateLink").notNull(),
+  status: mysqlEnum("status", ["active", "sold_out", "cancelled", "draft"]).default("active").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  agencyIdx: index("agency_idx").on(table.agencyId),
+  destinationIdx: index("destination_idx").on(table.destination),
+  departureDateIdx: index("departure_date_idx").on(table.departureDate),
+  tourTypeIdx: index("tour_type_idx").on(table.tourType),
+  priceIdx: index("price_idx").on(table.price),
+}));
+
+/**
+ * 標籤表
+ */
+export const tags = mysqlTable("tags", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull().unique(),
+  category: mysqlEnum("category", ["feature", "quality", "service", "value"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+/**
+ * 旅行團標籤關聯表
+ */
+export const tourTags = mysqlTable("tour_tags", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  tagId: int("tagId").notNull().references(() => tags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  tourTagUnique: unique("tour_tag_unique").on(table.tourId, table.tagId),
+  tourIdx: index("tour_idx").on(table.tourId),
+  tagIdx: index("tag_idx").on(table.tagId),
+}));
+
+/**
+ * 評價表
+ */
+export const reviews = mysqlTable("reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: int("rating").notNull(),
+  title: varchar("title", { length: 255 }),
+  content: text("content").notNull(),
+  photos: text("photos"),
+  isVerified: boolean("isVerified").default(false).notNull(),
+  verificationMethod: varchar("verificationMethod", { length: 100 }),
+  travelDate: timestamp("travelDate"),
+  helpfulCount: int("helpfulCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  tourIdx: index("tour_idx").on(table.tourId),
+  userIdx: index("user_idx").on(table.userId),
+}));
+
+/**
+ * 價格監控表
+ */
+export const priceWatches = mysqlTable("price_watches", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  targetPrice: decimal("targetPrice", { precision: 10, scale: 2 }),
+  notifyOnAnyDrop: boolean("notifyOnAnyDrop").default(true).notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  lastNotifiedAt: timestamp("lastNotifiedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  userIdx: index("user_idx").on(table.userId),
+  tourIdx: index("tour_idx").on(table.tourId),
+  userTourUnique: unique("user_tour_unique").on(table.userId, table.tourId),
+}));
+
+/**
+ * 價格歷史表
+ */
+export const priceHistory = mysqlTable("price_history", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  recordedAt: timestamp("recordedAt").defaultNow().notNull(),
+}, (table) => ({
+  tourIdx: index("tour_idx").on(table.tourId),
+  recordedAtIdx: index("recorded_at_idx").on(table.recordedAt),
+}));
+
+/**
+ * 社區問題表
+ */
+export const questions = mysqlTable("questions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tourId: int("tourId").references(() => tours.id, { onDelete: "set null" }),
+  title: varchar("title", { length: 500 }).notNull(),
+  content: text("content").notNull(),
+  viewCount: int("viewCount").default(0).notNull(),
+  answerCount: int("answerCount").default(0).notNull(),
+  upvoteCount: int("upvoteCount").default(0).notNull(),
+  hasAcceptedAnswer: boolean("hasAcceptedAnswer").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  userIdx: index("user_idx").on(table.userId),
+  tourIdx: index("tour_idx").on(table.tourId),
+}));
+
+/**
+ * 社區答案表
+ */
+export const answers = mysqlTable("answers", {
+  id: int("id").autoincrement().primaryKey(),
+  questionId: int("questionId").notNull().references(() => questions.id, { onDelete: "cascade" }),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  upvoteCount: int("upvoteCount").default(0).notNull(),
+  isAccepted: boolean("isAccepted").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  questionIdx: index("question_idx").on(table.questionId),
+  userIdx: index("user_idx").on(table.userId),
+}));
+
+/**
+ * Affiliate點擊追蹤表
+ */
+export const affiliateClicks = mysqlTable("affiliate_clicks", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  userId: int("userId").references(() => users.id, { onDelete: "set null" }),
+  sessionId: varchar("sessionId", { length: 255 }),
+  ipAddress: varchar("ipAddress", { length: 45 }),
+  userAgent: text("userAgent"),
+  referrer: text("referrer"),
+  clickedAt: timestamp("clickedAt").defaultNow().notNull(),
+}, (table) => ({
+  tourIdx: index("tour_idx").on(table.tourId),
+  userIdx: index("user_idx").on(table.userId),
+  clickedAtIdx: index("clicked_at_idx").on(table.clickedAt),
+}));
+
+/**
+ * Affiliate轉換追蹤表
+ */
+export const affiliateConversions = mysqlTable("affiliate_conversions", {
+  id: int("id").autoincrement().primaryKey(),
+  clickId: int("clickId").references(() => affiliateClicks.id, { onDelete: "set null" }),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  userId: int("userId").references(() => users.id, { onDelete: "set null" }),
+  conversionType: mysqlEnum("conversionType", ["cpa", "cps"]).notNull(),
+  commissionAmount: decimal("commissionAmount", { precision: 10, scale: 2 }),
+  orderValue: decimal("orderValue", { precision: 10, scale: 2 }),
+  status: mysqlEnum("status", ["pending", "confirmed", "rejected"]).default("pending").notNull(),
+  convertedAt: timestamp("convertedAt").defaultNow().notNull(),
+  confirmedAt: timestamp("confirmedAt"),
+}, (table) => ({
+  tourIdx: index("tour_idx").on(table.tourId),
+  userIdx: index("user_idx").on(table.userId),
+  convertedAtIdx: index("converted_at_idx").on(table.convertedAt),
+}));
+
+/**
+ * 用戶瀏覽歷史表
+ */
+export const viewHistory = mysqlTable("view_history", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").references(() => users.id, { onDelete: "cascade" }),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  sessionId: varchar("sessionId", { length: 255 }),
+  viewedAt: timestamp("viewedAt").defaultNow().notNull(),
+  durationSeconds: int("durationSeconds"),
+}, (table) => ({
+  userIdx: index("user_idx").on(table.userId),
+  tourIdx: index("tour_idx").on(table.tourId),
+  viewedAtIdx: index("viewed_at_idx").on(table.viewedAt),
+}));
+
+// Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-
-// TODO: Add your tables here
+export type Agency = typeof agencies.$inferSelect;
+export type InsertAgency = typeof agencies.$inferInsert;
+export type Tour = typeof tours.$inferSelect;
+export type InsertTour = typeof tours.$inferInsert;
+export type Tag = typeof tags.$inferSelect;
+export type InsertTag = typeof tags.$inferInsert;
+export type TourTag = typeof tourTags.$inferSelect;
+export type InsertTourTag = typeof tourTags.$inferInsert;
+export type Review = typeof reviews.$inferSelect;
+export type InsertReview = typeof reviews.$inferInsert;
+export type PriceWatch = typeof priceWatches.$inferSelect;
+export type InsertPriceWatch = typeof priceWatches.$inferInsert;
+export type PriceHistory = typeof priceHistory.$inferSelect;
+export type InsertPriceHistory = typeof priceHistory.$inferInsert;
+export type Question = typeof questions.$inferSelect;
+export type InsertQuestion = typeof questions.$inferInsert;
+export type Answer = typeof answers.$inferSelect;
+export type InsertAnswer = typeof answers.$inferInsert;
+export type AffiliateClick = typeof affiliateClicks.$inferSelect;
+export type InsertAffiliateClick = typeof affiliateClicks.$inferInsert;
+export type AffiliateConversion = typeof affiliateConversions.$inferSelect;
+export type InsertAffiliateConversion = typeof affiliateConversions.$inferInsert;
+export type ViewHistory = typeof viewHistory.$inferSelect;
+export type InsertViewHistory = typeof viewHistory.$inferInsert;
