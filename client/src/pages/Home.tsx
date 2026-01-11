@@ -13,6 +13,9 @@ import { trpc } from "@/lib/trpc";
 const categories = [
   { value: "all", label: "全部" },
   { value: "japan", label: "日本" },
+  { value: "korea", label: "韓國" },
+  { value: "taiwan", label: "台灣" },
+  { value: "thailand", label: "泰國" },
   { value: "asia", label: "亞洲" },
   { value: "long_haul", label: "長線" },
   { value: "guangdong", label: "廣東省" },
@@ -34,6 +37,12 @@ export default function Home() {
     switch (selectedCategory) {
       case "japan":
         return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都");
+      case "korea":
+        return destination.includes("韓國") || destination.includes("首爾") || destination.includes("釜山");
+      case "taiwan":
+        return destination.includes("台灣") || destination.includes("台北") || destination.includes("高雄");
+      case "thailand":
+        return destination.includes("泰國") || destination.includes("曼谷") || destination.includes("布吉");
       case "asia":
         return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南");
       case "long_haul":

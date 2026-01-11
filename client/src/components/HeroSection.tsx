@@ -66,49 +66,7 @@ export default function HeroSection() {
           </div>
         </form>
 
-        {/* Quick Links */}
-        <div className="mt-8 flex flex-wrap justify-center gap-3 animate-fade-in-up animation-delay-600">
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white/10 backdrop-blur border-white/20 text-white hover:bg-white/20"
-            onClick={() => setLocation("/tours?destination=日本")}
-          >
-            日本
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white/10 backdrop-blur border-white/20 text-white hover:bg-white/20"
-            onClick={() => setLocation("/tours?destination=韓國")}
-          >
-            韓國
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white/10 backdrop-blur border-white/20 text-white hover:bg-white/20"
-            onClick={() => setLocation("/tours?destination=台灣")}
-          >
-            台灣
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white/10 backdrop-blur border-white/20 text-white hover:bg-white/20"
-            onClick={() => setLocation("/tours?destination=泰國")}
-          >
-            泰國
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="bg-white/10 backdrop-blur border-white/20 text-white hover:bg-white/20"
-            onClick={() => setLocation("/tours?tourType=pure_play")}
-          >
-            無購物團
-          </Button>
-        </div>
+
       </div>
     </section>
   );
