@@ -894,3 +894,16 @@
 - [x] 檢查我的收藏頁面連結 - 全部正常
 - [x] 檢查管理後台連結 - 全部正常
 - [x] 創建詳細連結排查報告（link_check_report.md）
+
+## TourCard 按鈕佈局修改
+- [ ] 將「好評」和「留言」按鈕放在 WhatsApp 圖示下方
+- [ ] 參考 WhatsApp 的圓形圖示樣式
+- [ ] 測試好評及留言功能（使用帳號 1@1.com）
+
+
+## 修復好評和留言按鈕連結問題（用戶反饋）
+- [x] 診斷問題：TourCard 組件使用 `/tours/` 路徑，但 App.tsx 路由配置為 `/tour/`
+- [x] 修復 TourCard.tsx 中的連結路徑（從 `/tours/` 改為 `/tour/`）
+- [x] 修復 TourDetail.tsx 中的 useRoute 路徑（從 `/tours/:id` 改為 `/tour/:id`）
+- [x] 測試好評和留言按鈕正常跳轉到旅行團詳情頁面
+- [x] 保存檢查點

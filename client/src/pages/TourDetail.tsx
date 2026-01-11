@@ -31,7 +31,7 @@ import {
 import { toast } from "sonner";
 
 export default function TourDetail() {
-  const [, params] = useRoute("/tours/:id");
+  const [, params] = useRoute("/tour/:id");
   const tourId = params?.id ? parseInt(params.id) : 0;
   const { user } = useAuth();
 

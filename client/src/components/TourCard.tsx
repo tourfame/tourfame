@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText } from "lucide-react";
+import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText, ThumbsUp } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -139,7 +139,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
       </div>
 
       <CardContent className="p-4">
-        <Link href={`/tours/${tour.id}`}>
+        <Link href={`/tour/${tour.id}`}>
           <h3 className="font-semibold text-lg mb-2 line-clamp-2 hover:text-primary transition-colors cursor-pointer">
             {tour.title}
           </h3>
@@ -164,8 +164,8 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
           </div>
         </div>
 
-        {/* Rating and Comments */}
-        <div className="flex items-center justify-between mb-3">
+        {/* Rating Display */}
+        <div className="flex items-center mb-3">
           {tour.rating && parseFloat(tour.rating) > 0 ? (
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1">
@@ -182,12 +182,6 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               <span>沒有評分</span>
             </div>
           )}
-          <Link href={`/tours/${tour.id}#comments`}>
-            <Button variant="ghost" size="sm" className="h-8 px-2">
-              <MessageCircle className="h-4 w-4 mr-1" />
-              留言
-            </Button>
-          </Link>
         </div>
 
         {/* Tags */}
@@ -223,7 +217,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               <Button 
                 size="sm" 
                 variant="outline" 
-                className="p-2" 
+                className="p-2 rounded-full h-10 w-10" 
                 title="WhatsApp"
                 asChild
               >
@@ -232,7 +226,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
                   target="_blank" 
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-5 w-5" />
                 </a>
               </Button>
             )}
@@ -240,12 +234,12 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               <Button 
                 size="sm" 
                 variant="outline" 
-                className="p-2" 
+                className="p-2 rounded-full h-10 w-10" 
                 title="電話"
                 asChild
               >
                 <a href={`tel:${tour.agencyPhone.replace(/[^0-9+]/g, '')}`}>
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-5 w-5" />
                 </a>
               </Button>
             )}
@@ -253,16 +247,38 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               <Button 
                 size="sm" 
                 variant="outline" 
-                className="p-2" 
+                className="p-2 rounded-full h-10 w-10" 
                 title="查看PDF文件"
                 asChild
               >
                 <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer">
-                  <FileText className="h-4 w-4" />
+                  <FileText className="h-5 w-5" />
                 </a>
               </Button>
             )}
           </div>
+        </div>
+
+        {/* Rating and Comment Buttons - Below WhatsApp buttons */}
+        <div className="flex gap-2 mt-3">
+          <Link href={`/tour/${tour.id}#rating`} className="flex-1">
+            <Button 
+              variant="outline" 
+              className="w-full rounded-full h-10 text-sm"
+            >
+              <ThumbsUp className="h-4 w-4 mr-2" />
+              好評
+            </Button>
+          </Link>
+          <Link href={`/tour/${tour.id}#comments`} className="flex-1">
+            <Button 
+              variant="outline" 
+              className="w-full rounded-full h-10 text-sm"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              留言
+            </Button>
+          </Link>
         </div>
 
         {/* Departure Date */}
