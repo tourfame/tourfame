@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { Loader2, SlidersHorizontal, X } from "lucide-react";
@@ -19,22 +18,18 @@ export default function Tours() {
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
   const [destination, setDestination] = useState(searchParams.get("q") || searchParams.get("destination") || "");
-  const [tourType, setTourType] = useState<string>(searchParams.get("tourType") || "all");
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
-  const [isNoShopping, setIsNoShopping] = useState(searchParams.get("tourType") === "pure_play");
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
 
   // Fetch tours with filters
   const { data, isLoading } = trpc.tours.search.useQuery({
     destination: destination || undefined,
-    tourType: tourType !== "all" ? (tourType as any) : undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
     minDays: daysRange[0],
     maxDays: daysRange[1],
-    isNoShopping: isNoShopping || undefined,
     sortBy,
     limit: 100,
     offset: 0,
@@ -44,16 +39,13 @@ export default function Tours() {
     // Trigger refetch by updating URL
     const params = new URLSearchParams();
     if (destination) params.set("destination", destination);
-    if (tourType !== "all") params.set("tourType", tourType);
     setLocation(`/tours?${params.toString()}`);
   };
 
   const clearFilters = () => {
     setDestination("");
-    setTourType("all");
     setPriceRange([0, 20000]);
     setDaysRange([1, 14]);
-    setIsNoShopping(false);
     setSortBy("rating_desc");
     setLocation("/tours");
   };
@@ -93,29 +85,11 @@ export default function Tours() {
                   <Label htmlFor="destination" className="mb-2 block">目的地</Label>
                   <Input
                     id="destination"
-                    placeholder="例如：日本、韓國"
+                    placeholder="輸入目的地或旅行社名稱"
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                   />
-                </div>
-
-                {/* Tour Type */}
-                <div className="mb-6">
-                  <Label htmlFor="tourType" className="mb-2 block">團型</Label>
-                  <Select value={tourType} onValueChange={setTourType}>
-                    <SelectTrigger id="tourType">
-                      <SelectValue placeholder="選擇團型" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">全部</SelectItem>
-                      <SelectItem value="pure_play">純玩團</SelectItem>
-                      <SelectItem value="luxury">豪華團</SelectItem>
-                      <SelectItem value="cruise">郵輪團</SelectItem>
-                      <SelectItem value="budget">經濟團</SelectItem>
-                      <SelectItem value="family">親子團</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
 
                 {/* Price Range */}
@@ -145,16 +119,6 @@ export default function Tours() {
                     value={daysRange}
                     onValueChange={setDaysRange}
                     className="mt-4"
-                  />
-                </div>
-
-                {/* No Shopping */}
-                <div className="flex items-center justify-between mb-6">
-                  <Label htmlFor="noShopping">只顯示無購物團</Label>
-                  <Switch
-                    id="noShopping"
-                    checked={isNoShopping}
-                    onCheckedChange={setIsNoShopping}
                   />
                 </div>
 
