@@ -183,6 +183,10 @@ export default function Navbar() {
             <div className="pt-6 mt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
+                  <div className="px-2 py-1.5" style={{ transform: 'scale(1.5)', transformOrigin: 'left top', marginBottom: '2rem' }}>
+                    <p className="text-sm font-medium">{user.name || user.email}</p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                  </div>
                   {user.role === "admin" && (
                     <Link href="/admin">
                       <Button
