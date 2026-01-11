@@ -663,7 +663,7 @@ export default function Admin() {
 
               {/* Category Selection */}
               <div>
-                <Label>分類</Label>
+                <Label className="mb-2">分類</Label>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
