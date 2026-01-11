@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, title, rating, reviewCount FROM tours LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, rating, reviewCount FROM tours LIMIT 5;",
+  "rows": [
+    {
+      "id": "210126",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "rating": "0.00",
+      "reviewCount": "0"
+    },
+    {
+      "id": "210127",
+      "title": "香港航空直航大阪、和歌山 三段壁展望台~三段壁洞窟、TORE TORE海鮮市場、大阪兩天自由活動<各適其適>、門真OUTLET購物、入住一晚和歌山溫泉、三晚深層水溫泉酒店、晚晚溫泉開心五天之旅 JOKT05",
+      "rating": "0.00",
+      "reviewCount": "0"
+    },
+    {
+      "id": "210128",
+      "title": "馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05",
+      "rating": "0.00",
+      "reviewCount": "0"
+    },
+    {
+      "id": "240001",
+      "title": "Test Tour for Rating",
+      "rating": "0.00",
+      "reviewCount": "0"
+    },
+    {
+      "id": "240002",
+      "title": "Test Tour for Rating",
+      "rating": "0.00",
+      "reviewCount": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\trating\treviewCount\n210126\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\t0.00\t0\n210127\t香港航空直航大阪、和歌山 三段壁展望台~三段壁洞窟、TORE TORE海鮮市場、大阪兩天自由活動<各適其適>、門真OUTLET購物、入住一晚和歌山溫泉、三晚深層水溫泉酒店、晚晚溫泉開心五天之旅 JOKT05\t0.00\t0\n210128\t馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05\t0.00\t0\n240001\tTest Tour for Rating\t0.00\t0\n240002\tTest Tour for Rating\t0.00\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1562
+}

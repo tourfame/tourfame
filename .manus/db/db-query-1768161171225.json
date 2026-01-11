@@ -1,0 +1,28 @@
+{
+  "query": "SELECT tr.tourId, t.title, COUNT(*) as ratingCount, AVG(tr.rating) as avgRating \nFROM tour_ratings tr \nJOIN tours t ON tr.tourId = t.id \nGROUP BY tr.tourId, t.title \nLIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT tr.tourId, t.title, COUNT(*) as ratingCount, AVG(tr.rating) as avgRating \nFROM tour_ratings tr \nJOIN tours t ON tr.tourId = t.id \nGROUP BY tr.tourId, t.title \nLIMIT 10;",
+  "rows": [
+    {
+      "tourId": "210128",
+      "title": "馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05",
+      "ratingCount": "1",
+      "avgRating": "5.0000"
+    },
+    {
+      "tourId": "240001",
+      "title": "Test Tour for Rating",
+      "ratingCount": "1",
+      "avgRating": "5.0000"
+    },
+    {
+      "tourId": "240002",
+      "title": "Test Tour for Rating",
+      "ratingCount": "2",
+      "avgRating": "5.0000"
+    }
+  ],
+  "messages": [],
+  "stdout": "tourId\ttitle\tratingCount\tavgRating\n210128\t馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05\t1\t5.0000\n240001\tTest Tour for Rating\t1\t5.0000\n240002\tTest Tour for Rating\t2\t5.0000\n",
+  "stderr": "",
+  "execution_time_ms": 1527
+}

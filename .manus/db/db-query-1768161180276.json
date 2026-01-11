@@ -1,0 +1,9 @@
+{
+  "query": "SELECT id, title, rating, reviewCount FROM tours WHERE rating IS NOT NULL AND rating > 0 LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, rating, reviewCount FROM tours WHERE rating IS NOT NULL AND rating > 0 LIMIT 10;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1534
+}

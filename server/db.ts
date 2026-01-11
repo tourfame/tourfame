@@ -91,7 +91,7 @@ export async function getFeaturedTours(limit: number = 5) {
   const db = await getDb();
   if (!db) return [];
 
-  // Get all active tours
+  // Get all active tours with comment count
   const allTours = await db
     .select({
       id: tours.id,
@@ -117,6 +117,7 @@ export async function getFeaturedTours(limit: number = 5) {
       agencyPhone: sql<string | null>`${agencies}.phone`,
       imageUrl: sql<string | null>`${tours}.imageUrl`,
       sourceUrl: sql<string | null>`${tours}.sourceUrl`,
+      commentCount: sql<number>`(SELECT COUNT(*) FROM tour_comments WHERE tour_comments.tourId = ${tours}.id)`,
     })
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
@@ -133,6 +134,7 @@ export async function getFeaturedTours(limit: number = 5) {
       agencyLogoUrl: tour.agencyLogoUrl || null,
       agencyWhatsapp: tour.agencyWhatsapp || null,
       agencyPhone: tour.agencyPhone || null,
+      commentCount: tour.commentCount || 0,
     }));
   }
 
@@ -164,6 +166,7 @@ export async function getFeaturedTours(limit: number = 5) {
     agencyLogoUrl: tour.agencyLogoUrl || null,
     agencyWhatsapp: tour.agencyWhatsapp || null,
     agencyPhone: tour.agencyPhone || null,
+    commentCount: tour.commentCount || 0,
   }));
 }
 
@@ -291,6 +294,7 @@ export async function searchTours(params: {
         agencyPhone: sql<string | null>`${agencies}.phone`,
         imageUrl: sql<string | null>`${tours}.imageUrl`,
         sourceUrl: sql<string | null>`${tours}.sourceUrl`,
+        commentCount: sql<number>`(SELECT COUNT(*) FROM tour_comments WHERE tour_comments.tourId = ${tours}.id)`,
         createdAt: tours.createdAt,
         updatedAt: tours.updatedAt,
       })
@@ -315,6 +319,7 @@ export async function searchTours(params: {
     agencyLogoUrl: tour.agencyLogoUrl || null,
     agencyWhatsapp: tour.agencyWhatsapp || null,
     agencyPhone: tour.agencyPhone || null,
+    commentCount: tour.commentCount || 0,
   }));
 
   return {
@@ -630,18 +635,40 @@ export async function createRating(data: {
     .where(and(eq(tourRatings.tourId, data.tourId), eq(tourRatings.userId, data.userId)))
     .limit(1);
 
+  let ratingId: number;
+  
   if (existing.length > 0) {
     // Update existing rating
     await db
       .update(tourRatings)
       .set({ rating: data.rating })
       .where(eq(tourRatings.id, existing[0].id));
-    return existing[0].id;
+    ratingId = existing[0].id;
   } else {
     // Create new rating
     const result = await db.insert(tourRatings).values(data);
-    return result[0].insertId;
+    ratingId = result[0].insertId;
   }
+  
+  // Update tour's average rating and review count
+  const allRatings = await db
+    .select({ rating: tourRatings.rating })
+    .from(tourRatings)
+    .where(eq(tourRatings.tourId, data.tourId));
+  
+  const avgRating = allRatings.length > 0 
+    ? allRatings.reduce((sum, r) => sum + r.rating, 0) / allRatings.length 
+    : 0;
+  
+  await db
+    .update(tours)
+    .set({ 
+      rating: avgRating.toFixed(2),
+      reviewCount: allRatings.length 
+    })
+    .where(eq(tours.id, data.tourId));
+  
+  return ratingId;
 }
 
 export async function getTourRatings(tourId: number) {

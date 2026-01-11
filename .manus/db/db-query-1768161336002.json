@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE tours \nSET rating = (SELECT COALESCE(AVG(rating), 0) FROM tour_ratings WHERE tour_ratings.tourId = tours.id),\n    reviewCount = (SELECT COUNT(*) FROM tour_ratings WHERE tour_ratings.tourId = tours.id);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute UPDATE tours \nSET rating = (SELECT COALESCE(AVG(rating), 0) FROM tour_ratings WHERE tour_ratings.tourId = tours.id),\n    reviewCount = (SELECT COUNT(*) FROM tour_ratings WHERE tour_ratings.tourId = tours.id);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1568
+}

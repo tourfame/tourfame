@@ -1,0 +1,42 @@
+{
+  "query": "SELECT tr.tourId, t.title, tr.rating, tr.userId, t.rating as tourRating, t.reviewCount \nFROM tour_ratings tr \nJOIN tours t ON tr.tourId = t.id \nLIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT tr.tourId, t.title, tr.rating, tr.userId, t.rating as tourRating, t.reviewCount \nFROM tour_ratings tr \nJOIN tours t ON tr.tourId = t.id \nLIMIT 10;",
+  "rows": [
+    {
+      "tourId": "210128",
+      "title": "馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05",
+      "rating": "5",
+      "userId": "270003",
+      "tourRating": "5.00",
+      "reviewCount": "1"
+    },
+    {
+      "tourId": "240001",
+      "title": "Test Tour for Rating",
+      "rating": "5",
+      "userId": "270006",
+      "tourRating": "5.00",
+      "reviewCount": "1"
+    },
+    {
+      "tourId": "240002",
+      "title": "Test Tour for Rating",
+      "rating": "5",
+      "userId": "270003",
+      "tourRating": "5.00",
+      "reviewCount": "2"
+    },
+    {
+      "tourId": "240002",
+      "title": "Test Tour for Rating",
+      "rating": "5",
+      "userId": "270007",
+      "tourRating": "5.00",
+      "reviewCount": "2"
+    }
+  ],
+  "messages": [],
+  "stdout": "tourId\ttitle\trating\tuserId\ttourRating\treviewCount\n210128\t馬來西亞\"秘境\" ~ 『天空之鏡』 吉隆坡、狄臣港 5天怡情之旅 MKBB05\t5\t270003\t5.00\t1\n240001\tTest Tour for Rating\t5\t270006\t5.00\t1\n240002\tTest Tour for Rating\t5\t270003\t5.00\t2\n240002\tTest Tour for Rating\t5\t270007\t5.00\t2\n",
+  "stderr": "",
+  "execution_time_ms": 1513
+}

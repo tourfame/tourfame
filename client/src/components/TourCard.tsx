@@ -18,6 +18,8 @@ interface TourCardProps {
     sourceUrl?: string | null;
     category?: string | null;
     tags?: string[];
+    ratingCount?: number;
+    commentCount?: number;
   };
   onFavoriteChange?: () => void;
 }
@@ -267,7 +269,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               className="w-full rounded-full h-10 text-sm"
             >
               <ThumbsUp className="h-4 w-4 mr-2" />
-              好評
+              好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
             </Button>
           </Link>
           <Link href={`/tour/${tour.id}#comments`} className="flex-1">
@@ -276,7 +278,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               className="w-full rounded-full h-10 text-sm"
             >
               <MessageCircle className="h-4 w-4 mr-2" />
-              留言
+              留言 {tour.commentCount && tour.commentCount > 0 ? `(${tour.commentCount})` : ''}
             </Button>
           </Link>
         </div>
