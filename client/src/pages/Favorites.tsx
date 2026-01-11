@@ -1,154 +1,133 @@
-import { useState } from "react";
-import { trpc } from "@/lib/trpc";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Loader2, Heart } from "lucide-react";
+import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
-
-const categories = [
-  { value: "all", label: "全部" },
-  { value: "japan", label: "日本" },
-  { value: "asia", label: "亞洲" },
-  { value: "long_haul", label: "長線" },
-  { value: "guangdong", label: "廣東省" },
-  { value: "china_long_haul", label: "中國長線" },
-];
 
 export default function Favorites() {
-  const { user } = useAuth();
-  const [selectedCategory, setSelectedCategory] = useState("all");
-
-  const { data: favorites, isLoading, refetch } = trpc.tours.getUserFavorites.useQuery(
+  const { user, isAuthenticated } = useAuth();
+  
+  // Fetch favorites
+  const { data: favorites, isLoading, error, refetch } = trpc.tours.getUserFavorites.useQuery(
     undefined,
-    { enabled: !!user }
+    { enabled: isAuthenticated }
   );
-
-  // Filter favorites by selected category
-  const filteredFavorites = favorites?.filter((fav) => {
-    if (selectedCategory === "all") return true;
-    // Since tours table doesn't have category field, we'll filter by destination keywords
-    const destination = fav.destination?.toLowerCase() || "";
-    
-    switch (selectedCategory) {
-      case "japan":
-        return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都");
-      case "asia":
-        return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南");
-      case "long_haul":
-        return destination.includes("歐洲") || destination.includes("美國") || destination.includes("澳洲") || destination.includes("紐西蘭");
-      case "guangdong":
-        return destination.includes("廣東") || destination.includes("廣州") || destination.includes("深圳") || destination.includes("珠海");
-      case "china_long_haul":
-        return destination.includes("中國") || destination.includes("北京") || destination.includes("上海") || destination.includes("西安") || destination.includes("成都");
-      default:
-        return true;
-    }
-  });
-
-  if (!user) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <main className="flex-1 container py-16">
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <h1 className="text-3xl font-bold mb-2">我的收藏</h1>
-            <p className="text-muted-foreground mb-6">請先登入查看您的收藏</p>
-            <Button asChild size="lg">
-              <a href={getLoginUrl()}>登入</a>
-            </Button>
-          </div>
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <main className="flex-1 container py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">我的收藏</h1>
-          <p className="text-muted-foreground">
-            您收藏的旅行團將顯示在這裡
-          </p>
-        </div>
-
-        {/* Category Filter */}
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-3">
-            {categories.map((category) => (
-              <Button
-                key={category.value}
-                variant={selectedCategory === category.value ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category.value)}
-              >
-                {category.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        {/* Loading State */}
-        {isLoading && (
-          <div className="flex justify-center items-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!isLoading && (!filteredFavorites || filteredFavorites.length === 0) && (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground mb-4">
-              {selectedCategory === "all" 
-                ? "您還沒有收藏任何旅行團"
-                : `在「${categories.find(c => c.value === selectedCategory)?.label}」類別中沒有收藏`
-              }
+      <Navbar />
+      
+      <main className="flex-1">
+        {/* Header Section */}
+        <section className="py-12 bg-gradient-to-r from-primary/10 to-primary/5">
+          <div className="container">
+            <div className="flex items-center gap-3 mb-4">
+              <Heart className="h-8 w-8 text-primary" />
+              <h1 className="text-4xl font-bold">我的收藏</h1>
+            </div>
+            <p className="text-lg text-muted-foreground max-w-2xl">
+              您收藏的旅行團將顯示在這裡，方便您隨時查看和比較
             </p>
-            <Button asChild variant="outline">
-              <a href="/search">瀏覽旅行團</a>
-            </Button>
           </div>
-        )}
+        </section>
 
-        {/* Favorites Grid */}
-        {!isLoading && filteredFavorites && filteredFavorites.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredFavorites.map((favorite) => (
-              <TourCard
-                key={favorite.id}
-                tour={{
-                  id: favorite.tourId!,
-                  title: favorite.title!,
-                  destination: favorite.destination!,
-                  days: favorite.days!,
-                  nights: favorite.nights!,
-                  price: favorite.price!,
-                  originalPrice: favorite.originalPrice,
-                  departureDate: favorite.departureDate!,
-                  imageUrl: favorite.imageUrl,
-                  rating: favorite.rating,
-                  reviewCount: favorite.reviewCount!,
-                  isNoShopping: favorite.isNoShopping!,
-                  isVerified: favorite.isVerified!,
-                  agencyId: favorite.agencyId!,
-                  agencyName: favorite.agencyName || undefined,
-                } as any}
-                onFavoriteChange={() => refetch()}
-              />
-            ))}
-          </div>
-        )}
+        {/* Favorites Section */}
+        <section className="py-16">
+          <div className="container">
+            {!isAuthenticated ? (
+              // Not logged in
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <h2 className="text-2xl font-semibold mb-2">請先登入查看您的收藏</h2>
+                <p className="text-muted-foreground mb-6 max-w-md">
+                  登入後，您可以收藏喜歡的旅行團，方便日後查看和比較
+                </p>
+                <Link href="/login">
+                  <Button size="lg" onClick={() => window.scrollTo(0, 0)}>
+                    登入
+                  </Button>
+                </Link>
+              </div>
+            ) : isLoading ? (
+              // Loading
+              <div className="flex justify-center items-center py-20">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : error ? (
+              // Error
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-destructive text-lg mb-2">載入收藏時發生錯誤</p>
+                <p className="text-sm text-muted-foreground">{error.message}</p>
+              </div>
+            ) : !favorites || favorites.length === 0 ? (
+              // No favorites
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <Heart className="h-12 w-12 text-muted-foreground mb-6" />
+                <h2 className="text-2xl font-semibold mb-2">還沒有收藏任何旅行團</h2>
+                <p className="text-muted-foreground mb-6 max-w-md">
+                  開始探索旅行團，點擊心形圖標即可收藏您喜歡的行程
+                </p>
+                <Link href="/search">
+                  <Button size="lg" onClick={() => window.scrollTo(0, 0)}>
+                    探索旅行團
+                  </Button>
+                </Link>
+              </div>
+            ) : (
+              // Display favorites
+              <>
+                <div className="mb-8">
+                  <p className="text-muted-foreground">
+                    您已收藏 <span className="font-semibold text-foreground">{favorites.length}</span> 個旅行團
+                  </p>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {favorites.map((favorite) => (
+                    <TourCard
+                      key={favorite.id}
+                      tour={{
+                        id: favorite.tourId!,
+                        title: favorite.title!,
+                        destination: favorite.destination!,
+                        days: favorite.days!,
+                        nights: favorite.nights!,
+                        price: favorite.price!,
+                        originalPrice: favorite.originalPrice,
+                        departureDate: favorite.departureDate!,
+                        imageUrl: favorite.imageUrl,
+                        rating: favorite.rating,
+                        reviewCount: favorite.reviewCount!,
+                        isNoShopping: favorite.isNoShopping!,
+                        isVerified: favorite.isVerified!,
+                        agencyId: favorite.agencyId!,
+                        agencyName: favorite.agencyName || undefined,
+                      } as any}
+                      onFavoriteChange={() => refetch()}
+                    />
+                  ))}
+                </div>
 
-        {/* Stats */}
-        {!isLoading && favorites && favorites.length > 0 && (
-          <div className="mt-8 text-center text-sm text-muted-foreground">
-            {selectedCategory === "all" 
-              ? `共 ${favorites.length} 個收藏`
-              : `在「${categories.find(c => c.value === selectedCategory)?.label}」類別中有 ${filteredFavorites?.length || 0} 個收藏`
-            }
+                {/* Info Box */}
+                <div className="mt-12 p-6 bg-secondary/30 rounded-lg">
+                  <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                    <Heart className="h-5 w-5 text-primary" />
+                    收藏小貼士
+                  </h3>
+                  <p className="text-muted-foreground">
+                    您可以隨時取消收藏不感興趣的旅行團。收藏的旅行團會影響我們為您提供的個性化推薦，
+                    幫助您發現更多符合您喜好的行程！
+                  </p>
+                </div>
+              </>
+            )}
           </div>
-        )}
+        </section>
       </main>
+
+      <Footer />
     </div>
   );
 }
