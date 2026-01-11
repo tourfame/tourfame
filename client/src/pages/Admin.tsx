@@ -811,6 +811,7 @@ export default function Admin() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="japan">日本</SelectItem>
                     <SelectItem value="asia">亞洲</SelectItem>
                     <SelectItem value="long_haul">長線</SelectItem>
                     <SelectItem value="guangdong">廣東省</SelectItem>
