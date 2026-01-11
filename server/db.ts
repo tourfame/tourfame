@@ -957,7 +957,13 @@ export async function bulkDeleteUsers(userIds: number[]) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   if (userIds.length === 0) return;
-  await db.delete(users).where(inArray(users.id, userIds));
+  
+  // Process in batches of 50 to avoid SQL parameter limits
+  const batchSize = 50;
+  for (let i = 0; i < userIds.length; i += batchSize) {
+    const batch = userIds.slice(i, i + batchSize);
+    await db.delete(users).where(inArray(users.id, batch));
+  }
 }
 
 export async function updateUserStatus(userId: number, status: "active" | "suspended") {
