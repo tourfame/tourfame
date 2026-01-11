@@ -427,7 +427,7 @@ export default function Admin() {
     reader.readAsDataURL(logoFile);
   };
 
-  const handleCreateJob = () => {
+  const handleCreateJob = async () => {
     if (!url) {
       toast.error("請輸入網站URL");
       return;
@@ -443,6 +443,34 @@ export default function Admin() {
     if (!agency) {
       toast.error("找不到旅行社資訊");
       return;
+    }
+
+    // If there's a logo file, upload it first
+    if (logoFile) {
+      try {
+        // Convert file to base64
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const result = (reader.result as string).split(",")[1];
+            resolve(result);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(logoFile);
+        });
+
+        await uploadLogoMutation.mutateAsync({
+          agencyId,
+          imageData: base64,
+          mimeType: logoFile.type,
+        });
+        toast.success("圖片上傳成功");
+        // Clear logo file after successful upload
+        setLogoFile(null);
+        setLogoPreview(null);
+      } catch (error) {
+        toast.error("圖片上傳失敗，但將繼續創建任務");
+      }
     }
 
     createJobMutation.mutate({ 
@@ -583,32 +611,13 @@ export default function Admin() {
               <div>
                 <Label htmlFor="logo-upload">旅行團圖片（可選）</Label>
                 <div className="mt-2 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Input
-                      id="logo-upload"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoChange}
-                      className="flex-1"
-                    />
-                    {logoFile && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleUploadLogo}
-                        disabled={!agencyId || uploadLogoMutation.isPending}
-                      >
-                        {uploadLogoMutation.isPending ? (
-                          <>
-                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            上傳中...
-                          </>
-                        ) : (
-                          "上傳"
-                        )}
-                      </Button>
-                    )}
-                  </div>
+                  <Input
+                    id="logo-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoChange}
+                    className="w-full"
+                  />
                   {logoPreview && (
                     <div className="flex items-center gap-3">
                       <img
@@ -622,7 +631,7 @@ export default function Admin() {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    請先選擇旅行社，再上傳圖片（支持JPG/PNG，最大5MB）
+                    選擇圖片後，點擊「創建任務」將自動上傳圖片並創建任務（支持JPG/PNG，最大5MB）
                   </p>
                 </div>
               </div>
