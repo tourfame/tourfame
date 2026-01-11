@@ -50,6 +50,7 @@ export default function TourDetail() {
   const [showCommentDialog, setShowCommentDialog] = useState(false);
   const [commentContent, setCommentContent] = useState("");
   const [showReviewForm, setShowReviewForm] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   const { data: tour, isLoading } = trpc.tours.getById.useQuery(
     { id: tourId },
@@ -135,6 +136,7 @@ export default function TourDetail() {
     createCommentMutation.mutate({
       tourId,
       content: commentContent,
+      isAnonymous,
     });
   };
 
@@ -231,7 +233,7 @@ export default function TourDetail() {
                   <Badge className="bg-primary text-primary-foreground">已驗證</Badge>
                 )}
               </div>
-              <h1 className="text-white mb-2">{tour.title}</h1>
+              <h1 className="text-white mb-2 text-xl md:text-2xl lg:text-3xl">{tour.title}</h1>
               <div className="flex items-center gap-4 text-white/90">
                 <div className="flex items-center gap-1">
                   <MapPin className="h-5 w-5" />
@@ -590,7 +592,13 @@ export default function TourDetail() {
       </Dialog>
 
       {/* Comment Dialog */}
-      <Dialog open={showCommentDialog} onOpenChange={setShowCommentDialog}>
+      <Dialog open={showCommentDialog} onOpenChange={(open) => {
+        setShowCommentDialog(open);
+        if (!open) {
+          setIsAnonymous(false);
+          setCommentContent("");
+        }
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>留言</DialogTitle>
@@ -603,7 +611,19 @@ export default function TourDetail() {
             rows={5}
             maxLength={1000}
           />
-          <div className="flex justify-end gap-2">
+          <div className="flex items-center gap-2 mt-2">
+            <input
+              type="checkbox"
+              id="anonymous"
+              checked={isAnonymous}
+              onChange={(e) => setIsAnonymous(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300"
+            />
+            <label htmlFor="anonymous" className="text-sm text-muted-foreground">
+              匿名留言（不顯示用戶名稱）
+            </label>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
             <Button variant="outline" onClick={() => setShowCommentDialog(false)}>
               取消
             </Button>

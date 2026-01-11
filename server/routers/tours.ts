@@ -155,6 +155,7 @@ export const toursRouter = router({
       z.object({
         tourId: z.number(),
         content: z.string().min(1).max(1000),
+        isAnonymous: z.boolean().optional().default(false),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -165,6 +166,7 @@ export const toursRouter = router({
         tourId: input.tourId,
         userId: ctx.user.id,
         content: input.content,
+        isAnonymous: input.isAnonymous,
       });
       return { success: true, commentId };
     }),

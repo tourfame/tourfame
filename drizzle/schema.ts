@@ -347,6 +347,7 @@ export const tourComments = mysqlTable("tour_comments", {
   tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
+  isAnonymous: boolean("isAnonymous").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

@@ -695,11 +695,17 @@ export async function createComment(data: {
   tourId: number;
   userId: number;
   content: string;
+  isAnonymous?: boolean;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(tourComments).values(data);
+  const result = await db.insert(tourComments).values({
+    tourId: data.tourId,
+    userId: data.userId,
+    content: data.content,
+    isAnonymous: data.isAnonymous || false,
+  });
   return result[0].insertId;
 }
 
@@ -715,6 +721,7 @@ export async function getTourComments(tourId: number) {
       userId: tourComments.userId,
       userName: users.name,
       userEmail: users.email,
+      isAnonymous: tourComments.isAnonymous,
     })
     .from(tourComments)
     .leftJoin(users, eq(tourComments.userId, users.id))
