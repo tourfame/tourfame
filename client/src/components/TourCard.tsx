@@ -163,18 +163,31 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
           </div>
         </div>
 
-        {/* Rating */}
-        {tour.rating && parseFloat(tour.rating) > 0 && (
-          <div className="flex items-center gap-2 mb-3">
-            <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span className="font-semibold">{parseFloat(tour.rating).toFixed(1)}</span>
+        {/* Rating and Comments */}
+        <div className="flex items-center justify-between mb-3">
+          {tour.rating && parseFloat(tour.rating) > 0 ? (
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                <span className="font-semibold">{parseFloat(tour.rating).toFixed(1)}</span>
+              </div>
+              <span className="text-sm text-muted-foreground">
+                ({tour.reviewCount} 評價)
+              </span>
             </div>
-            <span className="text-sm text-muted-foreground">
-              ({tour.reviewCount} 評價)
-            </span>
-          </div>
-        )}
+          ) : (
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Star className="h-4 w-4" />
+              <span>沒有評分</span>
+            </div>
+          )}
+          <Link href={`/tours/${tour.id}#comments`}>
+            <Button variant="ghost" size="sm" className="h-8 px-2">
+              <MessageCircle className="h-4 w-4 mr-1" />
+              留言
+            </Button>
+          </Link>
+        </div>
 
         {/* Tags */}
         {tour.tags && tour.tags.length > 0 && (

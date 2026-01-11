@@ -579,4 +579,37 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       await deleteTour(input.tourId);
       return { success: true };
     }),
+
+  // User Management
+  getAllUsers: adminProcedure.query(async () => {
+    const { getAllUsers } = await import("../db");
+    return await getAllUsers();
+  }),
+
+  updateUser: adminProcedure
+    .input(
+      z.object({
+        userId: z.number(),
+        name: z.string().optional(),
+        email: z.string().email().optional(),
+        role: z.enum(["user", "admin"]).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { updateUserInfo } = await import("../db");
+      await updateUserInfo(input.userId, {
+        name: input.name,
+        email: input.email,
+        role: input.role,
+      });
+      return { success: true };
+    }),
+
+  deleteUser: adminProcedure
+    .input(z.object({ userId: z.number() }))
+    .mutation(async ({ input }) => {
+      const { deleteUserById } = await import("../db");
+      await deleteUserById(input.userId);
+      return { success: true };
+    }),
 });

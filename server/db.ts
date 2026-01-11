@@ -900,3 +900,22 @@ export async function getUserViewHistory(userId: number, limit: number = 20) {
 
   return result;
 }
+
+// ============ User Management ============
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(users).orderBy(desc(users.createdAt));
+}
+
+export async function updateUserInfo(userId: number, data: { name?: string; email?: string; role?: "user" | "admin" }) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(users).set(data).where(eq(users.id, userId));
+}
+
+export async function deleteUserById(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(users).where(eq(users.id, userId));
+}

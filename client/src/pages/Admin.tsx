@@ -12,6 +12,195 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2 } from "lucide-react";
 
+// Users Management Component
+function UsersManagement() {
+  const [editingUser, setEditingUser] = useState<any>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
+
+  const { data: users, refetch: refetchUsers } = trpc.admin.getAllUsers.useQuery();
+
+  const updateUserMutation = trpc.admin.updateUser.useMutation({
+    onSuccess: () => {
+      toast.success("用戶更新成功");
+      setShowEditDialog(false);
+      setEditingUser(null);
+      refetchUsers();
+    },
+    onError: (error: any) => {
+      toast.error(`更新失敗: ${error.message}`);
+    },
+  });
+
+  const deleteUserMutation = trpc.admin.deleteUser.useMutation({
+    onSuccess: () => {
+      toast.success("用戶刪除成功");
+      setShowDeleteDialog(false);
+      setDeletingUserId(null);
+      refetchUsers();
+    },
+    onError: (error: any) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
+  const handleEdit = (user: any) => {
+    setEditingUser(user);
+    setShowEditDialog(true);
+  };
+
+  const handleDelete = (userId: number) => {
+    setDeletingUserId(userId);
+    setShowDeleteDialog(true);
+  };
+
+  const handleUpdateSubmit = () => {
+    if (!editingUser) return;
+
+    const name = (document.getElementById("edit-user-name") as HTMLInputElement)?.value;
+    const email = (document.getElementById("edit-user-email") as HTMLInputElement)?.value;
+    const role = (document.getElementById("edit-user-role") as HTMLSelectElement)?.value as any;
+
+    updateUserMutation.mutate({
+      userId: editingUser.id,
+      name,
+      email,
+      role,
+    });
+  };
+
+  const confirmDelete = () => {
+    if (!deletingUserId) return;
+    deleteUserMutation.mutate({ userId: deletingUserId });
+  };
+
+  return (
+    <>
+      {!users || users.length === 0 ? (
+        <p className="text-sm text-muted-foreground">沒有用戶資料</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>ID</TableHead>
+              <TableHead>名稱</TableHead>
+              <TableHead>電子郵件</TableHead>
+              <TableHead>角色</TableHead>
+              <TableHead>註冊日期</TableHead>
+              <TableHead>操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {users.map((user: any) => (
+              <TableRow key={user.id}>
+                <TableCell>{user.id}</TableCell>
+                <TableCell>{user.name || "-"}</TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>
+                  <Badge variant={user.role === "admin" ? "default" : "secondary"}>
+                    {user.role === "admin" ? "管理員" : "用戶"}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {user.createdAt ? new Date(user.createdAt).toLocaleDateString("zh-TW") : "-"}
+                </TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEdit(user)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDelete(user.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+
+      {/* Edit User Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>編輯用戶</DialogTitle>
+            <DialogDescription>更新用戶的名稱、電子郵件和角色</DialogDescription>
+          </DialogHeader>
+          {editingUser && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-user-name">名稱</Label>
+                <Input
+                  id="edit-user-name"
+                  defaultValue={editingUser.name || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-user-email">電子郵件</Label>
+                <Input
+                  id="edit-user-email"
+                  type="email"
+                  defaultValue={editingUser.email}
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-user-role">角色</Label>
+                <Select defaultValue={editingUser.role}>
+                  <SelectTrigger id="edit-user-role">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user">用戶</SelectItem>
+                    <SelectItem value="admin">管理員</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  取消
+                </Button>
+                <Button onClick={handleUpdateSubmit} disabled={updateUserMutation.isPending}>
+                  {updateUserMutation.isPending ? "更新中..." : "保存"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>確認刪除</DialogTitle>
+            <DialogDescription>
+              您確定要刪除這個用戶嗎？此操作無法復原。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
+              取消
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={deleteUserMutation.isPending}>
+              {deleteUserMutation.isPending ? "刪除中..." : "確認刪除"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 // Tours Management Component
 function ToursManagement() {
   const [editingTour, setEditingTour] = useState<any>(null);
@@ -28,7 +217,7 @@ function ToursManagement() {
       setEditingTour(null);
       refetchTours();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
     },
   });
@@ -40,7 +229,7 @@ function ToursManagement() {
       setDeletingTourId(null);
       refetchTours();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
     },
   });
@@ -250,7 +439,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -289,7 +478,7 @@ export default function Admin() {
         handleExecute(data.jobId);
       }
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`創建失敗: ${error.message}`);
     },
   });
@@ -301,7 +490,7 @@ export default function Admin() {
       setShowImportDialog(true);
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`爬取失敗: ${error.message}`);
     },
   });
@@ -314,7 +503,7 @@ export default function Admin() {
       setSelectedJobId(null);
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`導入失敗: ${error.message}`);
     },
   });
@@ -324,7 +513,7 @@ export default function Admin() {
       // Refetch jobs to get updated pdfUrl
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`PDF 上傳失敗: ${error.message}`);
     },
   });
@@ -336,7 +525,7 @@ export default function Admin() {
       setLogoFile(null);
       setLogoPreview(null);
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`上傳失敗: ${error.message}`);
     },
   });
@@ -346,7 +535,7 @@ export default function Admin() {
       toast.success("任務已刪除");
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
     },
   });
@@ -357,7 +546,7 @@ export default function Admin() {
       setSelectedJobIds(new Set());
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`批量刪除失敗: ${error.message}`);
     },
   });
@@ -366,7 +555,7 @@ export default function Admin() {
     onSuccess: () => {
       toast.success("旅行社資訊已保存");
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`保存失敗: ${error.message}`);
     },
   });
@@ -378,7 +567,7 @@ export default function Admin() {
       setEditingJob(null);
       refetchJobs();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
     },
   });
@@ -583,6 +772,16 @@ export default function Admin() {
             }`}
           >
             旅行社
+          </button>
+          <button
+            onClick={() => setActiveTab("users")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "users"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            管理會員
           </button>
 
         </div>
@@ -1011,7 +1210,18 @@ export default function Admin() {
           </Card>
         )}
 
-
+        {/* Users Tab */}
+        {activeTab === "users" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>會員管理</CardTitle>
+              <CardDescription>查看、編輯和管理用戶資訊</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <UsersManagement />
+            </CardContent>
+          </Card>
+        )}
 
       {/* Edit Job Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
