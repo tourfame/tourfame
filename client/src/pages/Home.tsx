@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
@@ -9,14 +10,45 @@ import { trpc } from "@/lib/trpc";
 
 
 
+const categories = [
+  { value: "all", label: "全部" },
+  { value: "japan", label: "日本" },
+  { value: "asia", label: "亞洲" },
+  { value: "long_haul", label: "長線" },
+  { value: "guangdong", label: "廣東省" },
+  { value: "china_long_haul", label: "中國長線" },
+];
+
 export default function Home() {
   const [, setLocation] = useLocation();
+  const [selectedCategory, setSelectedCategory] = useState("all");
   
   // Fetch real data from API
-  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 6 });
+  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 12 });
+  
+  // Filter tours by selected category
+  const filteredTours = featuredTours?.filter((tour: any) => {
+    if (selectedCategory === "all") return true;
+    const destination = tour.destination?.toLowerCase() || "";
+    
+    switch (selectedCategory) {
+      case "japan":
+        return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都");
+      case "asia":
+        return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南");
+      case "long_haul":
+        return destination.includes("歐洲") || destination.includes("美國") || destination.includes("澳洲") || destination.includes("紐西蘭");
+      case "guangdong":
+        return destination.includes("廣東") || destination.includes("廣州") || destination.includes("深圳") || destination.includes("珠海");
+      case "china_long_haul":
+        return destination.includes("中國") || destination.includes("北京") || destination.includes("上海") || destination.includes("西安") || destination.includes("成都");
+      default:
+        return true;
+    }
+  }) || [];
   
   // Only use real data from database
-  const displayFeaturedTours = featuredTours || [];
+  const displayFeaturedTours = filteredTours.slice(0, 6);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -29,7 +61,7 @@ export default function Home() {
         {/* Featured Tours Section */}
         <section className="py-16">
           <div className="container">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="mb-2">最新旅行團</h2>
               </div>
@@ -42,6 +74,22 @@ export default function Home() {
               >
                 查看全部
               </Button>
+            </div>
+
+            {/* Category Filter */}
+            <div className="mb-8">
+              <div className="flex flex-wrap gap-3">
+                {categories.map((category) => (
+                  <Button
+                    key={category.value}
+                    variant={selectedCategory === category.value ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory(category.value)}
+                  >
+                    {category.label}
+                  </Button>
+                ))}
+              </div>
             </div>
 
             {isLoading ? (
