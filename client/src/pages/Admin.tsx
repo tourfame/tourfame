@@ -250,7 +250,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "tours">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -584,16 +584,7 @@ export default function Admin() {
           >
             旅行社
           </button>
-          <button
-            onClick={() => setActiveTab("tours")}
-            className={`px-4 py-2 font-medium transition-colors ${
-              activeTab === "tours"
-                ? "text-primary border-b-2 border-primary"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            旅行團管理
-          </button>
+
         </div>
 
         {/* Scrape Jobs Tab */}
@@ -1023,10 +1014,7 @@ export default function Admin() {
           </Card>
         )}
 
-        {/* Tours Management Tab */}
-        {activeTab === "tours" && (
-          <ToursManagement />
-        )}
+
 
       {/* Edit Job Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>

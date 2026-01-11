@@ -1,0 +1,9 @@
+{
+  "query": "\nINSERT INTO agencies (name, logoUrl, whatsapp, phone, createdAt, updatedAt) VALUES\n('東瀛遊', '', '56368865', '62343489', NOW(), NOW()),\n('康泰旅行社', '', '', '', NOW(), NOW()),\n('永安旅遊', '', '', '', NOW(), NOW()),\n('縱橫遊', '', '', '', NOW(), NOW()),\n('勝景遊', '', '', '', NOW(), NOW()),\n('星晨旅遊', '', '', '', NOW(), NOW()),\n('美麗華旅遊', '', '', '', NOW(), NOW()),\n('金怡假期', '', '', '', NOW(), NOW()),\n('新華旅遊', '', '', '', NOW(), NOW()),\n('專業旅運', '', '', '', NOW(), NOW()),\n('安達旅運', '', '', '', NOW(), NOW()),\n('縱橫遊旅行社', '', '', '', NOW(), NOW()),\n('中國旅行社', '', '', '', NOW(), NOW()),\n('香港中旅社', '', '', '', NOW(), NOW()),\n('港中旅', '', '', '', NOW(), NOW());\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute \nINSERT INTO agencies (name, logoUrl, whatsapp, phone, createdAt, updatedAt) VALUES\n('東瀛遊', '', '56368865', '62343489', NOW(), NOW()),\n('康泰旅行社', '', '', '', NOW(), NOW()),\n('永安旅遊', '', '', '', NOW(), NOW()),\n('縱橫遊', '', '', '', NOW(), NOW()),\n('勝景遊', '', '', '', NOW(), NOW()),\n('星晨旅遊', '', '', '', NOW(), NOW()),\n('美麗華旅遊', '', '', '', NOW(), NOW()),\n('金怡假期', '', '', '', NOW(), NOW()),\n('新華旅遊', '', '', '', NOW(), NOW()),\n('專業旅運', '', '', '', NOW(), NOW()),\n('安達旅運', '', '', '', NOW(), NOW()),\n('縱橫遊旅行社', '', '', '', NOW(), NOW()),\n('中國旅行社', '', '', '', NOW(), NOW()),\n('香港中旅社', '', '', '', NOW(), NOW()),\n('港中旅', '', '', '', NOW(), NOW());\n",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1559
+}
