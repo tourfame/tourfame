@@ -16,6 +16,7 @@ interface TourCardProps {
     agencyPhone?: string | null;
     imageUrl?: string | null;
     sourceUrl?: string | null;
+    category?: string | null;
     tags?: string[];
   };
   onFavoriteChange?: () => void;
@@ -78,15 +79,19 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
     });
   };
 
-  const getTourTypeLabel = (type: string) => {
+  const getCategoryLabel = (category: string | null) => {
+    if (!category) return null;
     const labels: Record<string, string> = {
-      pure_play: "純玩團",
-      luxury: "豪華團",
-      cruise: "郵輪團",
-      budget: "經濟團",
-      family: "親子團",
+      japan: "日本",
+      long_haul: "長線",
+      asia: "亞太",
+      china_long_haul: "中國長線",
+      guangdong: "廣東省",
+      korea: "韓國",
+      taiwan: "台灣",
+      thailand: "泰國",
     };
-    return labels[type] || type;
+    return labels[category] || category;
   };
 
   return (
@@ -119,13 +124,9 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-3">
-          {tour.isNoShopping && (
-            <Badge className="bg-accent text-accent-foreground">無強迫購物</Badge>
+          {tour.category && (
+            <Badge variant="secondary">{getCategoryLabel(tour.category)}</Badge>
           )}
-          {tour.isVerified && (
-            <Badge className="bg-primary text-primary-foreground">已驗證</Badge>
-          )}
-          <Badge variant="secondary">{getTourTypeLabel(tour.tourType)}</Badge>
         </div>
 
         {/* Destination */}
