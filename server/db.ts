@@ -203,7 +203,8 @@ export async function searchTours(params: {
     conditions.push(
       or(
         like(tours.title, `%${params.keyword}%`),
-        like(tours.destination, `%${params.keyword}%`)
+        like(tours.destination, `%${params.keyword}%`),
+        like(agencies.name, `%${params.keyword}%`)
       ) as any
     );
   }
