@@ -87,11 +87,12 @@ export async function updateUserLastSignIn(userId: number) {
 
 // ==================== Tour Queries ====================
 
-export async function getFeaturedTours(limit: number = 6) {
+export async function getFeaturedTours(limit: number = 5) {
   const db = await getDb();
   if (!db) return [];
 
-  const result = await db
+  // Get all active tours
+  const allTours = await db
     .select({
       id: tours.id,
       title: tours.title,
@@ -119,9 +120,41 @@ export async function getFeaturedTours(limit: number = 6) {
     })
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
-    .where(eq(tours.status, "active"))
-    .orderBy(desc(tours.createdAt)) // 優先顯示最新添加的旅行團
-    .limit(limit);
+    .where(eq(tours.status, "active"));
+
+  // If there are fewer tours than requested, return all
+  if (allTours.length <= limit) {
+    const result = allTours;
+    // Ensure null values are properly handled
+    return result.map(tour => ({
+      ...tour,
+      imageUrl: tour.imageUrl || null,
+      sourceUrl: tour.sourceUrl || null,
+      agencyLogoUrl: tour.agencyLogoUrl || null,
+      agencyWhatsapp: tour.agencyWhatsapp || null,
+      agencyPhone: tour.agencyPhone || null,
+    }));
+  }
+
+  // Use current date as seed for consistent daily randomization
+  const today = new Date();
+  const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  
+  // Seeded random number generator
+  const seededRandom = (seed: number) => {
+    let x = Math.sin(seed++) * 10000;
+    return x - Math.floor(x);
+  };
+
+  // Shuffle array using seeded random
+  const shuffled = [...allTours];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(seededRandom(seed + i) * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  // Take first 'limit' items
+  const result = shuffled.slice(0, limit);
 
   // Ensure null values are properly handled
   return result.map(tour => ({

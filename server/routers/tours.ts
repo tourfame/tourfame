@@ -31,7 +31,7 @@ export const toursRouter = router({
   getFeatured: publicProcedure
     .input(
       z.object({
-        limit: z.number().min(1).max(50).optional().default(6),
+        limit: z.number().min(1).max(50).optional().default(5),
       })
     )
     .query(async ({ input }) => {

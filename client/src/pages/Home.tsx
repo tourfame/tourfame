@@ -24,7 +24,7 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   
   // Fetch real data from API
-  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 12 });
+  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 5 });
   
   // Filter tours by selected category
   const filteredTours = featuredTours?.filter((tour: any) => {
@@ -48,7 +48,7 @@ export default function Home() {
   }) || [];
   
   // Only use real data from database
-  const displayFeaturedTours = filteredTours.slice(0, 6);
+  const displayFeaturedTours = filteredTours.slice(0, 5);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -63,7 +63,7 @@ export default function Home() {
           <div className="container">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="mb-2">最新旅行團</h2>
+                <h2 className="mb-2">精選旅行團</h2>
               </div>
               <Button 
                 variant="outline" 
