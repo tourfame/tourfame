@@ -58,7 +58,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/privacy">
+                <Link href="/privacy-policy">
                   <a className="text-muted-foreground hover:text-primary transition-colors text-sm">
                     私隱政策
                   </a>
