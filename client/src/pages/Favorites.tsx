@@ -74,7 +74,7 @@ export default function Favorites() {
 
         {/* Category Filter */}
         <div className="mb-6">
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {categories.map((category) => (
               <Button
                 key={category.value}

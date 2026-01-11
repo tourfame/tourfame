@@ -920,6 +920,19 @@ export async function deleteUserById(userId: number) {
   await db.delete(users).where(eq(users.id, userId));
 }
 
+export async function bulkDeleteUsers(userIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  if (userIds.length === 0) return;
+  await db.delete(users).where(inArray(users.id, userIds));
+}
+
+export async function updateUserStatus(userId: number, status: "active" | "suspended") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(users).set({ status }).where(eq(users.id, userId));
+}
+
 // ==================== Recommendations ====================
 
 export async function getRecommendations(userId: number, limit: number = 12) {

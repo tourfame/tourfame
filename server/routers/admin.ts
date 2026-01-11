@@ -612,4 +612,27 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       await deleteUserById(input.userId);
       return { success: true };
     }),
+
+  // Bulk delete users
+  bulkDeleteUsers: adminProcedure
+    .input(z.object({ userIds: z.array(z.number()) }))
+    .mutation(async ({ input }) => {
+      const { bulkDeleteUsers } = await import("../db");
+      await bulkDeleteUsers(input.userIds);
+      return { success: true, deletedCount: input.userIds.length };
+    }),
+
+  // Suspend or activate user
+  updateUserStatus: adminProcedure
+    .input(
+      z.object({
+        userId: z.number(),
+        status: z.enum(["active", "suspended"]),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { updateUserStatus } = await import("../db");
+      await updateUserStatus(input.userId, input.status);
+      return { success: true };
+    }),
 });

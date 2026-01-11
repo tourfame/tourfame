@@ -118,7 +118,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
         </button>
 
         {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+        <div className="absolute top-3 left-3 flex flex-wrap gap-3">
           {tour.isNoShopping && (
             <Badge className="bg-accent text-accent-foreground">無強迫購物</Badge>
           )}
