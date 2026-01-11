@@ -1,0 +1,24 @@
+{
+  "query": "SELECT id, title, price, sourceUrl, imageUrl FROM tours LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, price, sourceUrl, imageUrl FROM tours LIMIT 5;",
+  "rows": [
+    {
+      "id": "150001",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "price": "0.00",
+      "sourceUrl": "NULL",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/1-061a793s2p9p.jpg"
+    },
+    {
+      "id": "150002",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "price": "0.00",
+      "sourceUrl": "NULL",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/30001-0enx8rtxp6uf.jpg"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tprice\tsourceUrl\timageUrl\n150001\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\t0.00\tNULL\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/1-061a793s2p9p.jpg\n150002\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\t0.00\tNULL\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/30001-0enx8rtxp6uf.jpg\n",
+  "stderr": "",
+  "execution_time_ms": 1519
+}

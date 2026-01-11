@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink } from "lucide-react";
+import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import type { Tour } from "../../../drizzle/schema";
@@ -203,10 +203,15 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
               </Button>
             )}
             {tour.sourceUrl && (
-              <Button size="sm" asChild>
-                <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
-                  <ExternalLink className="h-4 w-4" />
-                  <span>詳情</span>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="p-2" 
+                title="查看PDF文件"
+                asChild
+              >
+                <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  <FileText className="h-4 w-4" />
                 </a>
               </Button>
             )}

@@ -283,6 +283,11 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
     )
     .mutation(async ({ input }) => {
       try {
+        // Get the scrape job to retrieve the source URL and default price
+        const job = await getScrapeJobById(input.jobId);
+        const sourceUrl = job?.url || null;
+        const defaultPrice = job?.price ? parseFloat(job.price) : 0;
+
         // Prepare tour data for insertion
         const toursData = input.tours.map((tour) => ({
           agencyId: tour.agencyId,
@@ -291,7 +296,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           days: tour.days,
           nights: tour.nights,
           tourType: tour.tourType,
-          price: tour.price.toString(),
+          // Use tour.price if valid, otherwise use scrape job's price as default
+          price: (tour.price && tour.price > 0 ? tour.price : defaultPrice).toString(),
           currency: "HKD",
           departureDate: tour.departureDate
             ? new Date(tour.departureDate)
@@ -307,7 +313,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           itinerary: tour.itinerary || "詳細行程請查看旅行社網站",
           highlights: tour.highlights || "",
           affiliateLink: `https://example.com/tour/${Date.now()}`,
-          imageUrl: tour.imageUrl || null, // Add imageUrl field
+          imageUrl: tour.imageUrl || null,
+          sourceUrl: sourceUrl, // Add sourceUrl from scrape job
           status: "active",
         }));
 

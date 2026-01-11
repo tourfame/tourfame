@@ -1,0 +1,30 @@
+{
+  "query": "SELECT t.id, t.title, t.price, t.sourceUrl, t.agencyId, sj.id as jobId, sj.price as jobPrice, sj.url as jobUrl FROM tours t LEFT JOIN scrape_jobs sj ON t.agencyId = sj.agencyId LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT t.id, t.title, t.price, t.sourceUrl, t.agencyId, sj.id as jobId, sj.price as jobPrice, sj.url as jobUrl FROM tours t LEFT JOIN scrape_jobs sj ON t.agencyId = sj.agencyId LIMIT 5;",
+  "rows": [
+    {
+      "id": "150001",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "price": "0.00",
+      "sourceUrl": "NULL",
+      "agencyId": "1",
+      "jobId": "NULL",
+      "jobPrice": "NULL",
+      "jobUrl": "NULL"
+    },
+    {
+      "id": "150002",
+      "title": "直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06",
+      "price": "8399.00",
+      "sourceUrl": "https://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf",
+      "agencyId": "30001",
+      "jobId": "270005",
+      "jobPrice": "8399.00",
+      "jobUrl": "https://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tprice\tsourceUrl\tagencyId\tjobId\tjobPrice\tjobUrl\n150001\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\t0.00\tNULL\t1\tNULL\tNULL\tNULL\n150002\t直航大阪、神戶、淡路島、天橋立、京都、出石城跡、37座紅色鳥居、天橋立纜車(日本三大美景)、明石大橋奇趣走廊、舟屋之里公園展望台、嵐山渡月橋、人氣竹林小徑、一天自由活動及門真三井OUTLET/LALAPORT購物城、開心六天之旅 JOKT06\t8399.00\thttps://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf\t30001\t270005\t8399.00\thttps://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf\n",
+  "stderr": "",
+  "execution_time_ms": 1565
+}

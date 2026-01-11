@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE tours SET price = '8399.00', sourceUrl = 'https://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf' WHERE id = 150001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute UPDATE tours SET price = '8399.00', sourceUrl = 'https://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf' WHERE id = 150001;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1561
+}
