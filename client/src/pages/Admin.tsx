@@ -1069,6 +1069,23 @@ export default function Admin() {
                 </Select>
               </div>
               <div className="flex justify-end gap-2">
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    handleExecute(editingJob.id);
+                    setShowEditDialog(false);
+                  }}
+                  disabled={executeMutation.isPending}
+                >
+                  {executeMutation.isPending && selectedJobId === editingJob.id ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      執行中...
+                    </>
+                  ) : (
+                    "執行"
+                  )}
+                </Button>
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
                   取消
                 </Button>
