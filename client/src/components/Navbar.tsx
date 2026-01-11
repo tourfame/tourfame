@@ -36,7 +36,7 @@ export default function Navbar() {
           <Link href="/">
             <a className="flex items-center space-x-2">
               <div className="text-2xl font-bold text-primary" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
-                旅行團價格網
+                TourFame.com
               </div>
             </a>
           </Link>
