@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, name, pdfUrl, sourceUrl FROM scrape_jobs WHERE pdfUrl IS NOT NULL OR sourceUrl IS NOT NULL LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name, pdfUrl, sourceUrl FROM scrape_jobs WHERE pdfUrl IS NOT NULL OR sourceUrl IS NOT NULL LIMIT 10;",
+  "rows": [
+    {
+      "id": "330003",
+      "name": "東瀛遊",
+      "pdfUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/scrape-jobs/330003/1768153045816.pdf",
+      "sourceUrl": "https://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf"
+    },
+    {
+      "id": "330004",
+      "name": "東瀛遊",
+      "pdfUrl": "NULL",
+      "sourceUrl": "https://www.egltours.com/storage/public/tour/2025/12/BIDOQV_20251215111836.pdf"
+    },
+    {
+      "id": "330005",
+      "name": "東瀛遊",
+      "pdfUrl": "NULL",
+      "sourceUrl": "https://www.egltours.com/storage/public/tour/2025/12/VRRGOY_20251209184107.pdf"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tpdfUrl\tsourceUrl\n330003\t東瀛遊\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/scrape-jobs/330003/1768153045816.pdf\thttps://www.egltours.com/storage/public/tour/2026/01/GPKDAU_20260109165216.pdf\n330004\t東瀛遊\tNULL\thttps://www.egltours.com/storage/public/tour/2025/12/BIDOQV_20251215111836.pdf\n330005\t東瀛遊\tNULL\thttps://www.egltours.com/storage/public/tour/2025/12/VRRGOY_20251209184107.pdf\n",
+  "stderr": "",
+  "execution_time_ms": 1536
+}

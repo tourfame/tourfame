@@ -320,10 +320,31 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
 
         await bulkInsertTours(toursData);
 
+        // Delete PDF from S3 if exists
+        if (job?.pdfUrl) {
+          try {
+            const { storageDelete } = await import("../storage");
+            // Extract the key from the S3 URL
+            const urlObj = new URL(job.pdfUrl);
+            const pathParts = urlObj.pathname.split('/');
+            // Find the index of 'scrape-jobs' in the path
+            const scrapeJobsIndex = pathParts.findIndex(part => part === 'scrape-jobs');
+            if (scrapeJobsIndex !== -1) {
+              // Reconstruct the key from 'scrape-jobs' onwards
+              const key = pathParts.slice(scrapeJobsIndex).join('/');
+              await storageDelete(key);
+              console.log(`Deleted PDF from S3: ${key}`);
+            }
+          } catch (deleteError: any) {
+            console.error(`Failed to delete PDF from S3: ${deleteError.message}`);
+            // Continue even if deletion fails
+          }
+        }
+
         // Update job and clear PDF URL (mark as processed)
         await updateScrapeJob(input.jobId, {
           toursImported: input.tours.length,
-          pdfUrl: null, // Clear PDF URL after import (file remains in S3 but won't be shown)
+          pdfUrl: null,
         });
 
         return {

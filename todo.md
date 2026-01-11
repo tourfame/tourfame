@@ -907,3 +907,16 @@
 - [x] 修復 TourDetail.tsx 中的 useRoute 路徑（從 `/tours/:id` 改為 `/tour/:id`）
 - [x] 測試好評和留言按鈕正常跳轉到旅行團詳情頁面
 - [x] 保存檢查點
+
+
+## PDF 自動刪除和評價系統完善（用戶需求）
+- [x] 實現 S3 文件刪除功能（storageDelete）
+- [x] 在 importTours API 中添加刪除 PDF 的邏輯
+- [x] 完善評分和留言的後端 API（已存在，無需修改）
+- [x] 實現評分提交功能（createRating API - 已存在）
+- [x] 實現留言提交功能（createComment API - 已存在）
+- [x] 實現留言刪除功能（deleteComment API - 已存在）
+- [x] 在旅行團詳情頁面添加評價統計圖表
+- [x] 顯示評分分佈（1-5星的數量）
+- [x] 測試所有功能（9個測試全部通過）
+- [x] 保存檢查點
