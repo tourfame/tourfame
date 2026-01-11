@@ -53,6 +53,11 @@ export default function Navbar() {
                 我的收藏
               </a>
             </Link>
+            <Link href="/recommendations">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
+                為你推薦
+              </a>
+            </Link>
             <Link href="/search">
               <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 搜尋旅行團
@@ -151,6 +156,17 @@ export default function Navbar() {
                 }}
               >
                 我的收藏
+              </a>
+            </Link>
+            <Link href="/recommendations">
+              <a
+                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
+              >
+                為你推薦
               </a>
             </Link>
             <Link href="/tours">

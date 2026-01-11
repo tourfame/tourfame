@@ -1,4 +1,4 @@
-import { eq, desc, asc, and, gte, lte, like, or, inArray, sql } from "drizzle-orm";
+import { eq, desc, asc, and, gte, lte, like, or, inArray, sql, not } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
@@ -918,4 +918,156 @@ export async function deleteUserById(userId: number) {
   const db = await getDb();
   if (!db) return;
   await db.delete(users).where(eq(users.id, userId));
+}
+
+// ==================== Recommendations ====================
+
+export async function getRecommendations(userId: number, limit: number = 12) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Step 1: Get user's favorites and view history
+  const userFavorites = await db
+    .select({ tourId: favorites.tourId })
+    .from(favorites)
+    .where(eq(favorites.userId, userId));
+
+  const userViewHistory = await db
+    .select({ tourId: viewHistory.tourId })
+    .from(viewHistory)
+    .where(eq(viewHistory.userId, userId))
+    .orderBy(desc(viewHistory.viewedAt))
+    .limit(20);
+
+  // Combine favorites and view history to get user's interested tours
+  const interestedTourIds = [
+    ...userFavorites.map(f => f.tourId),
+    ...userViewHistory.map(v => v.tourId),
+  ];
+
+  // If user has no history, return popular tours
+  if (interestedTourIds.length === 0) {
+    return await db
+      .select({
+        id: tours.id,
+        title: tours.title,
+        destination: tours.destination,
+        days: tours.days,
+        nights: tours.nights,
+        price: tours.price,
+        originalPrice: tours.originalPrice,
+        departureDate: tours.departureDate,
+        imageUrl: tours.imageUrl,
+        rating: tours.rating,
+        reviewCount: tours.reviewCount,
+        isNoShopping: tours.isNoShopping,
+        isVerified: tours.isVerified,
+        agencyId: tours.agencyId,
+        agencyName: agencies.name,
+        agencyLogo: agencies.logo,
+        sourceUrl: tours.sourceUrl,
+      })
+      .from(tours)
+      .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+      .where(eq(tours.status, "active"))
+      .orderBy(desc(tours.rating), desc(tours.reviewCount))
+      .limit(limit);
+  }
+
+  // Step 2: Get details of interested tours to analyze preferences
+  const interestedTours = await db
+    .select({
+      destination: tours.destination,
+      agencyId: tours.agencyId,
+      tourType: tours.tourType,
+    })
+    .from(tours)
+    .where(inArray(tours.id, interestedTourIds));
+
+  // Step 3: Analyze user preferences
+  const destinationCount: Record<string, number> = {};
+  const agencyCount: Record<number, number> = {};
+  const tourTypeCount: Record<string, number> = {};
+
+  interestedTours.forEach(tour => {
+    if (tour.destination) {
+      destinationCount[tour.destination] = (destinationCount[tour.destination] || 0) + 1;
+    }
+    if (tour.agencyId) {
+      agencyCount[tour.agencyId] = (agencyCount[tour.agencyId] || 0) + 1;
+    }
+    if (tour.tourType) {
+      tourTypeCount[tour.tourType] = (tourTypeCount[tour.tourType] || 0) + 1;
+    }
+  });
+
+  // Get top preferences
+  const topDestinations = Object.entries(destinationCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([dest]) => dest);
+
+  const topAgencies = Object.entries(agencyCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([id]) => parseInt(id));
+
+  const topTourTypes = Object.entries(tourTypeCount)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([type]) => type);
+
+  // Step 4: Find similar tours based on preferences
+  // Build WHERE conditions
+  let whereConditions = [eq(tours.status, "active")];
+
+  // Exclude already viewed/favorited tours
+  if (interestedTourIds.length > 0) {
+    whereConditions.push(not(inArray(tours.id, interestedTourIds)));
+  }
+
+  // Match destination OR agency OR tour type
+  const matchConditions = [];
+  if (topDestinations.length > 0) {
+    matchConditions.push(inArray(tours.destination, topDestinations));
+  }
+  if (topAgencies.length > 0) {
+    matchConditions.push(inArray(tours.agencyId, topAgencies));
+  }
+  if (topTourTypes.length > 0) {
+    matchConditions.push(inArray(tours.tourType, topTourTypes as any));
+  }
+
+  if (matchConditions.length > 0) {
+    whereConditions.push(or(...matchConditions) as any);
+  }
+
+  const recommendations = await db
+    .select({
+      id: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      originalPrice: tours.originalPrice,
+      departureDate: tours.departureDate,
+      imageUrl: tours.imageUrl,
+      rating: tours.rating,
+      reviewCount: tours.reviewCount,
+      isNoShopping: tours.isNoShopping,
+      isVerified: tours.isVerified,
+      agencyId: tours.agencyId,
+      agencyName: agencies.name,
+      agencyLogo: agencies.logo,
+      sourceUrl: tours.sourceUrl,
+      tourType: tours.tourType,
+    })
+    .from(tours)
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+    .where(and(...whereConditions))
+    .orderBy(desc(tours.rating), desc(tours.createdAt))
+    .limit(limit);
+
+  return recommendations;
 }

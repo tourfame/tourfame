@@ -23,6 +23,7 @@ import {
   checkIsFavorited,
   recordViewHistory,
   getUserViewHistory,
+  getRecommendations,
 } from "../db";
 
 export const toursRouter = router({
@@ -314,5 +315,15 @@ export const toursRouter = router({
         throw new Error("請先登入");
       }
       return await getUserViewHistory(ctx.user.id, input.limit);
+    }),
+
+  // Get personalized recommendations
+  getRecommendations: publicProcedure
+    .input(z.object({ limit: z.number().min(1).max(50).optional().default(12) }))
+    .query(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入以查看個人化推薦");
+      }
+      return await getRecommendations(ctx.user.id, input.limit);
     }),
 });
