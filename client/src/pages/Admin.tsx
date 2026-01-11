@@ -695,7 +695,7 @@ export default function Admin() {
                 <Input
                   id="price"
                   type="number"
-                  placeholder="請輸入團費（例：5999）"
+                  placeholder=""
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   className="mt-2"
@@ -1037,7 +1037,7 @@ export default function Admin() {
                 <Input
                   id="edit-price"
                   type="number"
-                  placeholder="請輸入團費（例：5999）"
+                  placeholder=""
                   defaultValue={editingJob.price ? parseFloat(editingJob.price).toString() : ""}
                 />
               </div>
