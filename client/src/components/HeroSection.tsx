@@ -49,7 +49,7 @@ export default function HeroSection() {
               <MapPin className="h-5 w-5 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="目的地（例如：日本、韓國）"
+                placeholder="輸入目的地或旅行社名稱"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
