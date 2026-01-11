@@ -1,0 +1,74 @@
+{
+  "query": "SELECT id, name FROM agencies ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name FROM agencies ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "其他"
+    },
+    {
+      "id": "30001",
+      "name": "東瀛遊"
+    },
+    {
+      "id": "30002",
+      "name": "康泰旅行社"
+    },
+    {
+      "id": "30003",
+      "name": "永安旅遊"
+    },
+    {
+      "id": "30004",
+      "name": "縱橫遊"
+    },
+    {
+      "id": "30005",
+      "name": "勝景遊"
+    },
+    {
+      "id": "30006",
+      "name": "星晨旅遊"
+    },
+    {
+      "id": "30007",
+      "name": "美麗華旅遊"
+    },
+    {
+      "id": "30008",
+      "name": "金怡假期"
+    },
+    {
+      "id": "30009",
+      "name": "新華旅遊"
+    },
+    {
+      "id": "30010",
+      "name": "專業旅運"
+    },
+    {
+      "id": "30011",
+      "name": "安達旅運"
+    },
+    {
+      "id": "30012",
+      "name": "縱橫遊旅行社"
+    },
+    {
+      "id": "30013",
+      "name": "中國旅行社"
+    },
+    {
+      "id": "30014",
+      "name": "香港中旅社"
+    },
+    {
+      "id": "30015",
+      "name": "港中旅"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n1\t其他\n30001\t東瀛遊\n30002\t康泰旅行社\n30003\t永安旅遊\n30004\t縱橫遊\n30005\t勝景遊\n30006\t星晨旅遊\n30007\t美麗華旅遊\n30008\t金怡假期\n30009\t新華旅遊\n30010\t專業旅運\n30011\t安達旅運\n30012\t縱橫遊旅行社\n30013\t中國旅行社\n30014\t香港中旅社\n30015\t港中旅\n",
+  "stderr": "",
+  "execution_time_ms": 2327
+}

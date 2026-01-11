@@ -59,6 +59,15 @@ export default function Search() {
 
   // 查詢所有旅行社（用於篩選）
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
+  
+  // Sort agencies: by first 2 characters of name, "其他" last
+  const sortedAgencies = agencies ? [...agencies].sort((a: any, b: any) => {
+    if (a.name === '其他') return 1;
+    if (b.name === '其他') return -1;
+    const aPrefix = a.name.substring(0, 2);
+    const bPrefix = b.name.substring(0, 2);
+    return aPrefix.localeCompare(bPrefix, 'zh-HK');
+  }) : [];
 
   // 處理搜索
   const handleSearch = () => {
@@ -156,7 +165,7 @@ export default function Search() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">全部</SelectItem>
-                    {agencies?.map((agency: any) => (
+                    {sortedAgencies.map((agency: any) => (
                       <SelectItem key={agency.id} value={agency.id.toString()}>
                         {agency.name}
                       </SelectItem>

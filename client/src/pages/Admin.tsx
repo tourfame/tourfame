@@ -262,23 +262,15 @@ export default function Admin() {
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
-  // Sort agencies: 3-character names first, then by length, "其他" last
+  // Sort agencies: by first 2 characters of name, "其他" last
   const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
     if (a.name === '其他') return 1;
     if (b.name === '其他') return -1;
     
-    const aLen = a.name.length;
-    const bLen = b.name.length;
-    
-    // 3-character names first
-    if (aLen === 3 && bLen !== 3) return -1;
-    if (bLen === 3 && aLen !== 3) return 1;
-    
-    // Then sort by length
-    if (aLen !== bLen) return aLen - bLen;
-    
-    // Same length, sort alphabetically
-    return a.name.localeCompare(b.name, 'zh-HK');
+    // Sort by first 2 characters
+    const aPrefix = a.name.substring(0, 2);
+    const bPrefix = b.name.substring(0, 2);
+    return aPrefix.localeCompare(bPrefix, 'zh-HK');
   }) : [];
 
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
