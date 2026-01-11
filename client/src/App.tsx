@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Tours from "./pages/Tours";
 import TourDetail from "./pages/TourDetail";
+import Search from "./pages/Search";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -17,6 +18,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/tours"} component={Tours} />
       <Route path={"/tour/:id"} component={TourDetail} />
+      <Route path={"/search"} component={Search} />
       <Route path={"/admin"} component={Admin} />
       <Route path={"/login"} component={Login} />
       <Route path={"/register"} component={Register} />

@@ -41,7 +41,9 @@ export const toursRouter = router({
   search: publicProcedure
     .input(
       z.object({
+        keyword: z.string().optional(),
         destination: z.string().optional(),
+        agencyId: z.number().optional(),
         tourType: z
           .enum(["pure_play", "luxury", "cruise", "budget", "family"])
           .optional(),
@@ -49,11 +51,12 @@ export const toursRouter = router({
         maxPrice: z.number().optional(),
         minDays: z.number().optional(),
         maxDays: z.number().optional(),
+        departureDate: z.string().optional(),
         isNoShopping: z.boolean().optional(),
         sortBy: z
-          .enum(["price_asc", "price_desc", "rating", "popularity"])
+          .string()
           .optional()
-          .default("rating"),
+          .default("price_asc"),
         limit: z.number().min(1).max(100).optional().default(20),
         offset: z.number().min(0).optional().default(0),
       })

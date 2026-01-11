@@ -48,7 +48,7 @@ export default function Navbar() {
                 首頁
               </a>
             </Link>
-            <Link href="/tours">
+            <Link href="/search">
               <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 搜尋旅行團
               </a>
@@ -67,7 +67,7 @@ export default function Navbar() {
 
           {/* Right Side Actions */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link href="/tours">
+            <Link href="/search">
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo(0, 0)}>
                 <Search className="h-5 w-5" />
               </Button>

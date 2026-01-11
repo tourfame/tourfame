@@ -147,12 +147,16 @@ export async function getNoShoppingTours(limit: number = 10) {
 }
 
 export async function searchTours(params: {
+  keyword?: string;
   destination?: string;
+  agencyId?: number;
   minPrice?: number;
   maxPrice?: number;
   minDays?: number;
   maxDays?: number;
+  departureDate?: string;
   tourType?: string;
+  isNoShopping?: boolean;
   sortBy?: string;
   limit?: number;
   offset?: number;
@@ -162,8 +166,30 @@ export async function searchTours(params: {
 
   const conditions = [eq(tours.status, "active")];
 
+  if (params.keyword) {
+    conditions.push(
+      or(
+        like(tours.title, `%${params.keyword}%`),
+        like(tours.destination, `%${params.keyword}%`)
+      ) as any
+    );
+  }
+
   if (params.destination) {
     conditions.push(like(tours.destination, `%${params.destination}%`));
+  }
+
+  if (params.agencyId) {
+    conditions.push(eq(tours.agencyId, params.agencyId));
+  }
+
+  if (params.departureDate) {
+    const date = new Date(params.departureDate);
+    conditions.push(gte(tours.departureDate, date));
+  }
+
+  if (params.isNoShopping !== undefined) {
+    conditions.push(eq(tours.isNoShopping, params.isNoShopping));
   }
 
   if (params.minPrice !== undefined) {
@@ -191,8 +217,10 @@ export async function searchTours(params: {
     orderBy = asc(sql`CAST(${tours.price} AS DECIMAL)`);
   } else if (params.sortBy === "price_desc") {
     orderBy = desc(sql`CAST(${tours.price} AS DECIMAL)`);
-  } else if (params.sortBy === "rating") {
+  } else if (params.sortBy === "rating_desc") {
     orderBy = desc(tours.rating);
+  } else if (params.sortBy === "departure_asc") {
+    orderBy = asc(tours.departureDate);
   } else if (params.sortBy === "popularity") {
     orderBy = desc(tours.viewCount);
   }
