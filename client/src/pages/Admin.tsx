@@ -1046,35 +1046,45 @@ export default function Admin() {
                   defaultValue={editingJob.url}
                 />
               </div>
-              <div>
-                <Label htmlFor="edit-agency">旅行社</Label>
-                <Select defaultValue={editingJob.agencyId?.toString() || ""}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="選擇旅行社" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sortedAgencies.map((agency) => (
-                      <SelectItem key={agency.id} value={agency.id.toString()}>
-                        {agency.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-agency">旅行社</Label>
+                  <Select defaultValue={editingJob.agencyId?.toString() || ""}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="選擇旅行社" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sortedAgencies.map((agency) => (
+                        <SelectItem key={agency.id} value={agency.id.toString()}>
+                          {agency.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="edit-category">類別</Label>
+                  <Select defaultValue={editingJob.category || "asia"}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="japan">日本</SelectItem>
+                      <SelectItem value="asia">亞洲</SelectItem>
+                      <SelectItem value="long_haul">長線</SelectItem>
+                      <SelectItem value="guangdong">廣東省</SelectItem>
+                      <SelectItem value="china_long_haul">中國長線</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div>
-                <Label htmlFor="edit-category">類別</Label>
-                <Select defaultValue={editingJob.category || "asia"}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="japan">日本</SelectItem>
-                    <SelectItem value="asia">亞洲</SelectItem>
-                    <SelectItem value="long_haul">長線</SelectItem>
-                    <SelectItem value="guangdong">廣東省</SelectItem>
-                    <SelectItem value="china_long_haul">中國長線</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="edit-title">旅行團標題（可選）</Label>
+                <Input
+                  id="edit-title"
+                  placeholder="例：越南【胡志明市、頭頓、美托、5天純玩之旅 VSCX05"
+                  defaultValue={editingJob.title || ""}
+                />
               </div>
               <div className="flex justify-end gap-2">
                 <Button
@@ -1101,11 +1111,13 @@ export default function Admin() {
                   onClick={() => {
                     const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
+                    const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
                     const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
                     updateJobMutation.mutate({
                       id: editingJob.id,
                       name: name || undefined,
                       url: url || undefined,
+                      title: title || undefined,
                       price: priceValue ? parseFloat(priceValue) : undefined,
                     });
                   }}

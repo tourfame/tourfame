@@ -285,6 +285,7 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   id: int("id").autoincrement().primaryKey(),
   name: text("name").notNull(),
   url: text("url").notNull(),
+  title: text("title"),
   price: decimal("price", { precision: 10, scale: 2 }),
   agencyId: int("agencyId").references(() => agencies.id, { onDelete: "set null" }),
   category: mysqlEnum("category", ["japan", "asia", "long_haul", "china_long_haul", "guangdong"]),

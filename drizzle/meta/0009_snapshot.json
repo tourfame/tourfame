@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "c5bca036-7134-40c0-b41b-40b624996f4a",
-  "prevId": "eb2faae0-7544-41be-8333-2dc07934a56c",
+  "id": "7173470e-a03a-4d56-ba1f-4f68d3aebb82",
+  "prevId": "c5bca036-7134-40c0-b41b-40b624996f4a",
   "tables": {
     "affiliate_clicks": {
       "name": "affiliate_clicks",
@@ -1039,6 +1039,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "price": {
