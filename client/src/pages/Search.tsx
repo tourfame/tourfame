@@ -52,6 +52,7 @@ export default function Search() {
     maxPrice: priceRange[1],
     departureDate: departureDate?.toISOString(),
     sortBy,
+    limit: 100,
   });
 
   // 查詢所有旅行社（用於篩選）

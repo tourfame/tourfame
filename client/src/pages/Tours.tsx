@@ -36,7 +36,7 @@ export default function Tours() {
     maxDays: daysRange[1],
     isNoShopping: isNoShopping || undefined,
     sortBy,
-    limit: 20,
+    limit: 100,
     offset: 0,
   });
 
