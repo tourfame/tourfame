@@ -17,6 +17,12 @@ import {
   getUserReviews,
   deleteReview,
   markReviewHelpful,
+  addFavorite,
+  removeFavorite,
+  getUserFavorites,
+  checkIsFavorited,
+  recordViewHistory,
+  getUserViewHistory,
 } from "../db";
 
 export const toursRouter = router({
@@ -248,5 +254,65 @@ export const toursRouter = router({
     .mutation(async ({ input }) => {
       await markReviewHelpful(input.reviewId);
       return { success: true };
+    }),
+
+  // Add to favorites
+  addFavorite: publicProcedure
+    .input(z.object({ tourId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      const favoriteId = await addFavorite(ctx.user.id, input.tourId);
+      return { success: true, favoriteId };
+    }),
+
+  // Remove from favorites
+  removeFavorite: publicProcedure
+    .input(z.object({ tourId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      await removeFavorite(ctx.user.id, input.tourId);
+      return { success: true };
+    }),
+
+  // Get user favorites
+  getUserFavorites: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new Error("請先登入");
+    }
+    return await getUserFavorites(ctx.user.id);
+  }),
+
+  // Check if tour is favorited
+  checkIsFavorited: publicProcedure
+    .input(z.object({ tourId: z.number() }))
+    .query(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        return { isFavorited: false };
+      }
+      const isFavorited = await checkIsFavorited(ctx.user.id, input.tourId);
+      return { isFavorited };
+    }),
+
+  // Record view history
+  recordViewHistory: publicProcedure
+    .input(z.object({ tourId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const userId = ctx.user?.id || null;
+      await recordViewHistory(userId, input.tourId);
+      return { success: true };
+    }),
+
+  // Get user view history
+  getUserViewHistory: publicProcedure
+    .input(z.object({ limit: z.number().min(1).max(50).optional().default(20) }))
+    .query(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      return await getUserViewHistory(ctx.user.id, input.limit);
     }),
 });

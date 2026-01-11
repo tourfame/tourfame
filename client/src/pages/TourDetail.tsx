@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRoute } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -34,6 +34,16 @@ export default function TourDetail() {
   const [, params] = useRoute("/tours/:id");
   const tourId = params?.id ? parseInt(params.id) : 0;
   const { user } = useAuth();
+
+  // Record view history
+  const recordViewMutation = trpc.tours.recordViewHistory.useMutation();
+
+  // Record view history when tour is loaded
+  useEffect(() => {
+    if (tourId > 0) {
+      recordViewMutation.mutate({ tourId });
+    }
+  }, [tourId]);
 
   const [showRatingDialog, setShowRatingDialog] = useState(false);
   const [selectedRating, setSelectedRating] = useState(0);

@@ -664,3 +664,16 @@
 - [x] 前端：留言區域組件
 - [x] 整合到旅行團詳情頁
 - [x] 編寫單元測試
+
+## 開發用戶瀏覽歷史和收藏功能（用戶需求）
+- [x] 後端：添加收藏 API（addFavorite）
+- [x] 後端：查詢收藏 API（getUserFavorites）
+- [x] 後端：刪除收藏 API（removeFavorite）
+- [x] 後端：記錄瀏覽歷史 API（recordViewHistory）
+- [x] 後端：查詢瀏覽歷史 API（getUserViewHistory）
+- [x] 後端：檢查是否已收藏 API（checkIsFavorited）
+- [x] 前端：修改 TourCard 添加收藏按鈕
+- [x] 前端：創建「我的收藏」頁面
+- [x] 前端：添加類別標籤篩選（日本、亞洲、長線、廣東省、中國長線）
+- [x] 前端：整合瀏覽歷史記錄功能
+- [x] 編寫單元測試

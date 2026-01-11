@@ -11,6 +11,7 @@ import Search from "./pages/Search";
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Favorites from "./pages/Favorites";
 
 function Router() {
   return (
@@ -19,6 +20,7 @@ function Router() {
       <Route path={"/tours"} component={Tours} />
       <Route path={"/tour/:id"} component={TourDetail} />
       <Route path={"/search"} component={Search} />
+      <Route path={"/favorites"} component={Favorites} />
       <Route path={"/admin"} component={Admin} />
       <Route path={"/login"} component={Login} />
       <Route path={"/register"} component={Register} />

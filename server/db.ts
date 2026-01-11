@@ -1,6 +1,6 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -780,4 +780,123 @@ export async function markReviewHelpful(reviewId: number) {
     .update(reviews)
     .set({ helpfulCount: sql`${reviews.helpfulCount} + 1` })
     .where(eq(reviews.id, reviewId));
+}
+
+// ==================== Favorites ====================
+
+export async function addFavorite(userId: number, tourId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  try {
+    const result = await db.insert(favorites).values({ userId, tourId });
+    return result[0].insertId;
+  } catch (error: any) {
+    // If duplicate entry (already favorited), ignore the error
+    if (error.code === 'ER_DUP_ENTRY') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function removeFavorite(userId: number, tourId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .delete(favorites)
+    .where(and(eq(favorites.userId, userId), eq(favorites.tourId, tourId)));
+}
+
+export async function getUserFavorites(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: favorites.id,
+      tourId: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      originalPrice: tours.originalPrice,
+      departureDate: tours.departureDate,
+      imageUrl: tours.imageUrl,
+      rating: tours.rating,
+      reviewCount: tours.reviewCount,
+      isNoShopping: tours.isNoShopping,
+      isVerified: tours.isVerified,
+      agencyId: tours.agencyId,
+      agencyName: agencies.name,
+      agencyLogo: agencies.logo,
+      createdAt: favorites.createdAt,
+    })
+    .from(favorites)
+    .leftJoin(tours, eq(favorites.tourId, tours.id))
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+    .where(eq(favorites.userId, userId))
+    .orderBy(desc(favorites.createdAt));
+
+  return result;
+}
+
+export async function checkIsFavorited(userId: number, tourId: number) {
+  const db = await getDb();
+  if (!db) return false;
+
+  const result = await db
+    .select({ id: favorites.id })
+    .from(favorites)
+    .where(and(eq(favorites.userId, userId), eq(favorites.tourId, tourId)))
+    .limit(1);
+
+  return result.length > 0;
+}
+
+// ==================== View History ====================
+
+export async function recordViewHistory(userId: number | null, tourId: number, sessionId?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(viewHistory).values({
+    userId: userId || undefined,
+    tourId,
+    sessionId,
+  });
+
+  return result[0].insertId;
+}
+
+export async function getUserViewHistory(userId: number, limit: number = 20) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: viewHistory.id,
+      tourId: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      departureDate: tours.departureDate,
+      imageUrl: tours.imageUrl,
+      rating: tours.rating,
+      reviewCount: tours.reviewCount,
+      agencyName: agencies.name,
+      viewedAt: viewHistory.viewedAt,
+    })
+    .from(viewHistory)
+    .leftJoin(tours, eq(viewHistory.tourId, tours.id))
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+    .where(eq(viewHistory.userId, userId))
+    .orderBy(desc(viewHistory.viewedAt))
+    .limit(limit);
+
+  return result;
 }

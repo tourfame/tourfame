@@ -250,6 +250,20 @@ export const viewHistory = mysqlTable("view_history", {
   viewedAtIdx: index("viewed_at_idx").on(table.viewedAt),
 }));
 
+/**
+ * 用戶收藏表
+ */
+export const favorites = mysqlTable("favorites", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  userIdx: index("user_idx").on(table.userId),
+  tourIdx: index("tour_idx").on(table.tourId),
+  uniqueUserTour: index("unique_user_tour").on(table.userId, table.tourId),
+}));
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
@@ -277,6 +291,8 @@ export type AffiliateConversion = typeof affiliateConversions.$inferSelect;
 export type InsertAffiliateConversion = typeof affiliateConversions.$inferInsert;
 export type ViewHistory = typeof viewHistory.$inferSelect;
 export type InsertViewHistory = typeof viewHistory.$inferInsert;
+export type Favorite = typeof favorites.$inferSelect;
+export type InsertFavorite = typeof favorites.$inferInsert;
 
 /**
  * 爬蟲任務表

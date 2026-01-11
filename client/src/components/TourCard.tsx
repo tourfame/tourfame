@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 import type { Tour } from "../../../drizzle/schema";
 
 interface TourCardProps {
@@ -16,11 +18,55 @@ interface TourCardProps {
     sourceUrl?: string | null;
     tags?: string[];
   };
-  onWatchToggle?: (tourId: number) => void;
-  isWatched?: boolean;
+  onFavoriteChange?: () => void;
 }
 
-export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardProps) {
+export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
+  const utils = trpc.useUtils();
+  
+  // Check if tour is favorited
+  const { data: favoriteData } = trpc.tours.checkIsFavorited.useQuery(
+    { tourId: tour.id },
+    { enabled: !!tour.id }
+  );
+  const isFavorited = favoriteData?.isFavorited || false;
+
+  // Add to favorites
+  const addFavoriteMutation = trpc.tours.addFavorite.useMutation({
+    onSuccess: () => {
+      toast.success("已加入收藏");
+      utils.tours.checkIsFavorited.invalidate({ tourId: tour.id });
+      utils.tours.getUserFavorites.invalidate();
+      onFavoriteChange?.();
+    },
+    onError: (error) => {
+      toast.error(error.message || "收藏失敗");
+    },
+  });
+
+  // Remove from favorites
+  const removeFavoriteMutation = trpc.tours.removeFavorite.useMutation({
+    onSuccess: () => {
+      toast.success("已取消收藏");
+      utils.tours.checkIsFavorited.invalidate({ tourId: tour.id });
+      utils.tours.getUserFavorites.invalidate();
+      onFavoriteChange?.();
+    },
+    onError: (error) => {
+      toast.error(error.message || "取消收藏失敗");
+    },
+  });
+
+  const handleFavoriteToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (isFavorited) {
+      removeFavoriteMutation.mutate({ tourId: tour.id });
+    } else {
+      addFavoriteMutation.mutate({ tourId: tour.id });
+    }
+  };
   const formatPrice = (price: string) => {
     return `HK$${parseFloat(price).toLocaleString()}`;
   };
@@ -57,18 +103,16 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         
-        {/* Watch Button */}
+        {/* Favorite Button */}
         <button
-          onClick={(e) => {
-            e.preventDefault();
-            onWatchToggle?.(tour.id);
-          }}
-          className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white transition-colors"
-          aria-label={isWatched ? "取消關注" : "關注"}
+          onClick={handleFavoriteToggle}
+          disabled={addFavoriteMutation.isPending || removeFavoriteMutation.isPending}
+          className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white transition-colors disabled:opacity-50"
+          aria-label={isFavorited ? "取消收藏" : "收藏"}
         >
           <Heart
             className={`h-5 w-5 ${
-              isWatched ? "fill-red-500 text-red-500" : "text-gray-600"
+              isFavorited ? "fill-red-500 text-red-500" : "text-gray-600"
             }`}
           />
         </button>
