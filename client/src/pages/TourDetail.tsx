@@ -297,6 +297,19 @@ export default function TourDetail() {
                     <CardTitle className="text-lg">旅行社資訊</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {/* Tour Price */}
+                    <div className="pb-4 border-b">
+                      <p className="text-sm text-muted-foreground mb-1">旅行團費用</p>
+                      <p className="text-2xl font-bold text-primary">
+                        {formatPrice(tour.price)}
+                      </p>
+                      {tour.originalPrice && parseFloat(tour.originalPrice) > parseFloat(tour.price) && (
+                        <p className="text-sm text-muted-foreground line-through">
+                          {formatPrice(tour.originalPrice)}
+                        </p>
+                      )}
+                    </div>
+
                     {/* Agency Name (no logo, no link) */}
                     <div>
                       <p className="text-sm font-medium">{tour.agencyName || '旅行社名稱未提供'}</p>
