@@ -13,6 +13,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Favorites from "./pages/Favorites";
 import Recommendations from "./pages/Recommendations";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import { CookieBanner } from "./components/CookieBanner";
 
 function Router() {
   return (
@@ -23,6 +25,7 @@ function Router() {
       <Route path={"/search"} component={Search} />
       <Route path={"/favorites"} component={Favorites} />
       <Route path={"/recommendations"} component={Recommendations} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path={"/admin"} component={Admin} />
       <Route path={"/login"} component={Login} />
       <Route path={"/register"} component={Register} />
@@ -48,6 +51,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <CookieBanner />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

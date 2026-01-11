@@ -778,3 +778,21 @@
 ## 批量刪除用戶功能修復（用戶反饋）
 - [x] 修復批量刪除用戶時的 SQL 參數過多錯誤
 - [x] 實現批次處理（每批50個用戶）避免 SQL 參數限制
+
+## Cookie 同意橫幅功能（用戶需求）
+- [ ] 設計 Cookie 橫幅 UI（底部固定位置）
+- [ ] 實現 Cookie 橫幅組件（CookieBanner.tsx）
+- [ ] 實現同意/拒絕邏輯
+- [ ] 使用 localStorage 記錄用戶選擇
+- [ ] 整合到 App.tsx 主應用
+- [ ] 添加私隱政策連結
+- [ ] 測試橫幅顯示和隱藏邏輯
+
+## Cookie 同意橫幅功能更新
+- [x] 設計 Cookie 橫幅 UI（底部固定位置）
+- [x] 實現 Cookie 橫幅組件（CookieBanner.tsx）
+- [x] 實現同意/拒絕邏輯
+- [x] 使用 localStorage 記錄用戶選擇
+- [x] 整合到 App.tsx 主應用
+- [x] 創建私隱政策頁面（/privacy-policy）
+- [x] 添加私隱政策連結到 Cookie 橫幅
