@@ -12,6 +12,231 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2 } from "lucide-react";
 
+// Tours Management Component
+function ToursManagement() {
+  const [editingTour, setEditingTour] = useState<any>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
+
+  const { data: tours, refetch: refetchTours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
+
+  const updateTourMutation = trpc.admin.updateTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團更新成功");
+      setShowEditDialog(false);
+      setEditingTour(null);
+      refetchTours();
+    },
+    onError: (error) => {
+      toast.error(`更新失敗: ${error.message}`);
+    },
+  });
+
+  const deleteTourMutation = trpc.admin.deleteTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團刪除成功");
+      setShowDeleteDialog(false);
+      setDeletingTourId(null);
+      refetchTours();
+    },
+    onError: (error) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
+  const handleEdit = (tour: any) => {
+    setEditingTour(tour);
+    setShowEditDialog(true);
+  };
+
+  const handleDelete = (tourId: number) => {
+    setDeletingTourId(tourId);
+    setShowDeleteDialog(true);
+  };
+
+  const handleUpdateSubmit = () => {
+    if (!editingTour) return;
+
+    const title = (document.getElementById("edit-tour-title") as HTMLInputElement)?.value;
+    const destination = (document.getElementById("edit-tour-destination") as HTMLInputElement)?.value;
+    const days = parseInt((document.getElementById("edit-tour-days") as HTMLInputElement)?.value);
+    const nights = parseInt((document.getElementById("edit-tour-nights") as HTMLInputElement)?.value);
+    const price = parseFloat((document.getElementById("edit-tour-price") as HTMLInputElement)?.value);
+    const originalPrice = parseFloat((document.getElementById("edit-tour-original-price") as HTMLInputElement)?.value);
+    const departureDate = (document.getElementById("edit-tour-departure-date") as HTMLInputElement)?.value;
+    const tourType = (document.getElementById("edit-tour-type") as HTMLSelectElement)?.value as any;
+
+    updateTourMutation.mutate({
+      tourId: editingTour.id,
+      title,
+      destination,
+      days,
+      nights,
+      price,
+      originalPrice: originalPrice || undefined,
+      departureDate,
+      tourType,
+    });
+  };
+
+  const confirmDelete = () => {
+    if (!deletingTourId) return;
+    deleteTourMutation.mutate({ tourId: deletingTourId });
+  };
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>旅行團管理</CardTitle>
+          <CardDescription>查看、編輯和刪除旅行團</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!tours || tours.length === 0 ? (
+            <p className="text-sm text-muted-foreground">沒有旅行團資料</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>標題</TableHead>
+                  <TableHead>目的地</TableHead>
+                  <TableHead>旅行社</TableHead>
+                  <TableHead>天數</TableHead>
+                  <TableHead>價格</TableHead>
+                  <TableHead>出發日期</TableHead>
+                  <TableHead>操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tours.map((tour) => (
+                  <TableRow key={tour.id}>
+                    <TableCell>{tour.id}</TableCell>
+                    <TableCell className="max-w-xs truncate">{tour.title}</TableCell>
+                    <TableCell>{tour.destination}</TableCell>
+                    <TableCell>{tour.agencyName}</TableCell>
+                    <TableCell>{tour.days}日{tour.nights}夜</TableCell>
+                    <TableCell>HK${tour.price}</TableCell>
+                    <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEdit(tour)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDelete(tour.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Edit Tour Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>編輯旅行團</DialogTitle>
+            <DialogDescription>修改旅行團資訊</DialogDescription>
+          </DialogHeader>
+          {editingTour && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-tour-title">標題</Label>
+                <Input id="edit-tour-title" defaultValue={editingTour.title} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-tour-destination">目的地</Label>
+                  <Input id="edit-tour-destination" defaultValue={editingTour.destination} />
+                </div>
+                <div>
+                  <Label htmlFor="edit-tour-departure-date">出發日期</Label>
+                  <Input id="edit-tour-departure-date" defaultValue={editingTour.departureDate} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-tour-days">天數</Label>
+                  <Input id="edit-tour-days" type="number" defaultValue={editingTour.days} />
+                </div>
+                <div>
+                  <Label htmlFor="edit-tour-nights">夜數</Label>
+                  <Input id="edit-tour-nights" type="number" defaultValue={editingTour.nights} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-tour-price">價格 (HK$)</Label>
+                  <Input id="edit-tour-price" type="number" defaultValue={editingTour.price} />
+                </div>
+                <div>
+                  <Label htmlFor="edit-tour-original-price">原價 (HK$)</Label>
+                  <Input id="edit-tour-original-price" type="number" defaultValue={editingTour.originalPrice || ""} />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="edit-tour-type">團型</Label>
+                <Select defaultValue={editingTour.tourType}>
+                  <SelectTrigger id="edit-tour-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pure_play">純玩</SelectItem>
+                    <SelectItem value="luxury">豪華</SelectItem>
+                    <SelectItem value="cruise">郵輪</SelectItem>
+                    <SelectItem value="budget">經濟</SelectItem>
+                    <SelectItem value="family">家庭</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  取消
+                </Button>
+                <Button onClick={handleUpdateSubmit} disabled={updateTourMutation.isPending}>
+                  {updateTourMutation.isPending ? "更新中..." : "保存"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>確認刪除</DialogTitle>
+            <DialogDescription>您確定要刪除這個旅行團嗎？此操作無法復原。</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
+              取消
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={deleteTourMutation.isPending}>
+              {deleteTourMutation.isPending ? "刪除中..." : "確認刪除"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 export default function Admin() {
   const [url, setUrl] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
@@ -24,7 +249,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "tours">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -328,6 +553,16 @@ export default function Admin() {
             }`}
           >
             旅行社
+          </button>
+          <button
+            onClick={() => setActiveTab("tours")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "tours"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            旅行團管理
           </button>
         </div>
 
@@ -763,6 +998,11 @@ export default function Admin() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Tours Management Tab */}
+        {activeTab === "tours" && (
+          <ToursManagement />
         )}
 
       {/* Edit Job Dialog */}

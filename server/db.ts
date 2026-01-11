@@ -1,6 +1,6 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { users, tours, agencies, scrapeJobs } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -453,4 +453,175 @@ export async function deleteAgency(agencyId: number) {
 
   // 由於已設置 CASCADE，刪除旅行社會自動刪除相關的旅行團
   await db.delete(agencies).where(eq(agencies.id, agencyId));
+}
+
+// ==================== Tour Management ====================
+
+export async function getAllTours(params?: {
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const { limit = 50, offset = 0 } = params || {};
+
+  const result = await db
+    .select({
+      id: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      originalPrice: tours.originalPrice,
+      departureDate: tours.departureDate,
+      tourType: tours.tourType,
+      imageUrl: tours.imageUrl,
+      sourceUrl: tours.sourceUrl,
+      createdAt: tours.createdAt,
+      agencyId: tours.agencyId,
+      agencyName: agencies.name,
+    })
+    .from(tours)
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+    .orderBy(desc(tours.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  return result.map(row => ({
+    ...row,
+    price: row.price ? parseFloat(row.price.toString()) : 0,
+    originalPrice: row.originalPrice ? parseFloat(row.originalPrice.toString()) : null,
+    imageUrl: row.imageUrl || null,
+    sourceUrl: row.sourceUrl || null,
+  }));
+}
+
+export async function updateTour(tourId: number, data: {
+  title?: string;
+  destination?: string;
+  days?: number;
+  nights?: number;
+  price?: number;
+  originalPrice?: number;
+  departureDate?: string;
+  tourType?: "pure_play" | "luxury" | "cruise" | "budget" | "family";
+  imageUrl?: string;
+  sourceUrl?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Convert price to string for database
+  const updateData: any = { ...data };
+  if (data.price !== undefined) {
+    updateData.price = data.price.toString();
+  }
+  if (data.originalPrice !== undefined) {
+    updateData.originalPrice = data.originalPrice.toString();
+  }
+
+  await db.update(tours).set(updateData).where(eq(tours.id, tourId));
+}
+
+export async function deleteTour(tourId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(tours).where(eq(tours.id, tourId));
+}
+
+// ==================== Tour Ratings & Comments ====================
+
+export async function createRating(data: {
+  tourId: number;
+  userId: number;
+  rating: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Check if user already rated this tour
+  const existing = await db
+    .select()
+    .from(tourRatings)
+    .where(and(eq(tourRatings.tourId, data.tourId), eq(tourRatings.userId, data.userId)))
+    .limit(1);
+
+  if (existing.length > 0) {
+    // Update existing rating
+    await db
+      .update(tourRatings)
+      .set({ rating: data.rating })
+      .where(eq(tourRatings.id, existing[0].id));
+    return existing[0].id;
+  } else {
+    // Create new rating
+    const result = await db.insert(tourRatings).values(data);
+    return result[0].insertId;
+  }
+}
+
+export async function getTourRatings(tourId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: tourRatings.id,
+      rating: tourRatings.rating,
+      createdAt: tourRatings.createdAt,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(tourRatings)
+    .leftJoin(users, eq(tourRatings.userId, users.id))
+    .where(eq(tourRatings.tourId, tourId))
+    .orderBy(desc(tourRatings.createdAt));
+
+  return result;
+}
+
+export async function createComment(data: {
+  tourId: number;
+  userId: number;
+  content: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(tourComments).values(data);
+  return result[0].insertId;
+}
+
+export async function getTourComments(tourId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: tourComments.id,
+      content: tourComments.content,
+      createdAt: tourComments.createdAt,
+      userId: tourComments.userId,
+      userName: users.name,
+      userEmail: users.email,
+    })
+    .from(tourComments)
+    .leftJoin(users, eq(tourComments.userId, users.id))
+    .where(eq(tourComments.tourId, tourId))
+    .orderBy(desc(tourComments.createdAt));
+
+  return result;
+}
+
+export async function deleteComment(commentId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Only allow user to delete their own comments
+  await db
+    .delete(tourComments)
+    .where(and(eq(tourComments.id, commentId), eq(tourComments.userId, userId)));
 }

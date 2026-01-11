@@ -7,6 +7,11 @@ import {
   getTourById,
   getAllAgencies,
   updateAgency,
+  createRating,
+  getTourRatings,
+  createComment,
+  getTourComments,
+  deleteComment,
 } from "../db";
 
 export const toursRouter = router({
@@ -91,6 +96,83 @@ export const toursRouter = router({
         whatsapp: input.whatsapp,
         phone: input.phone,
       });
+      return { success: true };
+    }),
+
+  // Create or update rating
+  createRating: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+        rating: z.number().min(1).max(5),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入再評分");
+      }
+      const ratingId = await createRating({
+        tourId: input.tourId,
+        userId: ctx.user.id,
+        rating: input.rating,
+      });
+      return { success: true, ratingId };
+    }),
+
+  // Get tour ratings
+  getTourRatings: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+      })
+    )
+    .query(async ({ input }) => {
+      return await getTourRatings(input.tourId);
+    }),
+
+  // Create comment
+  createComment: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+        content: z.string().min(1).max(1000),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入再留言");
+      }
+      const commentId = await createComment({
+        tourId: input.tourId,
+        userId: ctx.user.id,
+        content: input.content,
+      });
+      return { success: true, commentId };
+    }),
+
+  // Get tour comments
+  getTourComments: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+      })
+    )
+    .query(async ({ input }) => {
+      return await getTourComments(input.tourId);
+    }),
+
+  // Delete comment
+  deleteComment: publicProcedure
+    .input(
+      z.object({
+        commentId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      await deleteComment(input.commentId, ctx.user.id);
       return { success: true };
     }),
 });

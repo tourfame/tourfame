@@ -391,18 +391,37 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
     .mutation(async ({ input }) => {
       try {
         const { storagePut } = await import("../storage");
+        const sharp = (await import("sharp")).default;
         
         // Convert base64 to buffer
         const base64Data = input.imageData.replace(/^data:image\/\w+;base64,/, "");
         const buffer = Buffer.from(base64Data, "base64");
         
+        // Compress image to approximately 100KB
+        // Start with quality 80 and adjust if needed
+        let compressedBuffer = await sharp(buffer)
+          .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 80, progressive: true })
+          .toBuffer();
+        
+        // If still larger than 100KB, reduce quality further
+        let quality = 80;
+        while (compressedBuffer.length > 100 * 1024 && quality > 20) {
+          quality -= 10;
+          compressedBuffer = await sharp(buffer)
+            .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
+            .jpeg({ quality, progressive: true })
+            .toBuffer();
+        }
+        
+        console.log(`Image compressed: ${buffer.length} bytes -> ${compressedBuffer.length} bytes (quality: ${quality})`);
+        
         // Generate random suffix for security
         const randomSuffix = Math.random().toString(36).substring(2, 15);
-        const extension = input.mimeType.split("/")[1] || "png";
-        const fileKey = `agency-logos/${input.agencyId}-${randomSuffix}.${extension}`;
+        const fileKey = `agency-logos/${input.agencyId}-${randomSuffix}.jpg`;
         
-        // Upload to S3
-        const { url } = await storagePut(fileKey, buffer, input.mimeType);
+        // Upload compressed image to S3
+        const { url } = await storagePut(fileKey, compressedBuffer, "image/jpeg");
         
         // Update agency logoUrl in database
         const { updateAgencyLogo } = await import("../db");
@@ -497,6 +516,56 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
     .mutation(async ({ input }) => {
       const { deleteAgency } = await import("../db");
       await deleteAgency(input.agencyId);
+      return { success: true };
+    }),
+
+  // Get all tours for management
+  getAllTours: adminProcedure
+    .input(
+      z.object({
+        limit: z.number().optional(),
+        offset: z.number().optional(),
+      })
+    )
+    .query(async ({ input }) => {
+      const { getAllTours } = await import("../db");
+      return await getAllTours(input);
+    }),
+
+  // Update tour
+  updateTour: adminProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+        title: z.string().optional(),
+        destination: z.string().optional(),
+        days: z.number().optional(),
+        nights: z.number().optional(),
+        price: z.number().optional(),
+        originalPrice: z.number().optional(),
+        departureDate: z.string().optional(),
+        tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]).optional(),
+        imageUrl: z.string().optional(),
+        sourceUrl: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { tourId, ...data } = input;
+      const { updateTour } = await import("../db");
+      await updateTour(tourId, data);
+      return { success: true };
+    }),
+
+  // Delete tour
+  deleteTour: adminProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { deleteTour } = await import("../db");
+      await deleteTour(input.tourId);
       return { success: true };
     }),
 });

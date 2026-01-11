@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useRoute } from "wouter";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -5,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import {
   Loader2,
   Calendar,
@@ -19,17 +23,117 @@ import {
   Phone,
   MessageSquare,
   FileText,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function TourDetail() {
   const [, params] = useRoute("/tours/:id");
   const tourId = params?.id ? parseInt(params.id) : 0;
+  const { user } = useAuth();
+
+  const [showRatingDialog, setShowRatingDialog] = useState(false);
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [showCommentDialog, setShowCommentDialog] = useState(false);
+  const [commentContent, setCommentContent] = useState("");
 
   const { data: tour, isLoading } = trpc.tours.getById.useQuery(
     { id: tourId },
     { enabled: tourId > 0 }
   );
+
+  const { data: ratings, refetch: refetchRatings } = trpc.tours.getTourRatings.useQuery(
+    { tourId },
+    { enabled: tourId > 0 }
+  );
+
+  const { data: comments, refetch: refetchComments } = trpc.tours.getTourComments.useQuery(
+    { tourId },
+    { enabled: tourId > 0 }
+  );
+
+  const createRatingMutation = trpc.tours.createRating.useMutation({
+    onSuccess: () => {
+      toast.success("評分成功！");
+      setShowRatingDialog(false);
+      setSelectedRating(0);
+      refetchRatings();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const createCommentMutation = trpc.tours.createComment.useMutation({
+    onSuccess: () => {
+      toast.success("留言成功！");
+      setShowCommentDialog(false);
+      setCommentContent("");
+      refetchComments();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const deleteCommentMutation = trpc.tours.deleteComment.useMutation({
+    onSuccess: () => {
+      toast.success("留言刪除成功！");
+      refetchComments();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleRatingClick = () => {
+    if (!user) {
+      toast.error("請先登入會員賬號使用此功能");
+      return;
+    }
+    setShowRatingDialog(true);
+  };
+
+  const handleCommentClick = () => {
+    if (!user) {
+      toast.error("請先登入會員賬號使用此功能");
+      return;
+    }
+    setShowCommentDialog(true);
+  };
+
+  const handleSubmitRating = () => {
+    if (selectedRating === 0) {
+      toast.error("請選擇評分");
+      return;
+    }
+    createRatingMutation.mutate({
+      tourId,
+      rating: selectedRating,
+    });
+  };
+
+  const handleSubmitComment = () => {
+    if (!commentContent.trim()) {
+      toast.error("請輸入留言內容");
+      return;
+    }
+    createCommentMutation.mutate({
+      tourId,
+      content: commentContent,
+    });
+  };
+
+  const handleDeleteComment = (commentId: number) => {
+    if (confirm("確定要刪除這條留言嗎？")) {
+      deleteCommentMutation.mutate({ commentId });
+    }
+  };
+
+  // Calculate average rating
+  const averageRating = ratings && ratings.length > 0
+    ? ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length
+    : 0;
 
   const handleBooking = () => {
     if (tour?.affiliateLink) {
@@ -255,7 +359,7 @@ export default function TourDetail() {
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        onClick={() => toast.info('請先登入會員賬號使用此功能')}
+                        onClick={handleRatingClick}
                       >
                         <Star className="h-4 w-4 mr-2" />
                         5星好評 (會員專用)
@@ -264,7 +368,7 @@ export default function TourDetail() {
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        onClick={() => toast.info('請先登入會員賬號使用此功能')}
+                        onClick={handleCommentClick}
                       >
                         <MessageSquare className="h-4 w-4 mr-2" />
                         留言 (會員專用)
@@ -353,10 +457,156 @@ export default function TourDetail() {
                   </CardContent>
                 </Card>
               </div>
+
+              {/* Ratings and Comments Section */}
+              <div className="mt-8 space-y-6">
+                {/* Ratings Display */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      <span>用戶評分</span>
+                      {averageRating > 0 && (
+                        <div className="flex items-center gap-2">
+                          <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                          <span className="text-lg font-semibold">{averageRating.toFixed(1)}</span>
+                          <span className="text-sm text-muted-foreground">({ratings?.length} 個評分)</span>
+                        </div>
+                      )}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {!ratings || ratings.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">還沒有評分，成為第一個評分的人吧！</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {ratings.map((rating) => (
+                          <div key={rating.id} className="flex items-start gap-3 p-3 border border-border rounded-lg">
+                            <div className="flex items-center gap-1">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                  key={star}
+                                  className={`h-4 w-4 ${
+                                    star <= rating.rating
+                                      ? "fill-yellow-400 text-yellow-400"
+                                      : "text-gray-300"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">{rating.userName || rating.userEmail}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(rating.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Comments Display */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>用戶留言</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {!comments || comments.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">還沒有留言，成為第一個留言的人吧！</p>
+                    ) : (
+                      <div className="space-y-4">
+                        {comments.map((comment) => (
+                          <div key={comment.id} className="p-4 border border-border rounded-lg">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <p className="text-sm font-medium">{comment.userName || comment.userEmail}</p>
+                                <p className="text-xs text-muted-foreground mb-2">
+                                  {new Date(comment.createdAt).toLocaleDateString()}
+                                </p>
+                                <p className="text-sm">{comment.content}</p>
+                              </div>
+                              {user && user.id === comment.userId && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleDeleteComment(comment.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Rating Dialog */}
+      <Dialog open={showRatingDialog} onOpenChange={setShowRatingDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>評分旅行團</DialogTitle>
+            <DialogDescription>選擇您的評分（1-5星）</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center gap-2 py-6">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                onClick={() => setSelectedRating(star)}
+                className="transition-transform hover:scale-110"
+              >
+                <Star
+                  className={`h-10 w-10 ${
+                    star <= selectedRating
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-gray-300"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowRatingDialog(false)}>
+              取消
+            </Button>
+            <Button onClick={handleSubmitRating} disabled={createRatingMutation.isPending}>
+              {createRatingMutation.isPending ? "提交中..." : "提交"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Comment Dialog */}
+      <Dialog open={showCommentDialog} onOpenChange={setShowCommentDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>留言</DialogTitle>
+            <DialogDescription>分享您的旅遊體驗</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            placeholder="請輸入您的留言..."
+            value={commentContent}
+            onChange={(e) => setCommentContent(e.target.value)}
+            rows={5}
+            maxLength={1000}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowCommentDialog(false)}>
+              取消
+            </Button>
+            <Button onClick={handleSubmitComment} disabled={createCommentMutation.isPending}>
+              {createCommentMutation.isPending ? "提交中..." : "提交"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>
