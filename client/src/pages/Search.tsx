@@ -74,6 +74,10 @@ export default function Search() {
     if (sortBy) params.set("sortBy", sortBy);
 
     setLocation(`/search?${params.toString()}`);
+    
+    // 滾動到篩選按鈕位置（置頂）
+    setShowFilters(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // 重置篩選
@@ -137,7 +141,7 @@ export default function Search() {
                 <Label>目的地</Label>
                 <Input
                   type="text"
-                  placeholder="例如：日本、台灣"
+                  placeholder="輸入目的地或旅行社名稱"
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                 />
@@ -211,7 +215,7 @@ export default function Search() {
               </div>
 
               <Button onClick={handleSearch} className="w-full">
-                應用篩選
+                套用篩選
               </Button>
             </div>
           </div>
