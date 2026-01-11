@@ -303,6 +303,7 @@ export async function searchTours(params: {
     db
       .select({ count: sql<number>`count(*)` })
       .from(tours)
+      .leftJoin(agencies, eq(tours.agencyId, agencies.id))
       .where(whereClause),
   ]);
 
