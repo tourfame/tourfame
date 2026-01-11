@@ -49,11 +49,11 @@ export default function Favorites() {
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col">
-        <main className="flex-1 container py-12">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold mb-4">我的收藏</h1>
+        <main className="flex-1 container py-16">
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <h1 className="text-3xl font-bold mb-2">我的收藏</h1>
             <p className="text-muted-foreground mb-6">請先登入查看您的收藏</p>
-            <Button asChild>
+            <Button asChild size="lg">
               <a href={getLoginUrl()}>登入</a>
             </Button>
           </div>

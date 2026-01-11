@@ -39,24 +39,16 @@ export default function Recommendations() {
           <div className="container">
             {!isAuthenticated ? (
               // Not logged in
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Sparkles className="h-16 w-16 text-muted-foreground mb-4" />
-                <h2 className="text-2xl font-semibold mb-2">請先登入</h2>
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <h2 className="text-2xl font-semibold mb-2">請先登入查看您的推薦</h2>
                 <p className="text-muted-foreground mb-6 max-w-md">
                   登入後，我們會根據您的收藏和瀏覽歷史為您推薦最適合的旅行團
                 </p>
-                <div className="flex gap-3">
-                  <Link href="/login">
-                    <Button size="lg" onClick={() => window.scrollTo(0, 0)}>
-                      立即登入
-                    </Button>
-                  </Link>
-                  <Link href="/register">
-                    <Button size="lg" variant="outline" onClick={() => window.scrollTo(0, 0)}>
-                      註冊帳號
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/login">
+                  <Button size="lg" onClick={() => window.scrollTo(0, 0)}>
+                    登入
+                  </Button>
+                </Link>
               </div>
             ) : isLoading ? (
               // Loading
