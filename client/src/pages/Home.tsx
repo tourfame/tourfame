@@ -13,14 +13,10 @@ export default function Home() {
   const [, setLocation] = useLocation();
   
   // Fetch real data from API
-  const { data: featuredTours, isLoading: loadingFeatured } = trpc.tours.getFeatured.useQuery({ limit: 6 });
-  const { data: noShoppingTours, isLoading: loadingNoShopping } = trpc.tours.getNoShopping.useQuery({ limit: 3 });
-  
-  const isLoading = loadingFeatured || loadingNoShopping;
+  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 6 });
   
   // Only use real data from database
   const displayFeaturedTours = featuredTours || [];
-  const displayNoShoppingTours = noShoppingTours || [];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -35,10 +31,7 @@ export default function Home() {
           <div className="container">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="mb-2">熱門推薦旅行團</h2>
-                <p className="text-muted-foreground">
-                  精選高評價、熱門預訂的優質旅行團
-                </p>
+                <h2 className="mb-2">最新旅行團</h2>
               </div>
               <Button 
                 variant="outline" 
@@ -70,41 +63,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* No Shopping Tours Section */}
-        <section className="py-16 bg-secondary/30">
-          <div className="container">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="mb-2">無購物團 Top 10</h2>
-                <p className="text-muted-foreground">
-                  純玩無購物，享受真正的旅遊樂趣
-                </p>
-              </div>
-              <Button 
-                variant="outline" 
-                onClick={() => { 
-                  setLocation("/tours?tourType=pure_play"); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                查看更多
-              </Button>
-            </div>
-
-            {displayNoShoppingTours.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-muted-foreground text-lg mb-2">暂無無購物團資訊</p>
-                <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayNoShoppingTours.map((tour: any) => (
-                  <TourCard key={tour.id} tour={tour as any} />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
 
         {/* Features Section - Moved before CTA */}
         <section className="py-16 bg-secondary/30">

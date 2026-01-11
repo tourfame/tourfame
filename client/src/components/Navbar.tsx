@@ -58,16 +58,7 @@ export default function Navbar() {
                 搜尋旅行團
               </a>
             </Link>
-            <Link href="/featured">
-              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
-                熱門推薦旅行團
-              </a>
-            </Link>
-            <Link href="/no-shopping">
-              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
-                無購物團 Top 10
-              </a>
-            </Link>
+
           </div>
 
           {/* Right Side Actions */}
@@ -171,28 +162,6 @@ export default function Navbar() {
                 }}
               >
                 搜尋旅行團
-              </a>
-            </Link>
-            <Link href="/featured">
-              <a
-                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={(e) => { 
-                  setMobileMenuOpen(false); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                熱門推薦旅行團
-              </a>
-            </Link>
-            <Link href="/no-shopping">
-              <a
-                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={(e) => { 
-                  setMobileMenuOpen(false); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                無購物團 Top 10
               </a>
             </Link>
 
