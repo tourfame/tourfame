@@ -304,3 +304,33 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
 
 export type ScrapeJob = typeof scrapeJobs.$inferSelect;
 export type InsertScrapeJob = typeof scrapeJobs.$inferInsert;
+
+/**
+ * 旅行團評分表
+ */
+export const tourRatings = mysqlTable("tour_ratings", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: int("rating").notNull(), // 1-5 stars
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TourRating = typeof tourRatings.$inferSelect;
+export type InsertTourRating = typeof tourRatings.$inferInsert;
+
+/**
+ * 旅行團留言表
+ */
+export const tourComments = mysqlTable("tour_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  tourId: int("tourId").notNull().references(() => tours.id, { onDelete: "cascade" }),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TourComment = typeof tourComments.$inferSelect;
+export type InsertTourComment = typeof tourComments.$inferInsert;

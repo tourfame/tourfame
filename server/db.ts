@@ -265,8 +265,43 @@ export async function getTourById(id: number) {
   if (!db) return null;
 
   const result = await db
-    .select()
+    .select({
+      id: tours.id,
+      title: tours.title,
+      destination: tours.destination,
+      days: tours.days,
+      nights: tours.nights,
+      price: tours.price,
+      originalPrice: tours.originalPrice,
+      departureDate: tours.departureDate,
+      availableSeats: tours.availableSeats,
+      minGroupSize: tours.minGroupSize,
+      tourType: tours.tourType,
+      isNoShopping: tours.isNoShopping,
+      isVerified: tours.isVerified,
+      rating: tours.rating,
+      reviewCount: tours.reviewCount,
+      affiliateLink: tours.affiliateLink,
+      status: tours.status,
+      agencyId: tours.agencyId,
+      highlights: tours.highlights,
+      itinerary: tours.itinerary,
+      inclusions: tours.inclusions,
+      exclusions: tours.exclusions,
+      hotels: tours.hotels,
+      meals: tours.meals,
+      imageUrl: tours.imageUrl,
+      sourceUrl: tours.sourceUrl,
+      viewCount: tours.viewCount,
+      createdAt: tours.createdAt,
+      updatedAt: tours.updatedAt,
+      agencyName: agencies.name,
+      agencyLogoUrl: sql<string | null>`${agencies}.logoUrl`,
+      agencyWhatsapp: sql<string | null>`${agencies}.whatsapp`,
+      agencyPhone: sql<string | null>`${agencies}.phone`,
+    })
     .from(tours)
+    .leftJoin(agencies, eq(tours.agencyId, agencies.id))
     .where(eq(tours.id, id))
     .limit(1);
 

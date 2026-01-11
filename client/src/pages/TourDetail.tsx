@@ -16,6 +16,9 @@ import {
   ExternalLink,
   Heart,
   Share2,
+  Phone,
+  MessageSquare,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -245,6 +248,31 @@ export default function TourDetail() {
                       </div>
                     </div>
 
+                    {/* Rating and Comments Section (Members Only) */}
+                    <Separator className="my-4" />
+                    <div className="space-y-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => toast.info('請先登入會員賬號使用此功能')}
+                      >
+                        <Star className="h-4 w-4 mr-2" />
+                        5星好評 (會員專用)
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => toast.info('請先登入會員賬號使用此功能')}
+                      >
+                        <MessageSquare className="h-4 w-4 mr-2" />
+                        留言 (會員專用)
+                      </Button>
+                    </div>
+
+                    <Separator className="my-4" />
+
                     <Button onClick={handleBooking} className="w-full mb-3" size="lg">
                       <ExternalLink className="h-4 w-4 mr-2" />
                       前往預訂
@@ -264,17 +292,53 @@ export default function TourDetail() {
                 </Card>
 
                 {/* Agency Info */}
-                {tour.agencyId && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">旅行社資訊</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {/* Agency info would be loaded separately */}
-                      <p className="text-sm text-muted-foreground">旅行社ID: {tour.agencyId}</p>
-                    </CardContent>
-                  </Card>
-                )}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">旅行社資訊</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Agency Name (no logo, no link) */}
+                    <div>
+                      <p className="text-sm font-medium">{tour.agencyName || '旅行社名稱未提供'}</p>
+                      <p className="text-xs text-muted-foreground italic mt-1">
+                        所有旅行團行程及收費以旅行社為準
+                      </p>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-2">
+                      {/* Phone Button */}
+                      {tour.agencyPhone && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          asChild
+                        >
+                          <a href={`tel:${tour.agencyPhone}`}>
+                            <Phone className="h-4 w-4 mr-2" />
+                            致電
+                          </a>
+                        </Button>
+                      )}
+
+                      {/* View Itinerary Button */}
+                      {tour.sourceUrl && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          asChild
+                        >
+                          <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            <FileText className="h-4 w-4 mr-2" />
+                            查閱行程
+                          </a>
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
