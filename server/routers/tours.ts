@@ -5,13 +5,18 @@ import {
   getNoShoppingTours,
   searchTours,
   getTourById,
-  getAllAgencies,
-  updateAgency,
+  incrementTourViewCount,
   createRating,
   getTourRatings,
   createComment,
   getTourComments,
   deleteComment,
+  getAllAgencies,
+  createReview,
+  getTourReviews,
+  getUserReviews,
+  deleteReview,
+  markReviewHelpful,
 } from "../db";
 
 export const toursRouter = router({
@@ -85,24 +90,28 @@ export const toursRouter = router({
     return await getAllAgencies();
   }),
 
-  // Update agency contact info (admin only)
+  // Update agency contact info
   updateAgency: publicProcedure
     .input(
       z.object({
         agencyId: z.number(),
-        whatsapp: z.string().optional(),
         phone: z.string().optional(),
+        whatsapp: z.string().optional(),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { updateAgency } = await import("../db");
       await updateAgency(input.agencyId, {
-        whatsapp: input.whatsapp,
         phone: input.phone,
+        whatsapp: input.whatsapp,
       });
       return { success: true };
     }),
 
-  // Create or update rating
+  // Create rating
   createRating: publicProcedure
     .input(
       z.object({
@@ -176,6 +185,68 @@ export const toursRouter = router({
         throw new Error("請先登入");
       }
       await deleteComment(input.commentId, ctx.user.id);
+      return { success: true };
+    }),
+
+  // Create review
+  createReview: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+        rating: z.number().min(1).max(5),
+        title: z.string().optional(),
+        content: z.string().min(10),
+        photos: z.array(z.string()).optional(),
+        travelDate: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入再發布評價");
+      }
+      const reviewId = await createReview({
+        tourId: input.tourId,
+        userId: ctx.user.id,
+        rating: input.rating,
+        title: input.title,
+        content: input.content,
+        photos: input.photos,
+        travelDate: input.travelDate ? new Date(input.travelDate) : undefined,
+      });
+      return { reviewId };
+    }),
+
+  // Get tour reviews
+  getTourReviews: publicProcedure
+    .input(z.object({ tourId: z.number() }))
+    .query(async ({ input }) => {
+      return await getTourReviews(input.tourId);
+    }),
+
+  // Get user reviews
+  getUserReviews: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      throw new Error("請先登入");
+    }
+    return await getUserReviews(ctx.user.id);
+  }),
+
+  // Delete review
+  deleteReview: publicProcedure
+    .input(z.object({ reviewId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      await deleteReview(input.reviewId, ctx.user.id);
+      return { success: true };
+    }),
+
+  // Mark review as helpful
+  markReviewHelpful: publicProcedure
+    .input(z.object({ reviewId: z.number() }))
+    .mutation(async ({ input }) => {
+      await markReviewHelpful(input.reviewId);
       return { success: true };
     }),
 });

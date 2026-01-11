@@ -1,6 +1,6 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { users, tours, agencies, scrapeJobs, tourRatings, tourComments } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -661,4 +661,114 @@ export async function deleteComment(commentId: number, userId: number) {
   await db
     .delete(tourComments)
     .where(and(eq(tourComments.id, commentId), eq(tourComments.userId, userId)));
+}
+
+
+// ==================== Reviews ====================
+
+export async function createReview(data: {
+  tourId: number;
+  userId: number;
+  rating: number;
+  title?: string;
+  content: string;
+  photos?: string[];
+  travelDate?: Date;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(reviews).values({
+    tourId: data.tourId,
+    userId: data.userId,
+    rating: data.rating,
+    title: data.title || null,
+    content: data.content,
+    photos: data.photos ? JSON.stringify(data.photos) : null,
+    travelDate: data.travelDate || null,
+  });
+
+  return result[0].insertId;
+}
+
+export async function getTourReviews(tourId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: reviews.id,
+      tourId: reviews.tourId,
+      userId: reviews.userId,
+      userName: users.name,
+      userEmail: users.email,
+      rating: reviews.rating,
+      title: reviews.title,
+      content: reviews.content,
+      photos: reviews.photos,
+      isVerified: reviews.isVerified,
+      verificationMethod: reviews.verificationMethod,
+      travelDate: reviews.travelDate,
+      helpfulCount: reviews.helpfulCount,
+      createdAt: reviews.createdAt,
+      updatedAt: reviews.updatedAt,
+    })
+    .from(reviews)
+    .leftJoin(users, eq(reviews.userId, users.id))
+    .where(eq(reviews.tourId, tourId))
+    .orderBy(desc(reviews.createdAt));
+
+  return result.map((r) => ({
+    ...r,
+    photos: r.photos ? JSON.parse(r.photos) : [],
+  }));
+}
+
+export async function getUserReviews(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: reviews.id,
+      tourId: reviews.tourId,
+      tourTitle: tours.title,
+      rating: reviews.rating,
+      title: reviews.title,
+      content: reviews.content,
+      photos: reviews.photos,
+      isVerified: reviews.isVerified,
+      travelDate: reviews.travelDate,
+      helpfulCount: reviews.helpfulCount,
+      createdAt: reviews.createdAt,
+    })
+    .from(reviews)
+    .leftJoin(tours, eq(reviews.tourId, tours.id))
+    .where(eq(reviews.userId, userId))
+    .orderBy(desc(reviews.createdAt));
+
+  return result.map((r) => ({
+    ...r,
+    photos: r.photos ? JSON.parse(r.photos) : [],
+  }));
+}
+
+export async function deleteReview(reviewId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Only allow user to delete their own reviews
+  await db
+    .delete(reviews)
+    .where(and(eq(reviews.id, reviewId), eq(reviews.userId, userId)));
+}
+
+export async function markReviewHelpful(reviewId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(reviews)
+    .set({ helpfulCount: sql`${reviews.helpfulCount} + 1` })
+    .where(eq(reviews.id, reviewId));
 }
