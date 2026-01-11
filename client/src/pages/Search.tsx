@@ -39,8 +39,10 @@ export default function Search() {
   const [departureDate, setDepartureDate] = useState<Date | undefined>(
     searchParams.get("departureDate") ? new Date(searchParams.get("departureDate")!) : undefined
   );
-  const [sortBy, setSortBy] = useState(searchParams.get("sortBy") || "price_asc");
+  const [sortBy, setSortBy] = useState(searchParams.get("sortBy") || "rating_desc");
   const [showFilters, setShowFilters] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   // 查詢旅行團
   const { data: tours, isLoading } = trpc.tours.search.useQuery({
@@ -60,6 +62,7 @@ export default function Search() {
 
   // 處理搜索
   const handleSearch = () => {
+    setCurrentPage(1); // 重置到第一頁
     const params = new URLSearchParams();
     if (keyword) params.set("q", keyword);
     if (destination) params.set("destination", destination);
@@ -252,6 +255,24 @@ export default function Search() {
               </div>
             </div>
 
+            {/* 搜尋結果總數和排序說明 */}
+            {tours && tours.tours && tours.tours.length > 0 && (
+              <div className="mb-4 flex items-center justify-between text-sm text-gray-600">
+                <p>
+                  找到 <span className="font-semibold text-gray-900">{tours.total || tours.tours.length}</span> 個旅行團
+                  {sortBy === "rating_desc" && <span className="ml-2">(按評分排序)</span>}
+                </p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleReset}
+                  className="text-gray-600 hover:text-gray-900"
+                >
+                  清除篩選
+                </Button>
+              </div>
+            )}
+
             {/* 旅行團列表 */}
             {isLoading ? (
               <div className="text-center py-12">
@@ -259,11 +280,53 @@ export default function Search() {
                 <p className="mt-4 text-gray-600">搜索中...</p>
               </div>
             ) : tours && tours.tours && tours.tours.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {tours.tours.map((tour: any) => (
-                  <TourCard key={tour.id} tour={tour} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {tours.tours
+                    .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+                    .map((tour: any) => (
+                      <TourCard key={tour.id} tour={tour} />
+                    ))}
+                </div>
+                
+                {/* 分頁控制 */}
+                {tours.tours.length > itemsPerPage && (
+                  <div className="mt-8 flex items-center justify-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      上一頁
+                    </Button>
+                    <div className="flex items-center gap-1">
+                      {Array.from(
+                        { length: Math.ceil(tours.tours.length / itemsPerPage) },
+                        (_, i) => i + 1
+                      ).map(page => (
+                        <Button
+                          key={page}
+                          variant={currentPage === page ? "default" : "ghost"}
+                          size="sm"
+                          onClick={() => setCurrentPage(page)}
+                          className="w-8 h-8 p-0"
+                        >
+                          {page}
+                        </Button>
+                      ))}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(p => Math.min(Math.ceil(tours.tours.length / itemsPerPage), p + 1))}
+                      disabled={currentPage === Math.ceil(tours.tours.length / itemsPerPage)}
+                    >
+                      下一頁
+                    </Button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="bg-white rounded-lg p-12 text-center">
                 <p className="text-gray-600 mb-4">沒有找到符合條件的旅行團</p>

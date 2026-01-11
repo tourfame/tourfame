@@ -23,7 +23,7 @@ export default function Tours() {
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [isNoShopping, setIsNoShopping] = useState(searchParams.get("tourType") === "pure_play");
-  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating" | "popularity">("rating");
+  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
 
   // Fetch tours with filters
@@ -54,7 +54,7 @@ export default function Tours() {
     setPriceRange([0, 20000]);
     setDaysRange([1, 14]);
     setIsNoShopping(false);
-    setSortBy("rating");
+    setSortBy("rating_desc");
     setLocation("/tours");
   };
 
@@ -185,7 +185,7 @@ export default function Tours() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="rating">最高評分</SelectItem>
+                      <SelectItem value="rating_desc">最高評分</SelectItem>
                       <SelectItem value="popularity">最受歡迎</SelectItem>
                       <SelectItem value="price_asc">價格由低至高</SelectItem>
                       <SelectItem value="price_desc">價格由高至低</SelectItem>
