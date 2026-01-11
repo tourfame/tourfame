@@ -970,9 +970,6 @@ export default function Admin() {
                   <div key={agency.id} className="p-4 border border-border rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-lg">{agency.name}</h3>
-                      {agency.logoUrl && (
-                        <img src={agency.logoUrl} alt={agency.name} className="h-8 w-auto object-contain" />
-                      )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>

@@ -102,14 +102,7 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
 
         {/* Agency */}
         {tour.agencyName && (
-          <div className="flex items-center gap-2 mb-2">
-            {tour.agencyLogoUrl && (
-              <img
-                src={tour.agencyLogoUrl}
-                alt={`${tour.agencyName} logo`}
-                className="h-5 w-auto object-contain"
-              />
-            )}
+          <div className="flex items-center gap-1 mb-2">
             <p className="text-sm text-muted-foreground">
               {tour.agencyName}
             </p>
@@ -123,10 +116,6 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
             <span>
               {tour.days}日{tour.nights}夜
             </span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Users className="h-4 w-4" />
-            <span>{tour.availableSeats}位</span>
           </div>
         </div>
 
