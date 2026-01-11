@@ -650,3 +650,17 @@
 - [x] 將類別下拉選單移到旅行社右方並排顯示
 - [x] 添加 title 欄位到數據庫 schema
 - [x] 更新 API 以支持 title 欄位的保存
+
+## 開發旅行團評價系統和留言功能（用戶需求）
+- [x] 後端：創建評價 API（createReview）
+- [x] 後端：查詢評價 API（getTourReviews, getUserReviews）
+- [x] 後端：刪除評價 API（deleteReview）
+- [x] 後端：標記評價有幫助 API（markReviewHelpful）
+- [x] 後端：創建留言 API（createComment）
+- [x] 後端：查詢留言 API（getTourComments）
+- [x] 後端：刪除留言 API（deleteComment）
+- [x] 前端：評價列表組件
+- [x] 前端：評價表單組件
+- [x] 前端：留言區域組件
+- [x] 整合到旅行團詳情頁
+- [x] 編寫單元測試

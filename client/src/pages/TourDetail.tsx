@@ -10,6 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
+import ReviewList from "@/components/ReviewList";
+import ReviewForm from "@/components/ReviewForm";
+import CommentSection from "@/components/CommentSection";
 import {
   Loader2,
   Calendar,
@@ -36,6 +39,7 @@ export default function TourDetail() {
   const [selectedRating, setSelectedRating] = useState(0);
   const [showCommentDialog, setShowCommentDialog] = useState(false);
   const [commentContent, setCommentContent] = useState("");
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   const { data: tour, isLoading } = trpc.tours.getById.useQuery(
     { id: tourId },
@@ -458,91 +462,37 @@ export default function TourDetail() {
                 </Card>
               </div>
 
-              {/* Ratings and Comments Section */}
-              <div className="mt-8 space-y-6">
-                {/* Ratings Display */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center justify-between">
-                      <span>用戶評分</span>
-                      {averageRating > 0 && (
-                        <div className="flex items-center gap-2">
-                          <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                          <span className="text-lg font-semibold">{averageRating.toFixed(1)}</span>
-                          <span className="text-sm text-muted-foreground">({ratings?.length} 個評分)</span>
-                        </div>
-                      )}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {!ratings || ratings.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">還沒有評分，成為第一個評分的人吧！</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {ratings.map((rating) => (
-                          <div key={rating.id} className="flex items-start gap-3 p-3 border border-border rounded-lg">
-                            <div className="flex items-center gap-1">
-                              {[1, 2, 3, 4, 5].map((star) => (
-                                <Star
-                                  key={star}
-                                  className={`h-4 w-4 ${
-                                    star <= rating.rating
-                                      ? "fill-yellow-400 text-yellow-400"
-                                      : "text-gray-300"
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                            <div className="flex-1">
-                              <p className="text-sm font-medium">{rating.userName || rating.userEmail}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {new Date(rating.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+              {/* Reviews and Comments Section */}
+              <div className="mt-8 space-y-8">
+                {/* Review List with Button */}
+                <div>
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="text-2xl font-bold">用戶評價</h2>
+                    <Button onClick={() => setShowReviewForm(true)}>
+                      <Star className="w-4 h-4 mr-2" />
+                      發布評價
+                    </Button>
+                  </div>
+                  <ReviewList tourId={tourId} />
+                </div>
 
-                {/* Comments Display */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle>用戶留言</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {!comments || comments.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">還沒有留言，成為第一個留言的人吧！</p>
-                    ) : (
-                      <div className="space-y-4">
-                        {comments.map((comment) => (
-                          <div key={comment.id} className="p-4 border border-border rounded-lg">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <p className="text-sm font-medium">{comment.userName || comment.userEmail}</p>
-                                <p className="text-xs text-muted-foreground mb-2">
-                                  {new Date(comment.createdAt).toLocaleDateString()}
-                                </p>
-                                <p className="text-sm">{comment.content}</p>
-                              </div>
-                              {user && user.id === comment.userId && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleDeleteComment(comment.id)}
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                <Separator />
+
+                {/* Comment Section */}
+                <div>
+                  <CommentSection tourId={tourId} />
+                </div>
               </div>
+
+              {/* Review Form Dialog */}
+              <ReviewForm
+                tourId={tourId}
+                open={showReviewForm}
+                onOpenChange={setShowReviewForm}
+                onSuccess={() => {
+                  // Refresh review list after successful submission
+                }}
+              />
             </div>
           </div>
         </div>
