@@ -32,7 +32,7 @@ export default function Search() {
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
   const [destination, setDestination] = useState(searchParams.get("destination") || "");
   const [agencyId, setAgencyId] = useState(searchParams.get("agencyId") || "");
-  const [tourType, setTourType] = useState<string>(searchParams.get("tourType") || "");
+
   const [minPrice, setMinPrice] = useState(Number(searchParams.get("minPrice")) || 0);
   const [maxPrice, setMaxPrice] = useState(Number(searchParams.get("maxPrice")) || 50000);
   const [priceRange, setPriceRange] = useState([minPrice, maxPrice]);
@@ -49,7 +49,7 @@ export default function Search() {
     keyword: keyword || undefined,
     destination: destination || undefined,
     agencyId: agencyId ? Number(agencyId) : undefined,
-    tourType: (tourType || undefined) as "pure_play" | "luxury" | "cruise" | "budget" | "family" | undefined,
+
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
     departureDate: departureDate?.toISOString(),
@@ -67,7 +67,7 @@ export default function Search() {
     if (keyword) params.set("q", keyword);
     if (destination) params.set("destination", destination);
     if (agencyId) params.set("agencyId", agencyId);
-    if (tourType) params.set("tourType", tourType);
+
     if (priceRange[0] > 0) params.set("minPrice", priceRange[0].toString());
     if (priceRange[1] < 50000) params.set("maxPrice", priceRange[1].toString());
     if (departureDate) params.set("departureDate", departureDate.toISOString());
@@ -81,7 +81,7 @@ export default function Search() {
     setKeyword("");
     setDestination("");
     setAgencyId("");
-    setTourType("");
+
     setPriceRange([0, 50000]);
     setDepartureDate(undefined);
     setSortBy("price_asc");
@@ -161,23 +161,7 @@ export default function Search() {
                 </Select>
               </div>
 
-              {/* 旅行團類型 */}
-              <div className="space-y-2">
-                <Label>旅行團類型</Label>
-                <Select value={tourType} onValueChange={setTourType}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="選擇類型" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">全部</SelectItem>
-                    <SelectItem value="pure_play">純玩團</SelectItem>
-                    <SelectItem value="luxury">豪華團</SelectItem>
-                    <SelectItem value="cruise">郵輪</SelectItem>
-                    <SelectItem value="budget">經濟團</SelectItem>
-                    <SelectItem value="family">親子團</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+
 
               {/* 價格範圍 */}
               <div className="space-y-4">
