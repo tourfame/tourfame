@@ -348,6 +348,7 @@ export async function updateAgency(agencyId: number, data: { whatsapp?: string; 
 export async function createScrapeJob(data: {
   name: string;
   url: string;
+  price?: number;
   agencyId: number;
   category?: string;
   createdBy: number;
@@ -360,6 +361,7 @@ export async function createScrapeJob(data: {
   const result = await db.insert(scrapeJobs).values({
     name: data.name,
     url: data.url,
+    price: data.price ? data.price.toString() : null,
     agencyId: data.agencyId,
     category: data.category as any,
     createdBy: data.createdBy,
@@ -419,6 +421,7 @@ export async function updateScrapeJobInfo(
   data: {
     name?: string;
     url?: string;
+    price?: number;
     agencyId?: number;
     category?: string;
   }
@@ -426,7 +429,13 @@ export async function updateScrapeJobInfo(
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  await db.update(scrapeJobs).set(data as any).where(eq(scrapeJobs.id, id));
+  // Convert price to string if provided
+  const updateData = {
+    ...data,
+    price: data.price !== undefined ? data.price.toString() : undefined,
+  };
+
+  await db.update(scrapeJobs).set(updateData as any).where(eq(scrapeJobs.id, id));
 }
 
 export async function deleteScrapeJob(id: number) {

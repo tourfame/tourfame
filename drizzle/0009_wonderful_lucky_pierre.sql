@@ -18,6 +18,7 @@ CREATE TABLE `tour_ratings` (
 	CONSTRAINT `tour_ratings_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
+ALTER TABLE `scrape_jobs` ADD `price` decimal(10,2);--> statement-breakpoint
 ALTER TABLE `tour_comments` ADD CONSTRAINT `tour_comments_tourId_tours_id_fk` FOREIGN KEY (`tourId`) REFERENCES `tours`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `tour_comments` ADD CONSTRAINT `tour_comments_userId_users_id_fk` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `tour_ratings` ADD CONSTRAINT `tour_ratings_tourId_tours_id_fk` FOREIGN KEY (`tourId`) REFERENCES `tours`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

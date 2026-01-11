@@ -28,6 +28,7 @@ export const adminRouter = router({
       z.object({
         name: z.string(),
         url: z.string().url(),
+        price: z.number().optional(),
         agencyId: z.number(),
         category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
@@ -36,6 +37,7 @@ export const adminRouter = router({
       const result = await createScrapeJob({
         name: input.name,
         url: input.url,
+        price: input.price,
         agencyId: input.agencyId,
         category: input.category,
         createdBy: ctx.user.id,
@@ -336,6 +338,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         id: z.number(),
         name: z.string().optional(),
         url: z.string().url().optional(),
+        price: z.number().optional(),
         agencyId: z.number().optional(),
         category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })

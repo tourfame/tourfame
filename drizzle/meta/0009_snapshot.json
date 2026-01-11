@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "59f1940b-9527-47a3-b672-66d4d4181cdf",
+  "id": "c5bca036-7134-40c0-b41b-40b624996f4a",
   "prevId": "eb2faae0-7544-41be-8333-2dc07934a56c",
   "tables": {
     "affiliate_clicks": {
@@ -1039,6 +1039,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "price": {
+          "name": "price",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "agencyId": {

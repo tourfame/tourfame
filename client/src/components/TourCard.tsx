@@ -168,7 +168,7 @@ export default function TourCard({ tour, onWatchToggle, isWatched }: TourCardPro
               </p>
             )}
             <p className="text-2xl font-bold text-primary">
-              {formatPrice(tour.price)}
+              {tour.price && parseFloat(tour.price) > 0 ? formatPrice(tour.price) : "HK$0"}
             </p>
           </div>
           <div className="flex gap-2">

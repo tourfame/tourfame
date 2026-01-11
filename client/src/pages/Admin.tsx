@@ -239,6 +239,7 @@ function ToursManagement() {
 
 export default function Admin() {
   const [url, setUrl] = useState("");
+  const [price, setPrice] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
   const [category, setCategory] = useState<"japan" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
@@ -476,6 +477,7 @@ export default function Admin() {
     createJobMutation.mutate({ 
       name: agency.name,
       url, 
+      price: price ? parseFloat(price) : undefined,
       agencyId,
       category: category as any,
     });
@@ -695,6 +697,18 @@ export default function Admin() {
                     中國長線
                   </Button>
                 </div>
+              </div>
+
+              <div>
+                <Label htmlFor="price">團費（可選）</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  placeholder="請輸入團費（例：5999）"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="mt-2"
+                />
               </div>
 
               <div>
@@ -1031,6 +1045,15 @@ export default function Admin() {
                 />
               </div>
               <div>
+                <Label htmlFor="edit-price">團費（可選）</Label>
+                <Input
+                  id="edit-price"
+                  type="number"
+                  placeholder="請輸入團費（例：5999）"
+                  defaultValue={editingJob.price ? parseFloat(editingJob.price).toString() : ""}
+                />
+              </div>
+              <div>
                 <Label htmlFor="edit-url">網站URL</Label>
                 <Input
                   id="edit-url"
@@ -1093,10 +1116,12 @@ export default function Admin() {
                   onClick={() => {
                     const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
+                    const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
                     updateJobMutation.mutate({
                       id: editingJob.id,
                       name: name || undefined,
                       url: url || undefined,
+                      price: priceValue ? parseFloat(priceValue) : undefined,
                     });
                   }}
                   disabled={updateJobMutation.isPending}
