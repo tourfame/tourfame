@@ -277,6 +277,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             agencyId: z.number(),
             tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]),
             imageUrl: z.string().optional(),
+            whatsapp: z.string().optional(),
+            phone: z.string().optional(),
           })
         ),
       })
@@ -320,6 +322,18 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         }));
 
         await bulkInsertTours(toursData);
+
+        // Update agency contact info if provided (from first tour)
+        if (input.tours.length > 0) {
+          const firstTour = input.tours[0];
+          if (firstTour.whatsapp || firstTour.phone) {
+            const { updateAgency } = await import("../db");
+            await updateAgency(firstTour.agencyId, {
+              whatsapp: firstTour.whatsapp,
+              phone: firstTour.phone,
+            });
+          }
+        }
 
         // Delete PDF from S3 if exists
         if (job?.pdfUrl) {

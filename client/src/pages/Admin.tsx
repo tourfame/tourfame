@@ -1165,6 +1165,17 @@ export default function Admin() {
             <DialogTitle>預覽抓取結果</DialogTitle>
             <DialogDescription>
               共找到 {scrapedTours.length} 個旅行團，確認後點擊導入
+              {selectedJobId && jobs && (() => {
+                const selectedJob = jobs.find(j => j.id === selectedJobId);
+                const selectedAgency = agencies?.find(a => a.id === selectedJob?.agencyId);
+                return selectedAgency ? (
+                  <div className="mt-2 text-sm">
+                    <strong>旅行社：</strong>{selectedAgency.name}
+                    {selectedAgency.whatsapp && <> | <strong>WhatsApp：</strong>{selectedAgency.whatsapp}</>}
+                    {selectedAgency.phone && <> | <strong>電話：</strong>{selectedAgency.phone}</>}
+                  </div>
+                ) : null;
+              })()}
             </DialogDescription>
           </DialogHeader>
 
@@ -1247,6 +1258,32 @@ export default function Admin() {
                               />
                             </div>
                           )}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label htmlFor={`scraped-whatsapp-${index}`}>WhatsApp號碼</Label>
+                              <Input
+                                id={`scraped-whatsapp-${index}`}
+                                defaultValue={(() => {
+                                  const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                  const selectedAgency = agencies?.find(a => a.id === selectedJob?.agencyId);
+                                  return tour.whatsapp || selectedAgency?.whatsapp || '';
+                                })()}
+                                className="mt-1"
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor={`scraped-phone-${index}`}>電話號碼</Label>
+                              <Input
+                                id={`scraped-phone-${index}`}
+                                defaultValue={(() => {
+                                  const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                  const selectedAgency = agencies?.find(a => a.id === selectedJob?.agencyId);
+                                  return tour.phone || selectedAgency?.phone || '';
+                                })()}
+                                className="mt-1"
+                              />
+                            </div>
+                          </div>
                           <div className="flex gap-2 mt-2">
                             <Button
                               size="sm"
@@ -1257,6 +1294,8 @@ export default function Admin() {
                                 const days = parseInt((document.getElementById(`scraped-days-${index}`) as HTMLInputElement)?.value);
                                 const nights = parseInt((document.getElementById(`scraped-nights-${index}`) as HTMLInputElement)?.value);
                                 const highlights = (document.getElementById(`scraped-highlights-${index}`) as HTMLInputElement)?.value;
+                                const whatsapp = (document.getElementById(`scraped-whatsapp-${index}`) as HTMLInputElement)?.value;
+                                const phone = (document.getElementById(`scraped-phone-${index}`) as HTMLInputElement)?.value;
 
                                 const updatedTours = [...scrapedTours];
                                 updatedTours[index] = {
@@ -1267,6 +1306,8 @@ export default function Admin() {
                                   days,
                                   nights,
                                   highlights,
+                                  whatsapp,
+                                  phone,
                                 };
                                 setScrapedTours(updatedTours);
                                 setEditingScrapedIndex(null);
