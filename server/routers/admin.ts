@@ -175,24 +175,31 @@ export const adminRouter = router({
         // Use LLM to extract tour information
         console.log(`[Scraper] Calling LLM to extract tour information from ${sourceType}`);
         console.log(`[Scraper] Content length: ${content.length} characters`);
+        console.log(`[Scraper] Content preview (first 500 chars): ${content.slice(0, 500)}...`);
         
         const llmResponse = await invokeLLM({
           messages: [
             {
               role: "system",
-              content: `You are a web scraping assistant. Extract tour package information from HTML content and return structured JSON data.
+              content: `You are a tour information extraction assistant. Extract tour package information from various content formats (HTML, PDF text, OCR text) and return structured JSON data.
+
+IMPORTANT:
+- The content may be from OCR (image-to-text), so text formatting might be imperfect
+- Look for tour information even if the text structure is messy
+- Be flexible with date formats and number formats
+- Extract contact information (WhatsApp, phone) from anywhere in the content
               
 For each tour found, extract:
-- title: Tour title/name
-- destination: Destination country/city
-- days: Number of days (integer)
-- nights: Number of nights (integer)
-- price: Price in HKD (decimal number only, no currency symbol)
-- departureDate: Departure date (ISO format YYYY-MM-DD)
-- highlights: Tour highlights (string)
-- itinerary: Detailed itinerary (string)
-- whatsapp: WhatsApp contact number (string, extract from content if available)
-- phone: Phone contact number (string, extract from content if available)
+- title: Tour title/name (required)
+- destination: Destination country/city (required)
+- days: Number of days (integer, required)
+- nights: Number of nights (integer, required)
+- price: Price in HKD (decimal number only, no currency symbol, required)
+- departureDate: Departure date (ISO format YYYY-MM-DD, use empty string if not found)
+- highlights: Tour highlights (string, use empty string if not found)
+- itinerary: Detailed itinerary (string, use empty string if not found)
+- whatsapp: WhatsApp contact number (string, extract from content if available, use empty string if not found)
+- phone: Phone contact number (string, extract from content if available, use empty string if not found)
 
 Return a JSON array of tour objects. If no tours found, return empty array.`,
             },
@@ -231,7 +238,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         "destination",
                         "days",
                         "nights",
-                        "price",
                       ],
                       additionalProperties: false,
                     },
@@ -266,6 +272,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
         }
         const tours = parsedData?.tours || [];
+        console.log(`[Scraper] Extracted ${tours.length} tours from content`);
+        if (tours.length === 0) {
+          console.warn(`[Scraper] No tours extracted. LLM response:`, llmContent.slice(0, 500));
+        }
 
         // Download and upload PDF if source is a PDF URL
         let pdfUrl: string | undefined = undefined;

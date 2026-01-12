@@ -33,4 +33,13 @@
 
 ## 在爬蟲任務列表添加旅行社名稱（用戶需求）
 - [x] 在任務列表的「操作」欄位前方添加「旅行社」欄位
+- [x] 測試並保存檢查點
+
+## 修復 PDF OCR 功能無法提取數據的問題（用戶報告）
+- [x] 檢查後端 executeScrape API 是否正確返回 OCR 狀態
+- [x] 檢查 pdfParser.ts 中的 OCR 邏輯是否正常工作
+- [x] 檢查 LLM 提取邏輯是否能正確解析 OCR 結果
+- [x] 添加更詳細的錯誤日誌
+- [x] 修改 LLM system prompt 以更好地處理 OCR 文字
+- [x] 放寬 JSON schema 的 required 字段（price 改為可選）
 - [ ] 測試並保存檢查點
