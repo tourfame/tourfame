@@ -2,7 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, Heart, Eye } from "lucide-react";
+import { Loader2, Sparkles, Star } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -25,7 +25,6 @@ export default function Recommendations() {
         <section className="py-12 bg-gradient-to-r from-primary/10 to-primary/5">
           <div className="container">
             <div className="flex items-center gap-3 mb-4">
-              <Sparkles className="h-8 w-8 text-primary" />
               <h1 className="text-4xl font-bold">為你推薦</h1>
             </div>
             <p className="text-lg text-muted-foreground max-w-2xl">
@@ -65,8 +64,7 @@ export default function Recommendations() {
               // No recommendations
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <div className="flex gap-4 mb-6">
-                  <Heart className="h-12 w-12 text-muted-foreground" />
-                  <Eye className="h-12 w-12 text-muted-foreground" />
+                  <Star className="h-12 w-12 text-muted-foreground" />
                 </div>
                 <h2 className="text-2xl font-semibold mb-2">還沒有足夠的數據</h2>
                 <p className="text-muted-foreground mb-6 max-w-md">
