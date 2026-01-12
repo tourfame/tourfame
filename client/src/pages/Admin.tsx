@@ -17,19 +17,20 @@ import UsersManagement from "@/components/UsersManagement";
 
 // Tours Management Component
 function ToursManagement() {
+  const utils = trpc.useUtils();
   const [editingTour, setEditingTour] = useState<any>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
 
-  const { data: tours, refetch: refetchTours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
+  const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
 
   const updateTourMutation = trpc.admin.updateTour.useMutation({
     onSuccess: () => {
       toast.success("旅行團更新成功");
       setShowEditDialog(false);
       setEditingTour(null);
-      refetchTours();
+      utils.admin.getAllTours.invalidate();
     },
     onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
@@ -41,7 +42,7 @@ function ToursManagement() {
       toast.success("旅行團刪除成功");
       setShowDeleteDialog(false);
       setDeletingTourId(null);
-      refetchTours();
+      utils.admin.getAllTours.invalidate();
     },
     onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
@@ -241,6 +242,7 @@ function ToursManagement() {
 }
 
 export default function Admin() {
+  const utils = trpc.useUtils();
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -263,7 +265,7 @@ export default function Admin() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
 
-  const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
+  const { data: jobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
   // Sort agencies by custom order
@@ -297,7 +299,7 @@ export default function Admin() {
       toast.success("爬蟲任務已創建，正在執行爬取...");
       setUrl("");
       setAgencyId(null);
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
       // Auto-execute the scrape job
       if (data.jobId) {
         handleExecute(data.jobId);
@@ -313,7 +315,7 @@ export default function Admin() {
       toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
       setScrapedTours(data.tours);
       setShowImportDialog(true);
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`爬取失敗: ${error.message}`);
@@ -326,7 +328,7 @@ export default function Admin() {
       setShowImportDialog(false);
       setScrapedTours([]);
       setSelectedJobId(null);
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`導入失敗: ${error.message}`);
@@ -336,7 +338,7 @@ export default function Admin() {
   const uploadPdfMutation = trpc.admin.uploadPdfForPreview.useMutation({
     onSuccess: () => {
       // Refetch jobs to get updated pdfUrl
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`PDF 上傳失敗: ${error.message}`);
@@ -358,7 +360,7 @@ export default function Admin() {
   const deleteMutation = trpc.admin.deleteScrapeJob.useMutation({
     onSuccess: () => {
       toast.success("任務已刪除");
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
@@ -369,7 +371,7 @@ export default function Admin() {
     onSuccess: (data) => {
       toast.success(`成功刪除 ${data.deleted} 個任務`);
       setSelectedJobIds(new Set());
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`批量刪除失敗: ${error.message}`);
@@ -390,7 +392,7 @@ export default function Admin() {
       toast.success("任務已更新");
       setShowEditDialog(false);
       setEditingJob(null);
-      refetchJobs();
+      utils.admin.getScrapeJobs.invalidate();
     },
     onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
