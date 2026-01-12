@@ -530,7 +530,33 @@ export async function bulkInsertTours(toursData: any[]) {
 
   if (toursData.length === 0) return;
 
-  await db.insert(tours).values(toursData);
+  // Upsert logic: check if tour exists by title + agencyId, update if exists, insert if not
+  for (const tourData of toursData) {
+    const existing = await db
+      .select()
+      .from(tours)
+      .where(
+        and(
+          eq(tours.title, tourData.title),
+          eq(tours.agencyId, tourData.agencyId)
+        )
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      // Update existing tour
+      await db
+        .update(tours)
+        .set({
+          ...tourData,
+          updatedAt: new Date(),
+        })
+        .where(eq(tours.id, existing[0].id));
+    } else {
+      // Insert new tour
+      await db.insert(tours).values(tourData);
+    }
+  }
 }
 
 export async function deleteAgency(agencyId: number) {
