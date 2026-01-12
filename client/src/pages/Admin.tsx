@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -255,6 +255,14 @@ export default function Admin() {
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [editingTourIndex, setEditingTourIndex] = useState<number | null>(null);
   const [editedTourData, setEditedTourData] = useState<any>(null);
+
+  // Clear scraped tours on component mount
+  useEffect(() => {
+    setScrapedTours([]);
+    setShowImportDialog(false);
+    setEditingTourIndex(null);
+    setEditedTourData(null);
+  }, []);
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
