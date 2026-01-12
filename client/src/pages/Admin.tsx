@@ -936,16 +936,6 @@ export default function Admin() {
                           )}
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setEditingJob(job);
-                              setShowEditDialog(true);
-                            }}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
                             variant="destructive"
                             onClick={() => {
                               if (confirm('確定要刪除這個任務嗎？')) {
