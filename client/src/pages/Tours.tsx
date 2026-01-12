@@ -17,7 +17,7 @@ export default function Tours() {
   
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
-  const [destination, setDestination] = useState(searchParams.get("q") || searchParams.get("destination") || "");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || searchParams.get("destination") || "");
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
@@ -25,7 +25,7 @@ export default function Tours() {
 
   // Fetch tours with filters
   const { data, isLoading } = trpc.tours.search.useQuery({
-    destination: destination || undefined,
+    keyword: searchQuery || undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
     minDays: daysRange[0],
@@ -38,12 +38,12 @@ export default function Tours() {
   const handleSearch = () => {
     // Trigger refetch by updating URL
     const params = new URLSearchParams();
-    if (destination) params.set("destination", destination);
+    if (searchQuery) params.set("q", searchQuery);
     setLocation(`/tours?${params.toString()}`);
   };
 
   const clearFilters = () => {
-    setDestination("");
+    setSearchQuery("");
     setPriceRange([0, 20000]);
     setDaysRange([1, 14]);
     setSortBy("rating_desc");
@@ -80,14 +80,14 @@ export default function Tours() {
                   </Button>
                 </div>
 
-                {/* Destination */}
+                {/* Search Query */}
                 <div className="mb-6">
-                  <Label htmlFor="destination" className="mb-2 block">目的地</Label>
+                  <Label htmlFor="search" className="mb-2 block">目的地</Label>
                   <Input
-                    id="destination"
+                    id="search"
                     placeholder="輸入目的地或旅行社名稱"
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
                   />
                 </div>
