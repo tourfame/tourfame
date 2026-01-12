@@ -1040,3 +1040,4 @@
 - [x] 修復 Puppeteer 瀏覽器啟動錯誤（libglib-2.0.so.0 缺失）
 - [x] 刪除平台所有「勝景遊」旅行社數據
 - [x] 修復 Puppeteer Chrome 瀏覽器路徑配置問題
+- [x] 徹底解決 Puppeteer Chrome 瀏覽器找不到的問題（添加詳細調試日誌）
