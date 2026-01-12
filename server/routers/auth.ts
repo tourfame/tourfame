@@ -141,4 +141,37 @@ export const authRouter = router({
       success: true,
     } as const;
   }),
+
+  // Forgot password
+  forgotPassword: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      // Check if user exists
+      const user = await getUserByEmail(input.email);
+      
+      // For security reasons, always return success even if user doesn't exist
+      // This prevents email enumeration attacks
+      if (!user) {
+        return {
+          success: true,
+          message: "如果該電郵地址存在，我們已發送重設密碼連結",
+        };
+      }
+
+      // TODO: Generate password reset token and send email
+      // For now, just return success
+      // In production, you would:
+      // 1. Generate a unique reset token
+      // 2. Store it in database with expiration
+      // 3. Send email with reset link
+      
+      return {
+        success: true,
+        message: "如果該電郵地址存在，我們已發送重設密碼連結",
+      };
+    }),
 });

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Link } from "wouter";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -75,6 +75,11 @@ export default function Login() {
                 </button>
               </div>
             </div>
+            <div className="text-right">
+              <Link href="/forgot-password" className="text-sm text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
+                忘記密碼？
+              </Link>
+            </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4 mt-6">
             <Button
@@ -88,6 +93,12 @@ export default function Login() {
               還沒有帳號？{" "}
               <Link href="/register" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
                 立即註冊
+              </Link>
+            </div>
+            <div className="text-sm text-center">
+              <Link href="/" className="text-muted-foreground hover:text-primary inline-flex items-center gap-1" onClick={() => window.scrollTo(0, 0)}>
+                <ArrowLeft className="h-4 w-4" />
+                返回首頁
               </Link>
             </div>
           </CardFooter>
