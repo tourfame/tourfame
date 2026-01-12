@@ -1202,7 +1202,10 @@ export default function Admin() {
                             <Label htmlFor={`scraped-url-${index}`}>網站URL</Label>
                             <Input
                               id={`scraped-url-${index}`}
-                              defaultValue={tour.sourceUrl || ''}
+                              defaultValue={tour.sourceUrl || (() => {
+                                const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                return selectedJob?.url || '';
+                              })()}
                               placeholder="https://example.com/tour-details"
                               className="mt-1"
                             />

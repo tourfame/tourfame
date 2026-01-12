@@ -1079,3 +1079,10 @@
 - [x] 保存時將URL存入sourceUrl欄位
 - [x] 測試URL欄位功能
 - [x] 保存檢查點
+
+## 自動填充網站URL（用戶需求）
+- [x] 讓預覽對話框中的「網站URL」欄位自動填充來自爬蟲任務的URL
+- [x] 從selectedJobId獲取對應的job.url
+- [x] 將job.url作為defaultValue填入sourceUrl欄位
+- [x] 測試自動填充功能
+- [x] 保存檢查點
