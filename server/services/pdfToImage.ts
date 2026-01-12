@@ -7,12 +7,12 @@ import os from "os";
 /**
  * Convert PDF to images and upload to S3
  * @param pdfUrl - URL of the PDF file to convert
- * @param maxPages - Maximum number of pages to convert (default: 5)
+ * @param maxPages - Maximum number of pages to convert (default: 10)
  * @returns Array of S3 image URLs
  */
 export async function convertPdfToImages(
   pdfUrl: string,
-  maxPages: number = 5
+  maxPages: number = 10
 ): Promise<string[]> {
   const tempDir = path.join(os.tmpdir(), `pdf-${Date.now()}`);
   

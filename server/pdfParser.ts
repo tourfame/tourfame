@@ -23,12 +23,13 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     }
     
     // Step 2: If text is empty or too short, use OCR
-    if (extractedText.length < 50) {
+    // Threshold: 100 characters (adjustable based on testing)
+    if (extractedText.length < 100) {
       console.log(`[PDF Parser] Text extraction yielded insufficient content (${extractedText.length} chars). Falling back to OCR...`);
       
       try {
-        // Convert PDF to images
-        const imageUrls = await convertPdfToImages(pdfUrl, 5);
+        // Convert PDF to images (max 10 pages)
+        const imageUrls = await convertPdfToImages(pdfUrl, 10);
         
         if (imageUrls.length === 0) {
           throw new Error("No images generated from PDF");
