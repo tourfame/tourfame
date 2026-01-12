@@ -395,6 +395,14 @@ export async function getAllAgencies() {
   return await db.select().from(agencies).orderBy(agencies.name);
 }
 
+export async function getAgencyById(agencyId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(agencies).where(eq(agencies.id, agencyId)).limit(1);
+  return result[0] || null;
+}
+
 export async function updateAgencyLogo(agencyId: number, logoUrl: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

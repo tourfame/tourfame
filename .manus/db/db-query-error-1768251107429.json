@@ -1,0 +1,8 @@
+{
+  "query": "UPDATE users SET role = 'admin' WHERE openid = (SELECT OWNER_OPEN_ID FROM (SELECT 1) AS dummy);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute UPDATE users SET role = 'admin' WHERE openid = (SELECT OWNER_OPEN_ID FROM (SELECT 1) AS dummy);",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'openid' in 'where clause'"
+  ]
+}

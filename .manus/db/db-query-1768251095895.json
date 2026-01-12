@@ -1,0 +1,65 @@
+{
+  "query": "SELECT * FROM users LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT * FROM users LIMIT 5;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "adhomer adhomer",
+      "email": "adhomer88@gmail.com",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-01-10 01:14:16",
+      "updatedAt": "2026-01-12 19:49:24",
+      "lastSignedIn": "2026-01-12 19:49:25",
+      "password": "$2b$10$Q0bKEL4zarSD9dLjnsecqeBo6KzWC1M9YRmmb9GEa9sGzBqEowLkq"
+    },
+    {
+      "id": "60005",
+      "name": "Homo Ape",
+      "email": "homoapecom@gmail.com",
+      "role": "user",
+      "status": "active",
+      "createdAt": "2026-01-10 05:03:19",
+      "updatedAt": "2026-01-10 05:03:19",
+      "lastSignedIn": "2026-01-10 05:03:20",
+      "password": ""
+    },
+    {
+      "id": "90001",
+      "name": "Test User",
+      "email": "test1768029438308@example.com",
+      "role": "user",
+      "status": "active",
+      "createdAt": "2026-01-10 07:17:19",
+      "updatedAt": "2026-01-10 07:17:19",
+      "lastSignedIn": "2026-01-10 07:17:19",
+      "password": "$2b$10$7He57Bad2Jg9jMOIuZquYeSwAmx2rbgAsHqIF88RwMx01VANXtl/i"
+    },
+    {
+      "id": "90002",
+      "name": "NULL",
+      "email": "duplicate1768029440085@example.com",
+      "role": "user",
+      "status": "active",
+      "createdAt": "2026-01-10 07:17:20",
+      "updatedAt": "2026-01-10 07:17:20",
+      "lastSignedIn": "2026-01-10 07:17:20",
+      "password": "$2b$10$YPD3pwfAq/RIVaB3ZkEN0etU6EkOOe6E.zjbeNKctXv0yQreAU.JO"
+    },
+    {
+      "id": "90003",
+      "name": "NULL",
+      "email": "login1768029440626@example.com",
+      "role": "user",
+      "status": "active",
+      "createdAt": "2026-01-10 07:17:21",
+      "updatedAt": "2026-01-10 07:17:21",
+      "lastSignedIn": "2026-01-10 07:17:21",
+      "password": "$2b$10$QFK.HsbISCab9GAkDJFeduhh9y/ucuxhEKYdOvD/BfaAEXVcCBI5G"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\trole\tstatus\tcreatedAt\tupdatedAt\tlastSignedIn\tpassword\n1\tadhomer adhomer\tadhomer88@gmail.com\tadmin\tactive\t2026-01-10 01:14:16\t2026-01-12 19:49:24\t2026-01-12 19:49:25\t$2b$10$Q0bKEL4zarSD9dLjnsecqeBo6KzWC1M9YRmmb9GEa9sGzBqEowLkq\n60005\tHomo Ape\thomoapecom@gmail.com\tuser\tactive\t2026-01-10 05:03:19\t2026-01-10 05:03:19\t2026-01-10 05:03:20\t\n90001\tTest User\ttest1768029438308@example.com\tuser\tactive\t2026-01-10 07:17:19\t2026-01-10 07:17:19\t2026-01-10 07:17:19\t$2b$10$7He57Bad2Jg9jMOIuZquYeSwAmx2rbgAsHqIF88RwMx01VANXtl/i\n90002\tNULL\tduplicate1768029440085@example.com\tuser\tactive\t2026-01-10 07:17:20\t2026-01-10 07:17:20\t2026-01-10 07:17:20\t$2b$10$YPD3pwfAq/RIVaB3ZkEN0etU6EkOOe6E.zjbeNKctXv0yQreAU.JO\n90003\tNULL\tlogin1768029440626@example.com\tuser\tactive\t2026-01-10 07:17:21\t2026-01-10 07:17:21\t2026-01-10 07:17:21\t$2b$10$QFK.HsbISCab9GAkDJFeduhh9y/ucuxhEKYdOvD/BfaAEXVcCBI5G\n",
+  "stderr": "",
+  "execution_time_ms": 1531
+}

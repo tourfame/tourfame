@@ -247,6 +247,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           success: true,
           toursFound: tours.length,
           tours,
+          htmlContent: content, // 返回 HTML/文本內容用於提取聯絡方式
         };
       } catch (error: any) {
         // Update job with error
@@ -674,5 +675,46 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       const { updateUserStatus } = await import("../db");
       await updateUserStatus(input.userId, input.status);
       return { success: true };
+    }),
+
+  // Extract contact info from content and update agency
+  extractAndUpdateContact: adminProcedure
+    .input(
+      z.object({
+        content: z.string(),
+        agencyId: z.number(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { extractContactInfo } = await import("../contactExtractor");
+      const { updateAgency, getAgencyById } = await import("../db");
+      
+      // 提取聯絡方式
+      const extracted = await extractContactInfo(input.content);
+      
+      // 獲取現有旅行社資料
+      const agency = await getAgencyById(input.agencyId);
+      if (!agency) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "旅行社不存在" });
+      }
+      
+      // 檢查是否需要更新
+      const needsUpdate = 
+        (extracted.whatsapp && extracted.whatsapp !== agency.whatsapp) ||
+        (extracted.phone && extracted.phone !== agency.phone);
+      
+      if (needsUpdate) {
+        // 更新旅行社資料
+        await updateAgency(input.agencyId, {
+          whatsapp: extracted.whatsapp || agency.whatsapp,
+          phone: extracted.phone || agency.phone,
+        });
+      }
+      
+      return {
+        success: true,
+        extracted,
+        updated: needsUpdate,
+      };
     }),
 });

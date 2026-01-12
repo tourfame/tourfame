@@ -260,7 +260,7 @@ export default function Admin() {
   const [editingJob, setEditingJob] = useState<any>(null);
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
-  const { data: agencies } = trpc.tours.getAgencies.useQuery();
+  const { data: agencies, refetch: refetchAgencies } = trpc.tours.getAgencies.useQuery();
 
   // Sort agencies: "其他" last, 2-char names first, then by length
   const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
@@ -301,12 +301,35 @@ export default function Admin() {
     },
   });
 
+  const extractContactMutation = trpc.admin.extractAndUpdateContact.useMutation({
+    onSuccess: (data: any) => {
+      if (data.updated) {
+        toast.success("已更新旅行社聯絡方式");
+        refetchAgencies();
+      }
+    },
+    onError: (error: any) => {
+      console.error("提取聯絡方式失敗:", error);
+    },
+  });
+
   const executeMutation = trpc.admin.executeScrape.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data: any) => {
       toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
       setScrapedTours(data.tours);
       setShowImportDialog(true);
       refetchJobs();
+      
+      // 自動提取聯絡方式
+      if (data.htmlContent && selectedJobId) {
+        const job = jobs?.find(j => j.id === selectedJobId);
+        if (job?.agencyId) {
+          extractContactMutation.mutate({
+            content: data.htmlContent,
+            agencyId: job.agencyId,
+          });
+        }
+      }
     },
     onError: (error: any) => {
       toast.error(`爬取失敗: ${error.message}`);
@@ -372,9 +395,12 @@ export default function Admin() {
   const updateAgencyMutation = trpc.tours.updateAgency.useMutation({
     onSuccess: () => {
       toast.success("旅行社資訊已保存");
+      // 刷新旅行社列表
+      refetchAgencies();
     },
     onError: (error: any) => {
       toast.error(`保存失敗: ${error.message}`);
+      console.error("Update agency error:", error);
     },
   });
 
