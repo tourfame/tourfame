@@ -910,6 +910,20 @@ export default function Admin() {
                               )}
                             </Button>
                           )}
+                          {job.status === "failed" && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleExecute(job.id)}
+                              disabled={executeMutation.isPending}
+                            >
+                              {executeMutation.isPending &&
+                              selectedJobId === job.id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                "重試"
+                              )}
+                            </Button>
+                          )}
                           {job.status === "completed" && job.rawData && (
                             <Button
                               size="sm"
