@@ -296,6 +296,9 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           toursFound: tours.length,
           tours,
           htmlContent: content, // 返回 HTML/文本內容用於提取聯絡方式
+          usedOcr: sourceType.includes("OCR") || sourceType.includes("image"),
+          extractedLength: content.length,
+          sourceType,
         };
       } catch (error: any) {
         // Update job with error

@@ -316,7 +316,12 @@ export default function Admin() {
 
   const executeMutation = trpc.admin.executeScrape.useMutation({
     onSuccess: async (data: any) => {
-      toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
+      // 顯示詳細的成功訊息
+      const message = data.usedOcr 
+        ? `✅ 成功抓取 ${data.toursFound} 個旅行團（使用 OCR 識別圖片型 PDF，提取了 ${data.extractedLength || 0} 字符）`
+        : `✅ 成功抓取 ${data.toursFound} 個旅行團（提取了 ${data.extractedLength || 0} 字符）`;
+      toast.success(message, { duration: 5000 });
+      
       setScrapedTours(data.tours);
       setShowImportDialog(true);
       refetchJobs();
@@ -519,7 +524,19 @@ export default function Admin() {
 
   const handleExecute = (jobId: number) => {
     setSelectedJobId(jobId);
-    executeMutation.mutate({ jobId });
+    
+    // 顯示處理中的 toast
+    toast.loading("🔍 正在抓取網頁內容...", { 
+      id: `scrape-${jobId}`,
+      duration: Infinity 
+    });
+    
+    executeMutation.mutate({ jobId }, {
+      onSettled: () => {
+        // 移除 loading toast
+        toast.dismiss(`scrape-${jobId}`);
+      }
+    });
   };
 
   const handleImport = () => {
@@ -1164,6 +1181,11 @@ export default function Admin() {
             <DialogTitle>預覽抓取結果</DialogTitle>
             <DialogDescription>
               共找到 {scrapedTours.length} 個旅行團，確認後點擊導入
+              {scrapedTours.some(tour => !tour.price || tour.price === 0) && (
+                <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 text-sm">
+                  ⚠️ 有旅行團的價格為 0，請點擊編輯按鈕設定價格後才能導入
+                </div>
+              )}
               {selectedJobId && jobs && (() => {
                 const selectedJob = jobs.find(j => j.id === selectedJobId);
                 const selectedAgency = agencies?.find(a => a.id === selectedJob?.agencyId);
@@ -1340,10 +1362,14 @@ export default function Admin() {
                         </div>
                       ) : (
                         <>
-                          <CardTitle className="text-lg">{tour.title}</CardTitle>
+                          <CardTitle>{tour.title}</CardTitle>
                           <CardDescription>
-                            {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
-                            {tour.price}
+                            {tour.destination} · {tour.days}日{tour.nights}夜 · 
+                            {tour.price && tour.price > 0 ? (
+                              <span>HK${tour.price}</span>
+                            ) : (
+                              <span className="text-red-500 font-medium">⚠️ 請設定價格</span>
+                            )}
                           </CardDescription>
                         </>
                       )}
@@ -1379,13 +1405,15 @@ export default function Admin() {
             </Button>
             <Button
               onClick={handleImport}
-              disabled={importMutation.isPending}
+              disabled={importMutation.isPending || scrapedTours.some(tour => !tour.price || tour.price === 0)}
             >
               {importMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   導入中...
                 </>
+              ) : scrapedTours.some(tour => !tour.price || tour.price === 0) ? (
+                "請設定所有旅行團的價格"
               ) : (
                 "確認導入"
               )}
