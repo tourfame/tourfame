@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Link } from "wouter";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -137,10 +137,26 @@ export default function Register() {
             >
               {registerMutation.isPending ? "註冊中..." : "註冊"}
             </Button>
+            <div className="text-xs text-center text-muted-foreground">
+              點擊「註冊」即表示您同意我們的{" "}
+              <Link href="/privacy-policy" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
+                隱私政策
+              </Link>
+              和
+              <Link href="/terms" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
+                服務條款
+              </Link>
+            </div>
             <div className="text-sm text-center text-muted-foreground">
               已有帳號？{" "}
               <Link href="/login" className="text-primary hover:underline" onClick={() => window.scrollTo(0, 0)}>
                 立即登入
+              </Link>
+            </div>
+            <div className="text-sm text-center">
+              <Link href="/" className="text-muted-foreground hover:text-primary inline-flex items-center gap-1" onClick={() => window.scrollTo(0, 0)}>
+                <ArrowLeft className="h-4 w-4" />
+                返回首頁
               </Link>
             </div>
           </CardFooter>
