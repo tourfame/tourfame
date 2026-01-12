@@ -48,7 +48,7 @@ export default function Search() {
   const { data: tours, isLoading } = trpc.tours.search.useQuery({
     keyword: keyword || undefined,
     destination: destination || undefined,
-    agencyId: agencyId ? Number(agencyId) : undefined,
+    agencyId: (agencyId && agencyId !== "all") ? Number(agencyId) : undefined,
 
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
@@ -178,7 +178,7 @@ export default function Search() {
                     <SelectValue placeholder="選擇旅行社" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">全部</SelectItem>
+                    <SelectItem value="all">全部</SelectItem>
                     {sortedAgencies.map((agency: any) => (
                       <SelectItem key={agency.id} value={agency.id.toString()}>
                         {agency.name}
