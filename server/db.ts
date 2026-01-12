@@ -417,6 +417,8 @@ export async function createScrapeJob(data: {
   name: string;
   url: string;
   price?: number;
+  whatsapp?: string;
+  phone?: string;
   agencyId: number;
   category?: string;
   createdBy: number;
@@ -430,6 +432,8 @@ export async function createScrapeJob(data: {
     name: data.name,
     url: data.url,
     price: data.price ? data.price.toString() : null,
+    whatsapp: data.whatsapp || null,
+    phone: data.phone || null,
     agencyId: data.agencyId,
     category: data.category as any,
     createdBy: data.createdBy,
@@ -490,6 +494,8 @@ export async function updateScrapeJobInfo(
     name?: string;
     url?: string;
     price?: number;
+    whatsapp?: string;
+    phone?: string;
     agencyId?: number;
     category?: string;
   }

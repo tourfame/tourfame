@@ -243,6 +243,8 @@ function ToursManagement() {
 export default function Admin() {
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [phone, setPhone] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
   const [category, setCategory] = useState<"japan" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
@@ -488,6 +490,8 @@ export default function Admin() {
       name: agency.name,
       url, 
       price: price ? parseFloat(price) : undefined,
+      whatsapp: whatsapp || undefined,
+      phone: phone || undefined,
       agencyId,
       category: category as any,
     });
@@ -731,6 +735,31 @@ export default function Admin() {
                   onChange={(e) => setUrl(e.target.value)}
                   className="mt-2"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="whatsapp">WhatsApp號碼（可選）</Label>
+                  <Input
+                    id="whatsapp"
+                    type="text"
+                    placeholder=""
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="phone">電話號碼（可選）</Label>
+                  <Input
+                    id="phone"
+                    type="text"
+                    placeholder=""
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="mt-2"
+                  />
+                </div>
               </div>
               <Button
                 onClick={handleCreateJob}
@@ -1079,6 +1108,26 @@ export default function Admin() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
+                  <Label htmlFor="edit-whatsapp">WhatsApp號碼（可選）</Label>
+                  <Input
+                    id="edit-whatsapp"
+                    type="text"
+                    placeholder=""
+                    defaultValue={editingJob.whatsapp || ""}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-phone">電話號碼（可選）</Label>
+                  <Input
+                    id="edit-phone"
+                    type="text"
+                    placeholder=""
+                    defaultValue={editingJob.phone || ""}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
                   <Label htmlFor="edit-agency">旅行社</Label>
                   <Select defaultValue={editingJob.agencyId?.toString() || ""}>
                     <SelectTrigger>
@@ -1126,15 +1175,19 @@ export default function Admin() {
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
                     const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
                     const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
+                    const whatsapp = (document.getElementById("edit-whatsapp") as HTMLInputElement)?.value;
+                    const phone = (document.getElementById("edit-phone") as HTMLInputElement)?.value;
                     
                     // Update job first if there are changes
-                    if (name || url || title || priceValue) {
+                    if (name || url || title || priceValue || whatsapp || phone) {
                       await updateJobMutation.mutateAsync({
                         id: editingJob.id,
                         name: name || undefined,
                         url: url || undefined,
                         title: title || undefined,
                         price: priceValue ? parseFloat(priceValue) : undefined,
+                        whatsapp: whatsapp || undefined,
+                        phone: phone || undefined,
                       });
                     }
                     
@@ -1162,12 +1215,16 @@ export default function Admin() {
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
                     const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
                     const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
+                    const whatsapp = (document.getElementById("edit-whatsapp") as HTMLInputElement)?.value;
+                    const phone = (document.getElementById("edit-phone") as HTMLInputElement)?.value;
                     updateJobMutation.mutate({
                       id: editingJob.id,
                       name: name || undefined,
                       url: url || undefined,
                       title: title || undefined,
                       price: priceValue ? parseFloat(priceValue) : undefined,
+                      whatsapp: whatsapp || undefined,
+                      phone: phone || undefined,
                     });
                   }}
                   disabled={updateJobMutation.isPending}

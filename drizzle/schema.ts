@@ -304,6 +304,8 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   url: text("url").notNull(),
   title: text("title"),
   price: decimal("price", { precision: 10, scale: 2 }),
+  whatsapp: varchar("whatsapp", { length: 50 }),
+  phone: varchar("phone", { length: 50 }),
   agencyId: int("agencyId").references(() => agencies.id, { onDelete: "set null" }),
   category: mysqlEnum("category", ["japan", "asia", "long_haul", "china_long_haul", "guangdong"]),
   status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).default("pending").notNull(),
