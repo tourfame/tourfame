@@ -60,24 +60,30 @@ export default function Search() {
   // 查詢所有旅行社（用於篩選）
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
   
-  // Sort agencies: shorter names (2-3 chars) first, then by first 2 characters, "其他" last
+  // Sort agencies by custom order
+  const agencyOrder = [
+    '捷旅', '東瀛遊', '縱橫遊', '勝景遊', '想旅遊', '永安旅遊', '新怡旅遊', '新華旅遊',
+    '美味假期', '美食之旅',
+    '關鍵旅遊', '專業旅運', '學聯旅遊', '食玩假期', '周遊假期', '星晨旅遊', '八達旅遊', '如意假期', '翠明假期', '廣東旅遊', '金怡假期',
+    '油麻地旅遊', '美麗華旅遊', '貴豪旅行社', '領華旅行社', '四海旅行社', '印跡天下旅行社', '香港中國旅行社',
+    '其他'
+  ];
+  
   const sortedAgencies = agencies ? [...agencies].sort((a: any, b: any) => {
-    if (a.name === '其他') return 1;
-    if (b.name === '其他') return -1;
+    const aIndex = agencyOrder.indexOf(a.name);
+    const bIndex = agencyOrder.indexOf(b.name);
     
-    // Shorter names first (2-3 characters)
-    const aLen = a.name.length;
-    const bLen = b.name.length;
-    const aIsShort = aLen <= 3;
-    const bIsShort = bLen <= 3;
+    // If both are in the order list, sort by their position
+    if (aIndex !== -1 && bIndex !== -1) {
+      return aIndex - bIndex;
+    }
     
-    if (aIsShort && !bIsShort) return -1;
-    if (!aIsShort && bIsShort) return 1;
+    // If only one is in the order list, it comes first
+    if (aIndex !== -1) return -1;
+    if (bIndex !== -1) return 1;
     
-    // Within same length category, sort by first 2 characters
-    const aPrefix = a.name.substring(0, 2);
-    const bPrefix = b.name.substring(0, 2);
-    return aPrefix.localeCompare(bPrefix, 'zh-HK');
+    // If neither is in the order list, sort alphabetically
+    return a.name.localeCompare(b.name, 'zh-Hant');
   }) : [];
 
   // 處理搜索
