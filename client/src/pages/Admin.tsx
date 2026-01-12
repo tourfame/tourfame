@@ -249,6 +249,7 @@ export default function Admin() {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [editingScrapedIndex, setEditingScrapedIndex] = useState<number | null>(null);
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -1185,13 +1186,126 @@ export default function Admin() {
             {scrapedTours.map((tour, index) => (
               <Card key={index}>
                 <CardHeader>
-                  <CardTitle className="text-lg">{tour.title}</CardTitle>
-                  <CardDescription>
-                    {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
-                    {tour.price}
-                  </CardDescription>
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      {editingScrapedIndex === index ? (
+                        <div className="space-y-3">
+                          <div>
+                            <Label htmlFor={`scraped-title-${index}`}>標題</Label>
+                            <Input
+                              id={`scraped-title-${index}`}
+                              defaultValue={tour.title}
+                              className="mt-1"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label htmlFor={`scraped-destination-${index}`}>目的地</Label>
+                              <Input
+                                id={`scraped-destination-${index}`}
+                                defaultValue={tour.destination}
+                                className="mt-1"
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor={`scraped-price-${index}`}>價格 (HK$)</Label>
+                              <Input
+                                id={`scraped-price-${index}`}
+                                type="number"
+                                defaultValue={tour.price}
+                                className="mt-1"
+                              />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label htmlFor={`scraped-days-${index}`}>天數</Label>
+                              <Input
+                                id={`scraped-days-${index}`}
+                                type="number"
+                                defaultValue={tour.days}
+                                className="mt-1"
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor={`scraped-nights-${index}`}>夜數</Label>
+                              <Input
+                                id={`scraped-nights-${index}`}
+                                type="number"
+                                defaultValue={tour.nights}
+                                className="mt-1"
+                              />
+                            </div>
+                          </div>
+                          {tour.highlights && (
+                            <div>
+                              <Label htmlFor={`scraped-highlights-${index}`}>行程亮點</Label>
+                              <Input
+                                id={`scraped-highlights-${index}`}
+                                defaultValue={tour.highlights}
+                                className="mt-1"
+                              />
+                            </div>
+                          )}
+                          <div className="flex gap-2 mt-2">
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                const title = (document.getElementById(`scraped-title-${index}`) as HTMLInputElement)?.value;
+                                const destination = (document.getElementById(`scraped-destination-${index}`) as HTMLInputElement)?.value;
+                                const price = parseFloat((document.getElementById(`scraped-price-${index}`) as HTMLInputElement)?.value);
+                                const days = parseInt((document.getElementById(`scraped-days-${index}`) as HTMLInputElement)?.value);
+                                const nights = parseInt((document.getElementById(`scraped-nights-${index}`) as HTMLInputElement)?.value);
+                                const highlights = (document.getElementById(`scraped-highlights-${index}`) as HTMLInputElement)?.value;
+
+                                const updatedTours = [...scrapedTours];
+                                updatedTours[index] = {
+                                  ...tour,
+                                  title,
+                                  destination,
+                                  price,
+                                  days,
+                                  nights,
+                                  highlights,
+                                };
+                                setScrapedTours(updatedTours);
+                                setEditingScrapedIndex(null);
+                                toast.success("已更新旅行團資訊");
+                              }}
+                            >
+                              保存
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingScrapedIndex(null)}
+                            >
+                              取消
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <CardTitle className="text-lg">{tour.title}</CardTitle>
+                          <CardDescription>
+                            {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
+                            {tour.price}
+                          </CardDescription>
+                        </>
+                      )}
+                    </div>
+                    {editingScrapedIndex !== index && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditingScrapedIndex(index)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
-                {tour.highlights && (
+                {tour.highlights && editingScrapedIndex !== index && (
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {tour.highlights}
