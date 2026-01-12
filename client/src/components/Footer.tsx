@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { Facebook, Instagram, Mail } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -14,29 +13,7 @@ export default function Footer() {
             <p className="text-muted-foreground text-sm">
               為您精選最優質的旅行團，比較價格、查看真實評價，找到最適合您的旅程。
             </p>
-            <div className="flex space-x-4">
-              <a
-                href="#"
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label="Facebook"
-              >
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label="Instagram"
-              >
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a
-                href="mailto:info@hktours.com"
-                className="text-muted-foreground hover:text-primary transition-colors"
-                aria-label="Email"
-              >
-                <Mail className="h-5 w-5" />
-              </a>
-            </div>
+
           </div>
 
           {/* Support */}
