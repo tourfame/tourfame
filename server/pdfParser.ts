@@ -1,7 +1,9 @@
 import { PDFParse } from "pdf-parse";
+import { convertPdfToImages, extractTextFromImages } from "./services/pdfToImage";
 
 /**
- * Download and parse PDF from URL
+ * Download and parse PDF from URL with smart fallback
+ * First tries text extraction, then falls back to OCR if text is empty
  * @param pdfUrl - URL of the PDF file
  * @returns Extracted text content from PDF
  */
@@ -9,15 +11,49 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
   try {
     console.log(`[PDF Parser] Downloading and parsing PDF from: ${pdfUrl}`);
     
-    // Create parser with URL
-    const parser = new PDFParse({ url: pdfUrl });
+    // Step 1: Try text extraction first
+    let extractedText = "";
+    try {
+      const parser = new PDFParse({ url: pdfUrl });
+      const result = await parser.getText();
+      extractedText = result.text.trim();
+      console.log(`[PDF Parser] Text extraction result: ${extractedText.length} characters`);
+    } catch (textError: any) {
+      console.warn(`[PDF Parser] Text extraction failed:`, textError.message);
+    }
     
-    // Extract text
-    const result = await parser.getText();
+    // Step 2: If text is empty or too short, use OCR
+    if (extractedText.length < 50) {
+      console.log(`[PDF Parser] Text extraction yielded insufficient content (${extractedText.length} chars). Falling back to OCR...`);
+      
+      try {
+        // Convert PDF to images
+        const imageUrls = await convertPdfToImages(pdfUrl, 5);
+        
+        if (imageUrls.length === 0) {
+          throw new Error("No images generated from PDF");
+        }
+        
+        // Extract text from images using LLM Vision
+        const ocrText = await extractTextFromImages(imageUrls);
+        
+        if (ocrText.length > extractedText.length) {
+          console.log(`[PDF Parser] OCR successful: ${ocrText.length} characters extracted`);
+          return ocrText;
+        }
+      } catch (ocrError: any) {
+        console.error(`[PDF Parser] OCR fallback failed:`, ocrError.message);
+        // Continue with whatever text we have
+      }
+    }
     
-    console.log(`[PDF Parser] PDF parsed successfully, text length: ${result.text.length}`);
+    if (extractedText.length === 0) {
+      throw new Error("No text could be extracted from PDF (both text extraction and OCR failed)");
+    }
     
-    return result.text;
+    console.log(`[PDF Parser] Final result: ${extractedText.length} characters`);
+    return extractedText;
+    
   } catch (error: any) {
     console.error(`[PDF Parser] Error extracting text from PDF:`, error);
     throw new Error(`PDF parsing failed: ${error.message}`);
