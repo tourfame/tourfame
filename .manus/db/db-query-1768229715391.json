@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE tours ADD CONSTRAINT tours_scrapeJobId_fk FOREIGN KEY (scrapeJobId) REFERENCES scrape_jobs(id) ON DELETE CASCADE;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute ALTER TABLE tours ADD CONSTRAINT tours_scrapeJobId_fk FOREIGN KEY (scrapeJobId) REFERENCES scrape_jobs(id) ON DELETE CASCADE;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2514
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,20 +17,19 @@ import UsersManagement from "@/components/UsersManagement";
 
 // Tours Management Component
 function ToursManagement() {
-  const utils = trpc.useUtils();
   const [editingTour, setEditingTour] = useState<any>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
 
-  const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
+  const { data: tours, refetch: refetchTours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
 
   const updateTourMutation = trpc.admin.updateTour.useMutation({
     onSuccess: () => {
       toast.success("旅行團更新成功");
       setShowEditDialog(false);
       setEditingTour(null);
-      utils.admin.getAllTours.invalidate();
+      refetchTours();
     },
     onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
@@ -42,7 +41,7 @@ function ToursManagement() {
       toast.success("旅行團刪除成功");
       setShowDeleteDialog(false);
       setDeletingTourId(null);
-      utils.admin.getAllTours.invalidate();
+      refetchTours();
     },
     onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
@@ -242,27 +241,14 @@ function ToursManagement() {
 }
 
 export default function Admin() {
-  const utils = trpc.useUtils();
   const [url, setUrl] = useState("");
   const [price, setPrice] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [phone, setPhone] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
   const [category, setCategory] = useState<"japan" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
-  const [editingTourIndex, setEditingTourIndex] = useState<number | null>(null);
-  const [editedTourData, setEditedTourData] = useState<any>(null);
-
-  // Clear scraped tours on component mount
-  useEffect(() => {
-    setScrapedTours([]);
-    setShowImportDialog(false);
-    setEditingTourIndex(null);
-    setEditedTourData(null);
-  }, []);
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -273,33 +259,27 @@ export default function Admin() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
 
-  const { data: jobs } = trpc.admin.getScrapeJobs.useQuery();
+  const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
-  // Sort agencies by custom order
-  const agencyOrder = [
-    '捷旅', '東瀛遊', '縱橫遊', '勝景遊', '想旅遊', '永安旅遊', '新怡旅遊', '新華旅遊',
-    '美味假期', '美食之旅',
-    '關鍵旅遊', '專業旅運', '學聯旅遊', '食玩假期', '周遊假期', '星晨旅遊', '八達旅遊', '如意假期', '翠明假期', '廣東旅遊', '金怡假期',
-    '油麻地旅遊', '美麗華旅遊', '貴豪旅行社', '領華旅行社', '四海旅行社', '印跡天下旅行社', '香港中國旅行社',
-    '其他'
-  ];
-  
+  // Sort agencies: shorter names (2-3 chars) first, then by first 2 characters, "其他" last
   const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
-    const aIndex = agencyOrder.indexOf(a.name);
-    const bIndex = agencyOrder.indexOf(b.name);
+    if (a.name === '其他') return 1;
+    if (b.name === '其他') return -1;
     
-    // If both are in the order list, sort by their position
-    if (aIndex !== -1 && bIndex !== -1) {
-      return aIndex - bIndex;
-    }
+    // Shorter names first (2-3 characters)
+    const aLen = a.name.length;
+    const bLen = b.name.length;
+    const aIsShort = aLen <= 3;
+    const bIsShort = bLen <= 3;
     
-    // If only one is in the order list, it comes first
-    if (aIndex !== -1) return -1;
-    if (bIndex !== -1) return 1;
+    if (aIsShort && !bIsShort) return -1;
+    if (!aIsShort && bIsShort) return 1;
     
-    // If neither is in the order list, sort alphabetically
-    return a.name.localeCompare(b.name, 'zh-Hant');
+    // Within same length category, sort by first 2 characters
+    const aPrefix = a.name.substring(0, 2);
+    const bPrefix = b.name.substring(0, 2);
+    return aPrefix.localeCompare(bPrefix, 'zh-HK');
   }) : [];
 
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
@@ -307,7 +287,7 @@ export default function Admin() {
       toast.success("爬蟲任務已創建，正在執行爬取...");
       setUrl("");
       setAgencyId(null);
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
       // Auto-execute the scrape job
       if (data.jobId) {
         handleExecute(data.jobId);
@@ -323,7 +303,7 @@ export default function Admin() {
       toast.success(`成功抓取 ${data.toursFound} 個旅行團`);
       setScrapedTours(data.tours);
       setShowImportDialog(true);
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`爬取失敗: ${error.message}`);
@@ -336,7 +316,7 @@ export default function Admin() {
       setShowImportDialog(false);
       setScrapedTours([]);
       setSelectedJobId(null);
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`導入失敗: ${error.message}`);
@@ -346,7 +326,7 @@ export default function Admin() {
   const uploadPdfMutation = trpc.admin.uploadPdfForPreview.useMutation({
     onSuccess: () => {
       // Refetch jobs to get updated pdfUrl
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`PDF 上傳失敗: ${error.message}`);
@@ -368,7 +348,7 @@ export default function Admin() {
   const deleteMutation = trpc.admin.deleteScrapeJob.useMutation({
     onSuccess: () => {
       toast.success("任務已刪除");
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
@@ -379,7 +359,7 @@ export default function Admin() {
     onSuccess: (data) => {
       toast.success(`成功刪除 ${data.deleted} 個任務`);
       setSelectedJobIds(new Set());
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`批量刪除失敗: ${error.message}`);
@@ -400,7 +380,7 @@ export default function Admin() {
       toast.success("任務已更新");
       setShowEditDialog(false);
       setEditingJob(null);
-      utils.admin.getScrapeJobs.invalidate();
+      refetchJobs();
     },
     onError: (error: any) => {
       toast.error(`更新失敗: ${error.message}`);
@@ -502,8 +482,6 @@ export default function Admin() {
       name: agency.name,
       url, 
       price: price ? parseFloat(price) : undefined,
-      whatsapp: whatsapp || undefined,
-      phone: phone || undefined,
       agencyId,
       category: category as any,
     });
@@ -747,31 +725,6 @@ export default function Admin() {
                   onChange={(e) => setUrl(e.target.value)}
                   className="mt-2"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="whatsapp">WhatsApp號碼（可選）</Label>
-                  <Input
-                    id="whatsapp"
-                    type="text"
-                    placeholder=""
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    className="mt-2"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="phone">電話號碼（可選）</Label>
-                  <Input
-                    id="phone"
-                    type="text"
-                    placeholder=""
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="mt-2"
-                  />
-                </div>
               </div>
               <Button
                 onClick={handleCreateJob}
@@ -1037,7 +990,7 @@ export default function Admin() {
                         <Label htmlFor={`whatsapp-${agency.id}`}>WhatsApp號碼</Label>
                         <Input
                           id={`whatsapp-${agency.id}`}
-                          placeholder=""
+                          placeholder="+852 1234 5678"
                           defaultValue={agency.whatsapp || ""}
                         />
                       </div>
@@ -1045,7 +998,7 @@ export default function Admin() {
                         <Label htmlFor={`phone-${agency.id}`}>電話號碼</Label>
                         <Input
                           id={`phone-${agency.id}`}
-                          placeholder=""
+                          placeholder="+852 1234 5678"
                           defaultValue={agency.phone || ""}
                         />
                       </div>
@@ -1120,26 +1073,6 @@ export default function Admin() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-whatsapp">WhatsApp號碼（可選）</Label>
-                  <Input
-                    id="edit-whatsapp"
-                    type="text"
-                    placeholder=""
-                    defaultValue={editingJob.whatsapp || ""}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-phone">電話號碼（可選）</Label>
-                  <Input
-                    id="edit-phone"
-                    type="text"
-                    placeholder=""
-                    defaultValue={editingJob.phone || ""}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
                   <Label htmlFor="edit-agency">旅行社</Label>
                   <Select defaultValue={editingJob.agencyId?.toString() || ""}>
                     <SelectTrigger>
@@ -1170,34 +1103,22 @@ export default function Admin() {
                   </Select>
                 </div>
               </div>
+              <div>
+                <Label htmlFor="edit-title">旅行團標題（可選）</Label>
+                <Input
+                  id="edit-title"
+                  placeholder="例：越南【胡志明市、頭頓、美托、5天純玩之旅 VSCX05"
+                  defaultValue={editingJob.title || ""}
+                />
+              </div>
               <div className="flex justify-end gap-2">
                 <Button
                   variant="default"
-                  onClick={async () => {
-                    // First save any changes to the job
-                    const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
-                    const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
-                    const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
-                    const whatsapp = (document.getElementById("edit-whatsapp") as HTMLInputElement)?.value;
-                    const phone = (document.getElementById("edit-phone") as HTMLInputElement)?.value;
-                    
-                    // Update job first if there are changes
-                    if (name || url || priceValue || whatsapp || phone) {
-                      await updateJobMutation.mutateAsync({
-                        id: editingJob.id,
-                        name: name || undefined,
-                        url: url || undefined,
-                        price: priceValue ? parseFloat(priceValue) : undefined,
-                        whatsapp: whatsapp || undefined,
-                        phone: phone || undefined,
-                      });
-                    }
-                    
-                    // Then execute the scrape
+                  onClick={() => {
                     handleExecute(editingJob.id);
                     setShowEditDialog(false);
                   }}
-                  disabled={executeMutation.isPending || updateJobMutation.isPending}
+                  disabled={executeMutation.isPending}
                 >
                   {executeMutation.isPending && selectedJobId === editingJob.id ? (
                     <>
@@ -1205,7 +1126,7 @@ export default function Admin() {
                       執行中...
                     </>
                   ) : (
-                    "重新執行"
+                    "執行"
                   )}
                 </Button>
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
@@ -1215,16 +1136,14 @@ export default function Admin() {
                   onClick={() => {
                     const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
+                    const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
                     const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
-                    const whatsapp = (document.getElementById("edit-whatsapp") as HTMLInputElement)?.value;
-                    const phone = (document.getElementById("edit-phone") as HTMLInputElement)?.value;
                     updateJobMutation.mutate({
                       id: editingJob.id,
                       name: name || undefined,
                       url: url || undefined,
+                      title: title || undefined,
                       price: priceValue ? parseFloat(priceValue) : undefined,
-                      whatsapp: whatsapp || undefined,
-                      phone: phone || undefined,
                     });
                   }}
                   disabled={updateJobMutation.isPending}
@@ -1265,114 +1184,13 @@ export default function Admin() {
             {scrapedTours.map((tour, index) => (
               <Card key={index}>
                 <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      {editingTourIndex === index ? (
-                        <div className="space-y-3">
-                          <div>
-                            <Label htmlFor={`edit-tour-title-${index}`}>標題</Label>
-                            <Input
-                              id={`edit-tour-title-${index}`}
-                              value={editedTourData?.title || ""}
-                              onChange={(e) => setEditedTourData({ ...editedTourData, title: e.target.value })}
-                            />
-                          </div>
-                          <div className="grid grid-cols-3 gap-2">
-                            <div>
-                              <Label htmlFor={`edit-tour-destination-${index}`}>目的地</Label>
-                              <Input
-                                id={`edit-tour-destination-${index}`}
-                                value={editedTourData?.destination || ""}
-                                onChange={(e) => setEditedTourData({ ...editedTourData, destination: e.target.value })}
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor={`edit-tour-days-${index}`}>天數</Label>
-                              <Input
-                                id={`edit-tour-days-${index}`}
-                                type="number"
-                                value={editedTourData?.days || 0}
-                                onChange={(e) => setEditedTourData({ ...editedTourData, days: parseInt(e.target.value) })}
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor={`edit-tour-nights-${index}`}>夜數</Label>
-                              <Input
-                                id={`edit-tour-nights-${index}`}
-                                type="number"
-                                value={editedTourData?.nights || 0}
-                                onChange={(e) => setEditedTourData({ ...editedTourData, nights: parseInt(e.target.value) })}
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <Label htmlFor={`edit-tour-price-${index}`}>價格</Label>
-                            <Input
-                              id={`edit-tour-price-${index}`}
-                              type="number"
-                              value={editedTourData?.price || 0}
-                              onChange={(e) => setEditedTourData({ ...editedTourData, price: parseFloat(e.target.value) })}
-                            />
-                          </div>
-                          <div>
-                            <Label htmlFor={`edit-tour-highlights-${index}`}>行程亮點</Label>
-                            <textarea
-                              id={`edit-tour-highlights-${index}`}
-                              className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
-                              value={editedTourData?.highlights || ""}
-                              onChange={(e) => setEditedTourData({ ...editedTourData, highlights: e.target.value })}
-                            />
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                const updatedTours = [...scrapedTours];
-                                updatedTours[index] = editedTourData;
-                                setScrapedTours(updatedTours);
-                                setEditingTourIndex(null);
-                                setEditedTourData(null);
-                              }}
-                            >
-                              保存
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setEditingTourIndex(null);
-                                setEditedTourData(null);
-                              }}
-                            >
-                              取消
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <CardTitle className="text-lg">{tour.title}</CardTitle>
-                          <CardDescription>
-                            {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
-                            {tour.price}
-                          </CardDescription>
-                        </>
-                      )}
-                    </div>
-                    {editingTourIndex !== index && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          setEditingTourIndex(index);
-                          setEditedTourData({ ...tour });
-                        }}
-                      >
-                        編輯
-                      </Button>
-                    )}
-                  </div>
+                  <CardTitle className="text-lg">{tour.title}</CardTitle>
+                  <CardDescription>
+                    {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
+                    {tour.price}
+                  </CardDescription>
                 </CardHeader>
-                {tour.highlights && editingTourIndex !== index && (
+                {tour.highlights && (
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {tour.highlights}

@@ -29,8 +29,6 @@ export const adminRouter = router({
         name: z.string(),
         url: z.string().url(),
         price: z.number().optional(),
-        whatsapp: z.string().optional(),
-        phone: z.string().optional(),
         agencyId: z.number(),
         category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
@@ -40,8 +38,6 @@ export const adminRouter = router({
         name: input.name,
         url: input.url,
         price: input.price,
-        whatsapp: input.whatsapp,
-        phone: input.phone,
         agencyId: input.agencyId,
         category: input.category,
         createdBy: ctx.user.id,
@@ -295,6 +291,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         // Prepare tour data for insertion
         const toursData = input.tours.map((tour) => ({
           agencyId: tour.agencyId,
+          scrapeJobId: input.jobId,
           title: tour.title,
           destination: tour.destination,
           days: tour.days,
@@ -345,17 +342,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           }
         }
 
-        // Update agency contact info if provided in the scrape job
-        if (job?.whatsapp || job?.phone) {
-          const { updateAgency } = await import("../db");
-          const updateData: any = {};
-          if (job.whatsapp) updateData.whatsapp = job.whatsapp;
-          if (job.phone) updateData.phone = job.phone;
-          if (Object.keys(updateData).length > 0 && job.agencyId) {
-            await updateAgency(job.agencyId, updateData);
-          }
-        }
-
         // Update job and clear PDF URL (mark as processed)
         await updateScrapeJob(input.jobId, {
           toursImported: input.tours.length,
@@ -383,8 +369,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         url: z.string().url().optional(),
         title: z.string().optional(),
         price: z.number().optional(),
-        whatsapp: z.string().optional(),
-        phone: z.string().optional(),
         agencyId: z.number().optional(),
         category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })

@@ -417,8 +417,6 @@ export async function createScrapeJob(data: {
   name: string;
   url: string;
   price?: number;
-  whatsapp?: string;
-  phone?: string;
   agencyId: number;
   category?: string;
   createdBy: number;
@@ -432,8 +430,6 @@ export async function createScrapeJob(data: {
     name: data.name,
     url: data.url,
     price: data.price ? data.price.toString() : null,
-    whatsapp: data.whatsapp || null,
-    phone: data.phone || null,
     agencyId: data.agencyId,
     category: data.category as any,
     createdBy: data.createdBy,
@@ -494,8 +490,6 @@ export async function updateScrapeJobInfo(
     name?: string;
     url?: string;
     price?: number;
-    whatsapp?: string;
-    phone?: string;
     agencyId?: number;
     category?: string;
   }
@@ -516,15 +510,7 @@ export async function deleteScrapeJob(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  // First, get the scrape job to find its sourceUrl
-  const job = await db.select().from(scrapeJobs).where(eq(scrapeJobs.id, id)).limit(1);
-  
-  if (job.length > 0 && job[0].url) {
-    // Delete all tours that have the same sourceUrl as the scrape job's url
-    await db.delete(tours).where(eq(tours.sourceUrl, job[0].url));
-  }
-
-  // Then delete the scrape job itself
+  // Delete the scrape job - cascade delete will automatically remove related tours
   await db.delete(scrapeJobs).where(eq(scrapeJobs.id, id));
 }
 

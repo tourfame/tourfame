@@ -1,9 +1,0 @@
-{
-  "query": "ALTER TABLE `scrape_jobs` ADD `whatsapp` varchar(50);\nALTER TABLE `scrape_jobs` ADD `phone` varchar(50);",
-  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute ALTER TABLE `scrape_jobs` ADD `whatsapp` varchar(50);\nALTER TABLE `scrape_jobs` ADD `phone` varchar(50);",
-  "rows": [],
-  "messages": [],
-  "stdout": "",
-  "stderr": "",
-  "execution_time_ms": 2437
-}

@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "b9307e82-6fc6-46db-b199-dfd09c9b9726",
+  "id": "8ea1103d-3a75-442e-8274-b8721456b4d8",
   "prevId": "3e851b81-abb1-4b4e-99d4-8bd5c9e7973c",
   "tables": {
     "affiliate_clicks": {
@@ -1151,20 +1151,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "whatsapp": {
-          "name": "whatsapp",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "phone": {
-          "name": "phone",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "agencyId": {
           "name": "agencyId",
           "type": "int",
@@ -1668,6 +1654,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "scrapeJobId": {
+          "name": "scrapeJobId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "title": {
           "name": "title",
           "type": "varchar(500)",
@@ -1957,6 +1950,19 @@
           "tableTo": "agencies",
           "columnsFrom": [
             "agencyId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tours_scrapeJobId_scrape_jobs_id_fk": {
+          "name": "tours_scrapeJobId_scrape_jobs_id_fk",
+          "tableFrom": "tours",
+          "tableTo": "scrape_jobs",
+          "columnsFrom": [
+            "scrapeJobId"
           ],
           "columnsTo": [
             "id"
