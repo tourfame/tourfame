@@ -1085,14 +1085,7 @@ export default function Admin() {
                   </Select>
                 </div>
               </div>
-              <div>
-                <Label htmlFor="edit-title">旅行團標題（可選）</Label>
-                <Input
-                  id="edit-title"
-                  placeholder="例：越南【胡志明市、頭頓、美托、5天純玩之旅 VSCX05"
-                  defaultValue={editingJob.title || ""}
-                />
-              </div>
+
               <div className="flex justify-end gap-2">
                 <Button
                   variant="default"
@@ -1118,12 +1111,10 @@ export default function Admin() {
                   onClick={() => {
                     const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
                     const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
-                    const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
                     updateJobMutation.mutate({
                       id: editingJob.id,
                       name: name || undefined,
                       url: url || undefined,
-                      title: title || undefined,
                     });
                   }}
                   disabled={updateJobMutation.isPending}
