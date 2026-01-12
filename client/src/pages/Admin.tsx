@@ -996,7 +996,7 @@ export default function Admin() {
                         <Label htmlFor={`whatsapp-${agency.id}`}>WhatsApp號碼</Label>
                         <Input
                           id={`whatsapp-${agency.id}`}
-                          placeholder="+852 1234 5678"
+                          placeholder=""
                           defaultValue={agency.whatsapp || ""}
                         />
                       </div>
@@ -1004,7 +1004,7 @@ export default function Admin() {
                         <Label htmlFor={`phone-${agency.id}`}>電話號碼</Label>
                         <Input
                           id={`phone-${agency.id}`}
-                          placeholder="+852 1234 5678"
+                          placeholder=""
                           defaultValue={agency.phone || ""}
                         />
                       </div>
