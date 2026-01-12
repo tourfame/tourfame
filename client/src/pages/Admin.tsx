@@ -883,6 +883,7 @@ export default function Admin() {
                       />
                     </TableHead>
                     <TableHead>ID</TableHead>
+                    <TableHead>旅行社</TableHead>
                     <TableHead>操作</TableHead>
                     <TableHead>URL</TableHead>
                     <TableHead>狀態</TableHead>
@@ -913,6 +914,9 @@ export default function Admin() {
                         />
                       </TableCell>
                       <TableCell>{job.id}</TableCell>
+                      <TableCell>
+                        {agencies?.find(a => a.id === job.agencyId)?.name || '未設定'}
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {job.status === "pending" && (
