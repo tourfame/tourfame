@@ -158,6 +158,8 @@ For each tour found, extract:
 - departureDate: Departure date (ISO format YYYY-MM-DD)
 - highlights: Tour highlights (string)
 - itinerary: Detailed itinerary (string)
+- whatsapp: WhatsApp contact number (string, extract from content if available)
+- phone: Phone contact number (string, extract from content if available)
 
 Return a JSON array of tour objects. If no tours found, return empty array.`,
             },
@@ -188,6 +190,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         highlights: { type: "string" },
                         itinerary: { type: "string" },
                         imageUrl: { type: "string", description: "Image URL or empty string if not available" },
+                        whatsapp: { type: "string", description: "WhatsApp contact number or empty string if not available" },
+                        phone: { type: "string", description: "Phone contact number or empty string if not available" },
                       },
                       required: [
                         "title",
