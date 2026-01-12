@@ -1120,11 +1120,29 @@ export default function Admin() {
               <div className="flex justify-end gap-2">
                 <Button
                   variant="default"
-                  onClick={() => {
+                  onClick={async () => {
+                    // First save any changes to the job
+                    const name = (document.getElementById("edit-name") as HTMLInputElement)?.value;
+                    const url = (document.getElementById("edit-url") as HTMLInputElement)?.value;
+                    const title = (document.getElementById("edit-title") as HTMLInputElement)?.value;
+                    const priceValue = (document.getElementById("edit-price") as HTMLInputElement)?.value;
+                    
+                    // Update job first if there are changes
+                    if (name || url || title || priceValue) {
+                      await updateJobMutation.mutateAsync({
+                        id: editingJob.id,
+                        name: name || undefined,
+                        url: url || undefined,
+                        title: title || undefined,
+                        price: priceValue ? parseFloat(priceValue) : undefined,
+                      });
+                    }
+                    
+                    // Then execute the scrape
                     handleExecute(editingJob.id);
                     setShowEditDialog(false);
                   }}
-                  disabled={executeMutation.isPending}
+                  disabled={executeMutation.isPending || updateJobMutation.isPending}
                 >
                   {executeMutation.isPending && selectedJobId === editingJob.id ? (
                     <>
@@ -1132,7 +1150,7 @@ export default function Admin() {
                       執行中...
                     </>
                   ) : (
-                    "執行"
+                    "重新執行"
                   )}
                 </Button>
                 <Button variant="outline" onClick={() => setShowEditDialog(false)}>
