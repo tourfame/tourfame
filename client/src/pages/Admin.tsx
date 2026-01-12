@@ -1199,6 +1199,15 @@ export default function Admin() {
                       {editingScrapedIndex === index ? (
                         <div className="space-y-3">
                           <div>
+                            <Label htmlFor={`scraped-url-${index}`}>網站URL</Label>
+                            <Input
+                              id={`scraped-url-${index}`}
+                              defaultValue={tour.sourceUrl || ''}
+                              placeholder="https://example.com/tour-details"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
                             <Label htmlFor={`scraped-title-${index}`}>標題</Label>
                             <Input
                               id={`scraped-title-${index}`}
@@ -1285,6 +1294,7 @@ export default function Admin() {
                             <Button
                               size="sm"
                               onClick={() => {
+                                const sourceUrl = (document.getElementById(`scraped-url-${index}`) as HTMLInputElement)?.value;
                                 const title = (document.getElementById(`scraped-title-${index}`) as HTMLInputElement)?.value;
                                 const destination = (document.getElementById(`scraped-destination-${index}`) as HTMLInputElement)?.value;
                                 const price = parseFloat((document.getElementById(`scraped-price-${index}`) as HTMLInputElement)?.value);
@@ -1297,6 +1307,7 @@ export default function Admin() {
                                 const updatedTours = [...scrapedTours];
                                 updatedTours[index] = {
                                   ...tour,
+                                  sourceUrl,
                                   title,
                                   destination,
                                   price,
