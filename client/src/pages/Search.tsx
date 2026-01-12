@@ -60,10 +60,21 @@ export default function Search() {
   // 查詢所有旅行社（用於篩選）
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
   
-  // Sort agencies: by first 2 characters of name, "其他" last
+  // Sort agencies: shorter names (2-3 chars) first, then by first 2 characters, "其他" last
   const sortedAgencies = agencies ? [...agencies].sort((a: any, b: any) => {
     if (a.name === '其他') return 1;
     if (b.name === '其他') return -1;
+    
+    // Shorter names first (2-3 characters)
+    const aLen = a.name.length;
+    const bLen = b.name.length;
+    const aIsShort = aLen <= 3;
+    const bIsShort = bLen <= 3;
+    
+    if (aIsShort && !bIsShort) return -1;
+    if (!aIsShort && bIsShort) return 1;
+    
+    // Within same length category, sort by first 2 characters
     const aPrefix = a.name.substring(0, 2);
     const bPrefix = b.name.substring(0, 2);
     return aPrefix.localeCompare(bPrefix, 'zh-HK');

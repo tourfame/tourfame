@@ -262,12 +262,21 @@ export default function Admin() {
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
 
-  // Sort agencies: by first 2 characters of name, "其他" last
+  // Sort agencies: shorter names (2-3 chars) first, then by first 2 characters, "其他" last
   const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
     if (a.name === '其他') return 1;
     if (b.name === '其他') return -1;
     
-    // Sort by first 2 characters
+    // Shorter names first (2-3 characters)
+    const aLen = a.name.length;
+    const bLen = b.name.length;
+    const aIsShort = aLen <= 3;
+    const bIsShort = bLen <= 3;
+    
+    if (aIsShort && !bIsShort) return -1;
+    if (!aIsShort && bIsShort) return 1;
+    
+    // Within same length category, sort by first 2 characters
     const aPrefix = a.name.substring(0, 2);
     const bPrefix = b.name.substring(0, 2);
     return aPrefix.localeCompare(bPrefix, 'zh-HK');
