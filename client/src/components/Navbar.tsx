@@ -41,8 +41,8 @@ export default function Navbar() {
             </a>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          {/* Desktop Navigation - Only show on large screens */}
+          <div className="hidden lg:flex items-center space-x-8">
             <Link href="/">
               <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 首頁
@@ -66,8 +66,8 @@ export default function Navbar() {
 
           </div>
 
-          {/* Right Side Actions */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* Right Side Actions - Only show on large screens */}
+          <div className="hidden lg:flex items-center space-x-4">
             <Link href="/search">
               <Button variant="ghost" size="icon" onClick={() => window.scrollTo(0, 0)}>
                 <Search className="h-5 w-5" />
@@ -117,8 +117,8 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          {/* Mobile & Tablet Menu Button */}
+          <div className="lg:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -133,9 +133,9 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile & Tablet Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 space-y-3 border-t border-border">
+          <div className="lg:hidden py-4 space-y-3 border-t border-border">
             <Link href="/">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
