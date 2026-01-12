@@ -251,6 +251,8 @@ export default function Admin() {
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [editingTourIndex, setEditingTourIndex] = useState<number | null>(null);
+  const [editedTourData, setEditedTourData] = useState<any>(null);
 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -1253,13 +1255,114 @@ export default function Admin() {
             {scrapedTours.map((tour, index) => (
               <Card key={index}>
                 <CardHeader>
-                  <CardTitle className="text-lg">{tour.title}</CardTitle>
-                  <CardDescription>
-                    {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
-                    {tour.price}
-                  </CardDescription>
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      {editingTourIndex === index ? (
+                        <div className="space-y-3">
+                          <div>
+                            <Label htmlFor={`edit-tour-title-${index}`}>標題</Label>
+                            <Input
+                              id={`edit-tour-title-${index}`}
+                              value={editedTourData?.title || ""}
+                              onChange={(e) => setEditedTourData({ ...editedTourData, title: e.target.value })}
+                            />
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            <div>
+                              <Label htmlFor={`edit-tour-destination-${index}`}>目的地</Label>
+                              <Input
+                                id={`edit-tour-destination-${index}`}
+                                value={editedTourData?.destination || ""}
+                                onChange={(e) => setEditedTourData({ ...editedTourData, destination: e.target.value })}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor={`edit-tour-days-${index}`}>天數</Label>
+                              <Input
+                                id={`edit-tour-days-${index}`}
+                                type="number"
+                                value={editedTourData?.days || 0}
+                                onChange={(e) => setEditedTourData({ ...editedTourData, days: parseInt(e.target.value) })}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor={`edit-tour-nights-${index}`}>夜數</Label>
+                              <Input
+                                id={`edit-tour-nights-${index}`}
+                                type="number"
+                                value={editedTourData?.nights || 0}
+                                onChange={(e) => setEditedTourData({ ...editedTourData, nights: parseInt(e.target.value) })}
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <Label htmlFor={`edit-tour-price-${index}`}>價格</Label>
+                            <Input
+                              id={`edit-tour-price-${index}`}
+                              type="number"
+                              value={editedTourData?.price || 0}
+                              onChange={(e) => setEditedTourData({ ...editedTourData, price: parseFloat(e.target.value) })}
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor={`edit-tour-highlights-${index}`}>行程亮點</Label>
+                            <textarea
+                              id={`edit-tour-highlights-${index}`}
+                              className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
+                              value={editedTourData?.highlights || ""}
+                              onChange={(e) => setEditedTourData({ ...editedTourData, highlights: e.target.value })}
+                            />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                const updatedTours = [...scrapedTours];
+                                updatedTours[index] = editedTourData;
+                                setScrapedTours(updatedTours);
+                                setEditingTourIndex(null);
+                                setEditedTourData(null);
+                              }}
+                            >
+                              保存
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingTourIndex(null);
+                                setEditedTourData(null);
+                              }}
+                            >
+                              取消
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <CardTitle className="text-lg">{tour.title}</CardTitle>
+                          <CardDescription>
+                            {tour.destination} · {tour.days}日{tour.nights}夜 · HK$
+                            {tour.price}
+                          </CardDescription>
+                        </>
+                      )}
+                    </div>
+                    {editingTourIndex !== index && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setEditingTourIndex(index);
+                          setEditedTourData({ ...tour });
+                        }}
+                      >
+                        編輯
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
-                {tour.highlights && (
+                {tour.highlights && editingTourIndex !== index && (
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-2">
                       {tour.highlights}
