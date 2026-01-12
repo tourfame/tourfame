@@ -866,12 +866,12 @@ export default function Admin() {
                       />
                     </TableHead>
                     <TableHead>ID</TableHead>
+                    <TableHead>操作</TableHead>
                     <TableHead>URL</TableHead>
                     <TableHead>狀態</TableHead>
                     <TableHead>找到</TableHead>
                     <TableHead>已導入</TableHead>
                     <TableHead>創建時間</TableHead>
-                    <TableHead>操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -896,25 +896,6 @@ export default function Admin() {
                         />
                       </TableCell>
                       <TableCell>{job.id}</TableCell>
-                      <TableCell>
-                        <a
-                          href={job.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-primary hover:underline"
-                        >
-                          <span className="max-w-[300px] truncate">
-                            {job.url}
-                          </span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </TableCell>
-                      <TableCell>{getStatusBadge(job.status)}</TableCell>
-                      <TableCell>{job.toursFound}</TableCell>
-                      <TableCell>{job.toursImported}</TableCell>
-                      <TableCell>
-                        {new Date(job.createdAt).toLocaleString("zh-HK")}
-                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {job.status === "pending" && (
@@ -978,6 +959,25 @@ export default function Admin() {
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        <a
+                          href={job.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-primary hover:underline"
+                        >
+                          <span className="max-w-[300px] truncate">
+                            {job.url}
+                          </span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </TableCell>
+                      <TableCell>{getStatusBadge(job.status)}</TableCell>
+                      <TableCell>{job.toursFound}</TableCell>
+                      <TableCell>{job.toursImported}</TableCell>
+                      <TableCell>
+                        {new Date(job.createdAt).toLocaleString("zh-HK")}
                       </TableCell>
                     </TableRow>
                   ))}
