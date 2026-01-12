@@ -99,36 +99,69 @@ export const adminRouter = router({
           sourceType = "PDF";
           console.log(`Extracted text from PDF, length: ${content.length}`);
         } else if (job.url.includes("/tour-line/") || job.url.includes("/tours") || job.url.includes("/list")) {
-          // Detected listing page - discover PDFs
+          // Detected listing page - try deep link scraping first
           console.log(`Detected listing page: ${job.url}`);
-          const discoveredPdfs = await discoverPDFsFromListing(job.url, 5); // Limit to 5 detail pages
           
-          if (discoveredPdfs && discoveredPdfs.length > 0) {
-            console.log(`Discovered ${discoveredPdfs.length} PDFs from listing page`);
-            // Use the first PDF found
-            const firstPdf = discoveredPdfs[0];
-            if (firstPdf && firstPdf.url) {
-              sourceUrl = firstPdf.url;
-              content = await extractTextFromPDF(firstPdf.url);
-              sourceType = "PDF (discovered)";
-              console.log(`Extracted text from discovered PDF, length: ${content.length}`);
+          try {
+            // Try deep link scraping to get comprehensive content
+            const { scrapeListingWithDetails } = await import("../deepLinkScraper");
+            const deepScrapeResult = await scrapeListingWithDetails(job.url, 5);
+            
+            if (deepScrapeResult.detailPages.length > 0) {
+              console.log(`Deep scraped ${deepScrapeResult.detailPages.length} detail pages`);
+              content = deepScrapeResult.combinedContent;
+              sourceType = "deep_scrape";
             } else {
-              // Invalid PDF data, fallback to normal scraping
-              console.log("Invalid PDF data, using normal scraping");
+              // No detail pages found, try PDF discovery
+              console.log("No detail pages found, trying PDF discovery");
+              const discoveredPdfs = await discoverPDFsFromListing(job.url, 5);
+              
+              if (discoveredPdfs && discoveredPdfs.length > 0) {
+                console.log(`Discovered ${discoveredPdfs.length} PDFs from listing page`);
+                const firstPdf = discoveredPdfs[0];
+                if (firstPdf && firstPdf.url) {
+                  sourceUrl = firstPdf.url;
+                  content = await extractTextFromPDF(firstPdf.url);
+                  sourceType = "PDF (discovered)";
+                  console.log(`Extracted text from discovered PDF, length: ${content.length}`);
+                } else {
+                  // Fallback to normal scraping
+                  const { smartScrape } = await import("../scraper");
+                  const { html, method } = await smartScrape(job.url);
+                  content = html;
+                  sourceType = method;
+                }
+              } else {
+                // Fallback to normal scraping
+                const { smartScrape } = await import("../scraper");
+                const { html, method } = await smartScrape(job.url);
+                content = html;
+                sourceType = method;
+              }
+            }
+          } catch (deepScrapeError: any) {
+            console.error(`Deep scrape failed: ${deepScrapeError.message}, falling back to PDF discovery`);
+            // Fallback to PDF discovery
+            const discoveredPdfs = await discoverPDFsFromListing(job.url, 5);
+            
+            if (discoveredPdfs && discoveredPdfs.length > 0) {
+              const firstPdf = discoveredPdfs[0];
+              if (firstPdf && firstPdf.url) {
+                sourceUrl = firstPdf.url;
+                content = await extractTextFromPDF(firstPdf.url);
+                sourceType = "PDF (discovered)";
+              } else {
+                const { smartScrape } = await import("../scraper");
+                const { html, method } = await smartScrape(job.url);
+                content = html;
+                sourceType = method;
+              }
+            } else {
               const { smartScrape } = await import("../scraper");
               const { html, method } = await smartScrape(job.url);
               content = html;
               sourceType = method;
-              console.log(`Scraped ${job.url} using ${method} method`);
             }
-          } else {
-            // No PDFs found, fallback to normal scraping
-            console.log("No PDFs found in listing page, using normal scraping");
-            const { smartScrape } = await import("../scraper");
-            const { html, method } = await smartScrape(job.url);
-            content = html;
-            sourceType = method;
-            console.log(`Scraped ${job.url} using ${method} method`);
           }
         } else {
           // Fetch the webpage using smart scraping (Puppeteer fallback)
@@ -234,12 +267,27 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         }
         const tours = parsedData?.tours || [];
 
+        // Download and upload PDF if source is a PDF URL
+        let pdfUrl: string | undefined = undefined;
+        if (sourceUrl && sourceType.includes("PDF")) {
+          console.log(`[Scraper] Downloading and uploading PDF to S3...`);
+          const { downloadAndUploadPDF } = await import("../pdfDownloader");
+          const pdfResult = await downloadAndUploadPDF(sourceUrl, input.jobId);
+          if (pdfResult.success && pdfResult.s3Url) {
+            pdfUrl = pdfResult.s3Url;
+            console.log(`[Scraper] PDF uploaded to S3: ${pdfUrl}`);
+          } else {
+            console.error(`[Scraper] Failed to upload PDF: ${pdfResult.error}`);
+          }
+        }
+
         // Update job with results
         await updateScrapeJob(input.jobId, {
           status: "completed",
           toursFound: tours.length,
           rawData: JSON.stringify(tours),
-          sourceUrl: sourceUrl, // Save original PDF URL (not uploaded yet)
+          sourceUrl: sourceUrl, // Save original PDF URL
+          pdfUrl: pdfUrl, // Save S3 PDF URL if uploaded
           completedAt: new Date(),
         });
 
@@ -706,8 +754,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       if (needsUpdate) {
         // 更新旅行社資料
         await updateAgency(input.agencyId, {
-          whatsapp: extracted.whatsapp || agency.whatsapp,
-          phone: extracted.phone || agency.phone,
+          whatsapp: extracted.whatsapp || agency.whatsapp || undefined,
+          phone: extracted.phone || agency.phone || undefined,
         });
       }
       
