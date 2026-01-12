@@ -1379,13 +1379,26 @@ export default function Admin() {
                       )}
                     </div>
                     {editingScrapedIndex !== index && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setEditingScrapedIndex(index)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditingScrapedIndex(index)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {
+                            const updatedTours = scrapedTours.filter((_, i) => i !== index);
+                            setScrapedTours(updatedTours);
+                            toast.success("已刪除旅行團");
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </CardHeader>
