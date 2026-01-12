@@ -16,6 +16,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Favorites from "./pages/Favorites";
 import Recommendations from "./pages/Recommendations";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 import { CookieBanner } from "./components/CookieBanner";
 
 // ScrollToTop component to scroll to top on route change
@@ -41,6 +42,7 @@ function Router() {
       <Route path={"/favorites"} component={Favorites} />
       <Route path={"/recommendations"} component={Recommendations} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/terms" component={TermsOfService} />
       <Route path={"/admin"} component={Admin} />
       <Route path={"/login"} component={Login} />
       <Route path={"/register"} component={Register} />
