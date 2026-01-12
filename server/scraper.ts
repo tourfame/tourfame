@@ -1,4 +1,6 @@
 import puppeteer from "puppeteer";
+import { execSync } from "child_process";
+import { existsSync } from "fs";
 
 /**
  * 使用 Puppeteer 無頭瀏覽器爬取網頁內容
@@ -7,9 +9,30 @@ import puppeteer from "puppeteer";
 export async function scrapeWithBrowser(url: string): Promise<string> {
   let browser;
   try {
+    // 查找 Chrome 可執行文件路徑
+    let executablePath: string | undefined;
+    const possiblePaths = [
+      "/home/ubuntu/.cache/puppeteer/chrome/linux-143.0.7499.192/chrome-linux64/chrome",
+      "/home/ubuntu/.cache/puppeteer/chrome/linux-143.0.7499.169/chrome-linux64/chrome",
+    ];
+    
+    for (const path of possiblePaths) {
+      if (existsSync(path)) {
+        executablePath = path;
+        break;
+      }
+    }
+    
+    if (!executablePath) {
+      throw new Error("Could not find Chrome executable. Please run: npx puppeteer browsers install chrome");
+    }
+    
+    console.log("Using Chrome at:", executablePath);
+    
     // 啟動無頭瀏覽器
     browser = await puppeteer.launch({
       headless: true,
+      executablePath,
       args: [
         "--no-sandbox",
         "--disable-setuid-sandbox",
