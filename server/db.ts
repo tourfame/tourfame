@@ -1162,7 +1162,7 @@ export async function getRecommendations(userId: number, limit: number = 12) {
 // ==================== Remove Duplicate Tours ====================
 
 /**
- * Remove duplicate tours based on destination, title, and agency name
+ * Remove duplicate tours based on title and agency name
  * Keep the most recent tour (by createdAt) for each duplicate group
  * @returns Number of tours deleted
  */
@@ -1185,12 +1185,12 @@ export async function removeDuplicateTours(): Promise<number> {
       .leftJoin(agencies, eq(tours.agencyId, agencies.id))
       .where(eq(tours.status, "active"));
 
-    // Step 2: Group tours by destination + title + agencyName
+    // Step 2: Group tours by title + agencyName
     const duplicateGroups: Map<string, typeof allTours> = new Map();
 
     allTours.forEach(tour => {
-      // Create a unique key based on destination, title, and agency name
-      const key = `${tour.destination}|${tour.title}|${tour.agencyName}`.toLowerCase();
+      // Create a unique key based on title and agency name
+      const key = `${tour.title}|${tour.agencyName}`.toLowerCase();
       
       if (!duplicateGroups.has(key)) {
         duplicateGroups.set(key, []);
