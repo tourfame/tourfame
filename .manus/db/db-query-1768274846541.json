@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, LEFT(title, 50) as title_preview, LEFT(destination, 50) as dest_preview FROM tours LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, LEFT(title, 50) as title_preview, LEFT(destination, 50) as dest_preview FROM tours LIMIT 10;",
+  "rows": [
+    {
+      "id": "330021",
+      "title_preview": "冬日「巴爾幹半島」斯洛文尼亞·克羅地亞·黑山共和國·波斯尼亞·塞爾維亞",
+      "dest_preview": "斯洛文尼亞、克羅地亞、黑山共和國、波斯尼亞、塞爾維亞"
+    },
+    {
+      "id": "330022",
+      "title_preview": "【EGL限定鹿兒島專機】香港航空直航九州南部、宮崎、指宿、鹿兒島、嚴選宿泊日本百選旅宿第6位 -「 ",
+      "dest_preview": "日本 (九州南部、宮崎、指宿、鹿兒島)"
+    },
+    {
+      "id": "330026",
+      "title_preview": "實惠純玩系列：廣州清遠2天純玩團",
+      "dest_preview": "廣州, 清遠"
+    },
+    {
+      "id": "330027",
+      "title_preview": "富國島悠閒度假5天團 * 稅項全包* 越南最大開放式野生動物園~Vinpearl Safari(近距",
+      "dest_preview": "富國島"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle_preview\tdest_preview\n330021\t冬日「巴爾幹半島」斯洛文尼亞·克羅地亞·黑山共和國·波斯尼亞·塞爾維亞\t斯洛文尼亞、克羅地亞、黑山共和國、波斯尼亞、塞爾維亞\n330022\t【EGL限定鹿兒島專機】香港航空直航九州南部、宮崎、指宿、鹿兒島、嚴選宿泊日本百選旅宿第6位 -「 \t日本 (九州南部、宮崎、指宿、鹿兒島)\n330026\t實惠純玩系列：廣州清遠2天純玩團\t廣州, 清遠\n330027\t富國島悠閒度假5天團 * 稅項全包* 越南最大開放式野生動物園~Vinpearl Safari(近距\t富國島\n",
+  "stderr": "",
+  "execution_time_ms": 1525
+}

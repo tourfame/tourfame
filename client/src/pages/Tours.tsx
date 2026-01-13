@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TourCard from "@/components/TourCard";
@@ -13,18 +13,24 @@ import { useLocation } from "wouter";
 
 export default function Tours() {
   const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
   
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
-  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || searchParams.get("destination") || "");
+  const [searchQuery, setSearchQuery] = useState("");
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
 
+  // Initialize search query from URL params
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const queryFromUrl = searchParams.get("q") || searchParams.get("destination") || "";
+    setSearchQuery(queryFromUrl);
+  }, [location]);
+
   // Fetch tours with filters
-  const { data, isLoading } = trpc.tours.search.useQuery({
+  const { data, isLoading, refetch } = trpc.tours.search.useQuery({
     keyword: searchQuery || undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
@@ -34,6 +40,13 @@ export default function Tours() {
     limit: 100,
     offset: 0,
   });
+
+  // Refetch when search query changes
+  useEffect(() => {
+    if (searchQuery) {
+      refetch();
+    }
+  }, [searchQuery, refetch]);
 
   const handleSearch = () => {
     // Trigger refetch by updating URL

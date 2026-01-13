@@ -203,13 +203,16 @@ export async function searchTours(params: {
   const conditions = [eq(tours.status, "active")];
 
   if (params.keyword) {
-    conditions.push(
-      or(
-        like(tours.title, `%${params.keyword}%`),
-        like(tours.destination, `%${params.keyword}%`),
-        like(agencies.name, `%${params.keyword}%`)
-      ) as any
+    const keywordCondition = or(
+      like(tours.title, `%${params.keyword}%`),
+      like(tours.destination, `%${params.keyword}%`),
+      like(agencies.name, `%${params.keyword}%`),
+      like(tours.highlights, `%${params.keyword}%`),
+      like(tours.itinerary, `%${params.keyword}%`)
     );
+    if (keywordCondition) {
+      conditions.push(keywordCondition);
+    }
   }
 
   if (params.destination) {
