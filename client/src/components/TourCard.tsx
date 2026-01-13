@@ -8,19 +8,21 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import type { Tour } from "../../../drizzle/schema";
 
+type TourWithExtras = Tour & {
+  agencyName: string | null;
+  agencyLogoUrl?: string | null;
+  agencyWhatsapp?: string | null;
+  agencyPhone?: string | null;
+  imageUrl: string | null;
+  sourceUrl: string | null;
+  category?: string | null;
+  tags?: string[];
+  ratingCount?: number;
+  commentCount?: number;
+};
+
 interface TourCardProps {
-  tour: Tour & {
-    agencyName?: string | null;
-    agencyLogoUrl?: string | null;
-    agencyWhatsapp?: string | null;
-    agencyPhone?: string | null;
-    imageUrl?: string | null;
-    sourceUrl?: string | null;
-    category?: string | null;
-    tags?: string[];
-    ratingCount?: number;
-    commentCount?: number;
-  };
+  tour: TourWithExtras;
   onFavoriteChange?: () => void;
 }
 
