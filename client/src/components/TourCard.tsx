@@ -3,9 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText, ThumbsUp } from "lucide-react";
 import { MessageCircle } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
 import type { TourWithExtras } from "@/types/tour";
 
 interface TourCardProps {
@@ -15,7 +16,23 @@ interface TourCardProps {
 
 export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
   const utils = trpc.useUtils();
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
   
+  // Handle rating click
+  const handleRatingClick = (tourId: number) => {
+    if (!user) {
+      // Save the intended action in localStorage
+      localStorage.setItem('redirectAfterLogin', `/tour/${tourId}?openReview=true`);
+      // Redirect to login
+      setLocation('/login');
+      toast.info('請先登入會員賬號使用此功能');
+      return;
+    }
+    // If logged in, navigate to tour detail with review parameter
+    setLocation(`/tour/${tourId}?openReview=true`);
+  };
+
   // Check if tour is favorited
   const { data: favoriteData } = trpc.tours.checkIsFavorited.useQuery(
     { tourId: tour.id },
@@ -252,15 +269,14 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
 
         {/* Rating and Comment Buttons - Below WhatsApp buttons */}
         <div className="flex gap-2 mt-3">
-          <Link href={`/tour/${tour.id}#rating`} className="flex-1">
-            <Button 
-              variant="outline" 
-              className="w-full rounded-full h-10 text-sm"
-            >
-              <ThumbsUp className="h-4 w-4 mr-2" />
-              好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
-            </Button>
-          </Link>
+          <Button 
+            variant="outline" 
+            className="w-full rounded-full h-10 text-sm flex-1"
+            onClick={() => handleRatingClick(tour.id)}
+          >
+            <ThumbsUp className="h-4 w-4 mr-2" />
+            好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
+          </Button>
           <Link href={`/tour/${tour.id}#comments`} className="flex-1">
             <Button 
               variant="outline" 

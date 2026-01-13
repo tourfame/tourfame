@@ -18,7 +18,16 @@ export default function Login() {
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: () => {
       toast.success("登入成功！歡迎回來");
-      setLocation("/");
+      
+      // Check if there's a redirect URL saved
+      const redirectUrl = localStorage.getItem('redirectAfterLogin');
+      if (redirectUrl) {
+        localStorage.removeItem('redirectAfterLogin');
+        setLocation(redirectUrl);
+      } else {
+        setLocation("/");
+      }
+      
       window.location.reload(); // Reload to update auth state
     },
     onError: (error) => {
