@@ -328,9 +328,3 @@
 - [x] 測試登入功能
 - [x] 驗證管理後台訪問權限
 - [ ] 保存檢查點
-
-## Code Cleanup (2026-01-13)
-- [x] 檢查並刪除未使用的組件檔案（ComponentShowcase.tsx, AIChatBox.tsx, Map.tsx, ManusDialog.tsx）
-- [x] 清理已作廢的圖片資源（public 目錄無未使用圖片）
-- [x] 移除無用的導入和代碼
-- [x] 確認 TypeScript 錯誤（removeDuplicates 實際存在，為類型定義問題）
