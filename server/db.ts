@@ -205,8 +205,6 @@ export async function searchTours(params: {
     reviewCount: number;
     imageUrl: string | null;
     sourceUrl: string | null;
-    isNoShopping: boolean;
-    isVerified: boolean;
     agencyId: number;
     agencyName: string | null;
     agencyWhatsapp: string | null;
@@ -280,8 +278,6 @@ export async function searchTours(params: {
         reviewCount: tours.reviewCount,
         imageUrl: tours.imageUrl,
         sourceUrl: tours.sourceUrl,
-        isNoShopping: tours.isNoShopping,
-        isVerified: tours.isVerified,
         agencyId: tours.agencyId,
         agencyName: agencies.name,
         agencyWhatsapp: agencies.whatsapp,

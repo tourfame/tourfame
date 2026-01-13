@@ -32,26 +32,18 @@ export const authRouter = router({
   register: publicProcedure
     .input(
       z.object({
-        email: z.string().email("請輸入有效的電郵地址"),
-        password: z.string().min(6, "密碼長度至少需要 6 個字符"),
-        name: z.string().min(1, "請輸入您的姓名").optional(),
+        email: z.string().email(),
+        password: z.string().min(6),
+        name: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      // Validate email format
-      if (!input.email || !input.email.includes("@")) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "請輸入有效的電郵地址",
-        });
-      }
-
       // Check if user already exists
       const existingUser = await getUserByEmail(input.email);
       if (existingUser) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "此電郵地址已被註冊",
+          message: "此電郵已被註冊",
         });
       }
 
@@ -97,19 +89,11 @@ export const authRouter = router({
   login: publicProcedure
     .input(
       z.object({
-        email: z.string().email("請輸入有效的電郵地址"),
-        password: z.string().min(1, "請輸入密碼"),
+        email: z.string().email(),
+        password: z.string(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      // Validate email format
-      if (!input.email || !input.email.includes("@")) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "請輸入有效的電郵地址",
-        });
-      }
-
       // Find user
       const user = await getUserByEmail(input.email);
       if (!user) {

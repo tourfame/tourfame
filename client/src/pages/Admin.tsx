@@ -118,7 +118,7 @@ function ToursManagement() {
                     <TableCell>{tour.id}</TableCell>
                     <TableCell className="max-w-xs truncate">{tour.title}</TableCell>
                     <TableCell>{tour.destination}</TableCell>
-                    <TableCell>{tour.agencyName || "-"}</TableCell>
+                    <TableCell>{tour.agencyName}</TableCell>
                     <TableCell>{tour.days}日{tour.nights}夜</TableCell>
                     <TableCell>HK${tour.price}</TableCell>
                     <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>

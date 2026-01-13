@@ -178,7 +178,7 @@ export default function Tours() {
               ) : data && data.tours.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {data.tours.map((tour) => (
-                    <TourCard key={tour.id} tour={tour} />
+                    <TourCard key={tour.id} tour={tour as any} />
                   ))}
                 </div>
               ) : (

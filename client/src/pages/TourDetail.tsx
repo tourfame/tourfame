@@ -46,19 +46,6 @@ export default function TourDetail() {
     }
   }, [tourId]);
 
-  // Check URL parameter and open review form if needed
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('openReview') === 'true' && user) {
-      // Open review form after a short delay to ensure page is loaded
-      setTimeout(() => {
-        setShowReviewForm(true);
-        // Clean up URL parameter
-        window.history.replaceState({}, '', `/tour/${tourId}`);
-      }, 500);
-    }
-  }, [tourId, user]);
-
   const [showRatingDialog, setShowRatingDialog] = useState(false);
   const [selectedRating, setSelectedRating] = useState(0);
   const [showCommentDialog, setShowCommentDialog] = useState(false);
