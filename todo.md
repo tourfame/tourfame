@@ -137,3 +137,6 @@
 
 ## Bug Fixes (2026-01-13 下午)
 - [x] 修復首頁嵌套 `<a>` 標籤錯誤（Error: <a> cannot contain a nested <a>）
+
+## Bug Fixes (2026-01-13 晚上)
+- [x] 徹底修復登入頁面英文錯誤訊息「The string did not match the expected pattern」

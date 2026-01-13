@@ -78,7 +78,7 @@ export default function Register() {
             註冊 TourFame.com 帳號，開始探索理想的旅行團
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name" className="text-sm font-medium flex items-center gap-2">
