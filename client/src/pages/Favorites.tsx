@@ -103,8 +103,8 @@ export default function Favorites() {
                         isNoShopping: favorite.isNoShopping!,
                         isVerified: favorite.isVerified!,
                         agencyId: favorite.agencyId!,
-                        agencyName: favorite.agencyName || null,
-                      } as any}
+                        agencyName: favorite.agencyName,
+                      }}
                       onFavoriteChange={() => refetch()}
                     />
                   ))}

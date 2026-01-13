@@ -6,20 +6,7 @@ import { MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import type { Tour } from "../../../drizzle/schema";
-
-type TourWithExtras = Tour & {
-  agencyName: string | null;
-  agencyLogoUrl?: string | null;
-  agencyWhatsapp?: string | null;
-  agencyPhone?: string | null;
-  imageUrl: string | null;
-  sourceUrl: string | null;
-  category?: string | null;
-  tags?: string[];
-  ratingCount?: number;
-  commentCount?: number;
-};
+import type { TourWithExtras } from "@/types/tour";
 
 interface TourCardProps {
   tour: TourWithExtras;

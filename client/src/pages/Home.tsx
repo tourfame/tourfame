@@ -112,8 +112,8 @@ export default function Home() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayFeaturedTours.map((tour: any) => (
-                  <TourCard key={tour.id} tour={tour as any} />
+                {displayFeaturedTours.map((tour) => (
+                  <TourCard key={tour.id} tour={tour} />
                 ))}
               </div>
             )}

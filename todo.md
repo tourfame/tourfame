@@ -59,3 +59,31 @@
 - [x] 實現圖片型 PDF 識別
 - [x] 調整 OCR 參數
 - [x] 修復數據提取問題
+
+
+## 修復 TypeScript 類型錯誤（2025-01-13）
+
+### 問題描述
+- [x] TypeScript 編譯器報告 agencyName 欄位類型不匹配
+- [x] 錯誤訊息：Type 'string | null' is not assignable to type 'string'
+- [x] 影響範圍：TourCard 組件及其使用位置
+
+### 修復任務
+- [x] 分析類型錯誤的根源
+- [x] 統一 agencyName 的類型定義
+- [x] 修復所有使用 TourCard 的位置
+- [x] 驗證 TypeScript 編譯無錯誤
+- [x] 測試功能確保沒有回歸
+- [x] 保存檢查點
+
+### 修復詳情
+- 創建統一的類型定義檔案：`client/src/types/tour.ts`
+- 定義 `TourWithExtras` 類型，使用 `Partial<Tour>` 支援部分數據查詢
+- 修復 `searchTours` 函數，添加缺失的 `isNoShopping` 和 `isVerified` 欄位
+- 移除所有 `as any` 類型斷言，使用正確的類型
+- 更新所有使用 TourCard 的頁面（Home.tsx, Tours.tsx, Favorites.tsx）
+
+### 驗證結果
+- ✅ TypeScript 編譯器零錯誤
+- ✅ 所有登入測試通過（6/6）
+- ✅ 功能無回歸
