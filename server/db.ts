@@ -580,6 +580,7 @@ export async function getAllTours(params?: {
     originalPrice: row.originalPrice ? parseFloat(row.originalPrice.toString()) : null,
     imageUrl: row.imageUrl || null,
     sourceUrl: row.sourceUrl || null,
+    agencyName: row.agencyName || null,
   }));
 }
 

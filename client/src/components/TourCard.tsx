@@ -10,7 +10,7 @@ import type { Tour } from "../../../drizzle/schema";
 
 interface TourCardProps {
   tour: Tour & {
-    agencyName?: string;
+    agencyName?: string | null;
     agencyLogoUrl?: string | null;
     agencyWhatsapp?: string | null;
     agencyPhone?: string | null;
