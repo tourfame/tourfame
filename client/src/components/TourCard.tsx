@@ -282,13 +282,8 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
             </Button>
           </Link>
         </div>
-
-        {/* Departure Date */}
-        <p className="text-xs text-muted-foreground mt-2">
-          出發日期: {formatDate(tour.departureDate)}
-        </p>
         
-        {/* Rating Stars below Departure Date */}
+        {/* Rating Stars */}
         {tour.rating && parseFloat(tour.rating) > 0 && (
           <div className="flex items-center gap-2 mt-2">
             <div className="flex items-center gap-0.5">

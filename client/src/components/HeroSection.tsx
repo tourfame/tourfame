@@ -113,9 +113,9 @@ export default function HeroSection() {
               size="lg"
               variant="outline"
               onClick={handleClear}
-              className="bg-transparent hover:bg-muted"
+              className="bg-white text-black border-gray-300 hover:bg-gray-50"
             >
-              清除
+              清除篩選
             </Button>
           </div>
         </form>
