@@ -1,0 +1,13 @@
+{
+  "query": "SELECT password FROM users WHERE email = 'adhomer88@gmail.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT password FROM users WHERE email = 'adhomer88@gmail.com';",
+  "rows": [
+    {
+      "password": "$2b$10$Q0bKEL4zarSD9dLjnsecqeBo6KzWC1M9YRmmb9GEa9sGzBqEowLkq"
+    }
+  ],
+  "messages": [],
+  "stdout": "password\n$2b$10$Q0bKEL4zarSD9dLjnsecqeBo6KzWC1M9YRmmb9GEa9sGzBqEowLkq\n",
+  "stderr": "",
+  "execution_time_ms": 1515
+}

@@ -1,0 +1,46 @@
+{
+  "query": "SELECT id, title, destination, price, days, agencyId, status FROM tours LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination, price, days, agencyId, status FROM tours LIMIT 5;",
+  "rows": [
+    {
+      "id": "330021",
+      "title": "冬日「巴爾幹半島」斯洛文尼亞·克羅地亞·黑山共和國·波斯尼亞·塞爾維亞",
+      "destination": "斯洛文尼亞、克羅地亞、黑山共和國、波斯尼亞、塞爾維亞",
+      "price": "39998.00",
+      "days": "12",
+      "agencyId": "150001",
+      "status": "active"
+    },
+    {
+      "id": "330022",
+      "title": "【EGL限定鹿兒島專機】香港航空直航九州南部、宮崎、指宿、鹿兒島、嚴選宿泊日本百選旅宿第6位 -「 指宿白水館熱砂浴溫泉酒店」、兩大賞櫻名所、JR日本鐵路最南端車站(黃色幸福郵筒)、四晚溫泉、五天開心之旅 JKKA05",
+      "destination": "日本 (九州南部、宮崎、指宿、鹿兒島)",
+      "price": "11099.00",
+      "days": "5",
+      "agencyId": "150002",
+      "status": "active"
+    },
+    {
+      "id": "330026",
+      "title": "實惠純玩系列：廣州清遠2天純玩團",
+      "destination": "廣州, 清遠",
+      "price": "68.00",
+      "days": "2",
+      "agencyId": "150017",
+      "status": "active"
+    },
+    {
+      "id": "330027",
+      "title": "富國島悠閒度假5天團 * 稅項全包* 越南最大開放式野生動物園~Vinpearl Safari(近距離觀賞各種野生動物)《選乘2024年最佳廉航~越捷航空‧細心安排包航機上餐食服務》",
+      "destination": "富國島",
+      "price": "5399.00",
+      "days": "5",
+      "agencyId": "150006",
+      "status": "active"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tprice\tdays\tagencyId\tstatus\n330021\t冬日「巴爾幹半島」斯洛文尼亞·克羅地亞·黑山共和國·波斯尼亞·塞爾維亞\t斯洛文尼亞、克羅地亞、黑山共和國、波斯尼亞、塞爾維亞\t39998.00\t12\t150001\tactive\n330022\t【EGL限定鹿兒島專機】香港航空直航九州南部、宮崎、指宿、鹿兒島、嚴選宿泊日本百選旅宿第6位 -「 指宿白水館熱砂浴溫泉酒店」、兩大賞櫻名所、JR日本鐵路最南端車站(黃色幸福郵筒)、四晚溫泉、五天開心之旅 JKKA05\t日本 (九州南部、宮崎、指宿、鹿兒島)\t11099.00\t5\t150002\tactive\n330026\t實惠純玩系列：廣州清遠2天純玩團\t廣州, 清遠\t68.00\t2\t150017\tactive\n330027\t富國島悠閒度假5天團 * 稅項全包* 越南最大開放式野生動物園~Vinpearl Safari(近距離觀賞各種野生動物)《選乘2024年最佳廉航~越捷航空‧細心安排包航機上餐食服務》\t富國島\t5399.00\t5\t150006\tactive\n",
+  "stderr": "",
+  "execution_time_ms": 1544
+}

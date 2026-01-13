@@ -1,6 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search, MapPin, Calendar } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -10,6 +17,7 @@ export default function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
+  const [sortBy, setSortBy] = useState("rating_desc");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +29,7 @@ export default function HeroSection() {
     params.set("maxPrice", priceRange[1].toString());
     params.set("minDays", daysRange[0].toString());
     params.set("maxDays", daysRange[1].toString());
+    params.set("sortBy", sortBy);
     setLocation(`/tours?${params.toString()}`);
   };
 
@@ -28,6 +37,7 @@ export default function HeroSection() {
     setSearchQuery("");
     setPriceRange([0, 20000]);
     setDaysRange([1, 14]);
+    setSortBy("rating_desc");
   };
 
   return (
@@ -97,6 +107,22 @@ export default function HeroSection() {
               step={1}
               className="w-full"
             />
+          </div>
+
+          {/* Sort By Selector */}
+          <div className="mb-6">
+            <label className="text-sm font-medium text-foreground mb-3 block">排序：</label>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="選擇排序方式" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="rating_desc">最高評分</SelectItem>
+                <SelectItem value="price_asc">最低價格</SelectItem>
+                <SelectItem value="price_desc">最高價格</SelectItem>
+                <SelectItem value="newest">最新發布</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Action Buttons */}
