@@ -66,7 +66,7 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative z-10 container text-center text-white px-4">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 animate-fade-in-up" style={{ fontSize: '1.2em', lineHeight: '1.2' }}>
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 animate-fade-in-up" style={{ fontSize: '2em', lineHeight: '1.2' }}>
           探索理想的旅行團
         </h1>
         <p className="text-base md:text-lg lg:text-xl mb-6 md:mb-8 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200" style={{ fontSize: '1.5em', lineHeight: '1.4' }}>
