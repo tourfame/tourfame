@@ -147,11 +147,12 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
       </div>
 
       <CardContent className="p-4">
-        <Link href={`/tour/${tour.id}`}>
-          <h3 className="font-semibold text-lg mb-2 line-clamp-2 hover:text-primary transition-colors cursor-pointer">
-            {tour.title}
-          </h3>
-        </Link>
+        <h3 
+          className="font-semibold text-lg mb-2 line-clamp-2 hover:text-primary transition-colors cursor-pointer"
+          onClick={() => setLocation(`/tour/${tour.id}`)}
+        >
+          {tour.title}
+        </h3>
 
         {/* Agency */}
         {tour.agencyName && (

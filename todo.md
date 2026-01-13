@@ -140,3 +140,6 @@
 
 ## Bug Fixes (2026-01-13 晚上)
 - [x] 徹底修復登入頁面英文錯誤訊息「The string did not match the expected pattern」
+
+## Bug Fixes (2026-01-13 晚上 - 第二次)
+- [x] 徹底修復首頁仍然存在的嵌套 `<a>` 標籤錯誤
