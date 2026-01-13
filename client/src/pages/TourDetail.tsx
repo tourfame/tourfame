@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import ReviewList from "@/components/ReviewList";
@@ -258,79 +259,158 @@ export default function TourDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Highlights */}
-              {tour.highlights && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>行程亮點</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="prose max-w-none">
-                      <p className="whitespace-pre-wrap">{tour.highlights}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              {/* Tabs for Content Organization */}
+              <Tabs defaultValue="itinerary" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="itinerary">行程亮點</TabsTrigger>
+                  <TabsTrigger value="reviews">好評留言</TabsTrigger>
+                </TabsList>
 
-              {/* Itinerary */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>詳細行程</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="prose max-w-none">
-                    <p className="whitespace-pre-wrap">{tour.itinerary}</p>
+                {/* Itinerary Tab */}
+                <TabsContent value="itinerary" className="space-y-6 mt-6">
+                  {/* Highlights */}
+                  {tour.highlights && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>行程亮點</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="prose max-w-none">
+                          <p className="whitespace-pre-wrap">{tour.highlights}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Itinerary */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>詳細行程</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="prose max-w-none">
+                        <p className="whitespace-pre-wrap">{tour.itinerary}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Inclusions & Exclusions */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {tour.inclusions && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">費用包含</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="whitespace-pre-wrap text-sm">{tour.inclusions}</p>
+                        </CardContent>
+                      </Card>
+                    )}
+                    {tour.exclusions && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">費用不包含</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="whitespace-pre-wrap text-sm">{tour.exclusions}</p>
+                        </CardContent>
+                      </Card>
+                    )}
                   </div>
-                </CardContent>
-              </Card>
 
-              {/* Inclusions & Exclusions */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {tour.inclusions && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">費用包含</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="whitespace-pre-wrap text-sm">{tour.inclusions}</p>
-                    </CardContent>
-                  </Card>
-                )}
-                {tour.exclusions && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">費用不包含</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="whitespace-pre-wrap text-sm">{tour.exclusions}</p>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
+                  {/* Hotels */}
+                  {tour.hotels && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>住宿安排</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="whitespace-pre-wrap">{tour.hotels}</p>
+                      </CardContent>
+                    </Card>
+                  )}
 
-              {/* Hotels */}
-              {tour.hotels && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>住宿安排</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="whitespace-pre-wrap">{tour.hotels}</p>
-                  </CardContent>
-                </Card>
-              )}
+                  {/* Meals */}
+                  {tour.meals && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>餐食安排</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="whitespace-pre-wrap">{tour.meals}</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
 
-              {/* Meals */}
-              {tour.meals && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>餐食安排</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="whitespace-pre-wrap">{tour.meals}</p>
-                  </CardContent>
-                </Card>
-              )}
+                {/* Reviews Tab */}
+                <TabsContent value="reviews" className="space-y-6 mt-6">
+                  {/* Rating Statistics */}
+                  {ratings && ratings.length > 0 && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>評分統計</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-4">
+                            <div className="text-center">
+                              <div className="text-4xl font-bold text-primary">
+                                {averageRating.toFixed(1)}
+                              </div>
+                              <div className="flex items-center justify-center mt-1">
+                                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                              </div>
+                              <div className="text-sm text-muted-foreground mt-1">
+                                {ratings.length} 個評分
+                              </div>
+                            </div>
+                            <div className="flex-1 space-y-2">
+                              {[5, 4, 3, 2, 1].map((star) => {
+                                const count = ratings.filter((r) => r.rating === star).length;
+                                const percentage = ratings.length > 0 ? (count / ratings.length) * 100 : 0;
+                                return (
+                                  <div key={star} className="flex items-center gap-2">
+                                    <span className="text-sm w-8">{star}星</span>
+                                    <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                      <div
+                                        className="h-full bg-yellow-400 transition-all"
+                                        style={{ width: `${percentage}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-sm text-muted-foreground w-12 text-right">
+                                      {count}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Review List with Button */}
+                  <div>
+                    <div className="flex justify-between items-center mb-4">
+                      <h2 className="text-2xl font-bold">用戶評價</h2>
+                      <Button onClick={() => setShowReviewForm(true)}>
+                        <Star className="w-4 h-4 mr-2" />
+                        發布評價
+                      </Button>
+                    </div>
+                    <ReviewList tourId={tourId} />
+                  </div>
+
+                  <Separator />
+
+                  {/* Comment Section */}
+                  <div>
+                    <CommentSection tourId={tourId} />
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
 
             {/* Sidebar */}
@@ -473,87 +553,19 @@ export default function TourDetail() {
                   </CardContent>
                 </Card>
               </div>
-
-              {/* Reviews and Comments Section */}
-              <div className="mt-8 space-y-8">
-                {/* Rating Statistics */}
-                {ratings && ratings.length > 0 && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>評分統計</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-4">
-                          <div className="text-center">
-                            <div className="text-4xl font-bold text-primary">
-                              {averageRating.toFixed(1)}
-                            </div>
-                            <div className="flex items-center justify-center mt-1">
-                              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                            </div>
-                            <div className="text-sm text-muted-foreground mt-1">
-                              {ratings.length} 個評分
-                            </div>
-                          </div>
-                          <div className="flex-1 space-y-2">
-                            {[5, 4, 3, 2, 1].map((star) => {
-                              const count = ratings.filter((r) => r.rating === star).length;
-                              const percentage = ratings.length > 0 ? (count / ratings.length) * 100 : 0;
-                              return (
-                                <div key={star} className="flex items-center gap-2">
-                                  <span className="text-sm w-8">{star}星</span>
-                                  <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                    <div
-                                      className="h-full bg-yellow-400 transition-all"
-                                      style={{ width: `${percentage}%` }}
-                                    />
-                                  </div>
-                                  <span className="text-sm text-muted-foreground w-12 text-right">
-                                    {count}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Review List with Button */}
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-bold">用戶評價</h2>
-                    <Button onClick={() => setShowReviewForm(true)}>
-                      <Star className="w-4 h-4 mr-2" />
-                      發布評價
-                    </Button>
-                  </div>
-                  <ReviewList tourId={tourId} />
-                </div>
-
-                <Separator />
-
-                {/* Comment Section */}
-                <div>
-                  <CommentSection tourId={tourId} />
-                </div>
-              </div>
-
-              {/* Review Form Dialog */}
-              <ReviewForm
-                tourId={tourId}
-                open={showReviewForm}
-                onOpenChange={setShowReviewForm}
-                onSuccess={() => {
-                  // Refresh review list after successful submission
-                }}
-              />
             </div>
           </div>
         </div>
+
+        {/* Review Form Dialog */}
+        <ReviewForm
+          tourId={tourId}
+          open={showReviewForm}
+          onOpenChange={setShowReviewForm}
+          onSuccess={() => {
+            // Refresh review list after successful submission
+          }}
+        />
       </main>
 
       {/* Rating Dialog */}
