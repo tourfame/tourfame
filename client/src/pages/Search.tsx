@@ -30,7 +30,6 @@ export default function Search() {
 
   // 搜索和篩選狀態
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
-  const [destination, setDestination] = useState(searchParams.get("destination") || "");
   const [agencyId, setAgencyId] = useState(searchParams.get("agencyId") || "");
 
   const [minPrice, setMinPrice] = useState(Number(searchParams.get("minPrice")) || 0);
@@ -47,12 +46,9 @@ export default function Search() {
   // 查詢旅行團
   const { data: tours, isLoading } = trpc.tours.search.useQuery({
     keyword: keyword || undefined,
-    destination: destination || undefined,
     agencyId: (agencyId && agencyId !== "all") ? Number(agencyId) : undefined,
-
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
-    departureDate: departureDate?.toISOString(),
     sortBy,
     limit: 100,
   });
@@ -88,7 +84,6 @@ export default function Search() {
     setCurrentPage(1); // 重置到第一頁
     const params = new URLSearchParams();
     if (keyword) params.set("q", keyword);
-    if (destination) params.set("destination", destination);
     if (agencyId) params.set("agencyId", agencyId);
 
     if (priceRange[0] > 0) params.set("minPrice", priceRange[0].toString());
@@ -106,7 +101,6 @@ export default function Search() {
   // 重置篩選
   const handleReset = () => {
     setKeyword("");
-    setDestination("");
     setAgencyId("");
 
     setPriceRange([0, 50000]);
@@ -157,17 +151,6 @@ export default function Search() {
                 <Button variant="ghost" size="sm" onClick={handleReset}>
                   重置
                 </Button>
-              </div>
-
-              {/* 目的地 */}
-              <div className="space-y-2">
-                <Label>目的地</Label>
-                <Input
-                  type="text"
-                  placeholder="輸入目的地或旅行社名稱"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                />
               </div>
 
               {/* 旅行社 */}
@@ -270,7 +253,7 @@ export default function Search() {
             {tours && tours.tours && tours.tours.length > 0 && (
               <div className="mb-4 flex items-center justify-between text-sm text-gray-600">
                 <p>
-                  找到 <span className="font-semibold text-gray-900">{tours.total || tours.tours.length}</span> 個旅行團
+                  找到 <span className="font-semibold text-gray-900">{tours.total}</span> 個旅行團
                   {sortBy === "rating_desc" && <span className="ml-2">(按評分排序)</span>}
                 </p>
                 <Button

@@ -30,7 +30,7 @@ export default function Tours() {
   }, [location]);
 
   // Fetch tours with filters
-  const { data, isLoading, refetch } = trpc.tours.search.useQuery({
+  const { data, isLoading } = trpc.tours.search.useQuery({
     keyword: searchQuery || undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
@@ -38,22 +38,14 @@ export default function Tours() {
     maxDays: daysRange[1],
     sortBy,
     limit: 100,
-    offset: 0,
   });
 
-  // Refetch when search query changes
+  // Debug logging
   useEffect(() => {
-    if (searchQuery) {
-      refetch();
-    }
-  }, [searchQuery, refetch]);
-
-  const handleSearch = () => {
-    // Trigger refetch by updating URL
-    const params = new URLSearchParams();
-    if (searchQuery) params.set("q", searchQuery);
-    setLocation(`/tours?${params.toString()}`);
-  };
+    console.log('Tours data:', data);
+    console.log('Is loading:', isLoading);
+    console.log('Search query:', searchQuery);
+  }, [data, isLoading, searchQuery]);
 
   const clearFilters = () => {
     setSearchQuery("");
@@ -101,7 +93,7 @@ export default function Tours() {
                     placeholder="輸入目的地或旅行社名稱"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                    onKeyPress={(e) => e.key === 'Enter' && e.preventDefault()}
                   />
                 </div>
 
@@ -135,7 +127,7 @@ export default function Tours() {
                   />
                 </div>
 
-                <Button onClick={handleSearch} className="w-full">
+                <Button onClick={() => {}} className="w-full">
                   套用篩選
                 </Button>
               </div>

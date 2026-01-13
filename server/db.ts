@@ -182,92 +182,89 @@ export async function getNoShoppingTours(limit: number = 10) {
     .limit(limit);
 }
 
+// New simplified search function
 export async function searchTours(params: {
   keyword?: string;
-  destination?: string;
-  agencyId?: number;
   minPrice?: number;
   maxPrice?: number;
   minDays?: number;
   maxDays?: number;
-  departureDate?: string;
-  tourType?: string;
-  isNoShopping?: boolean;
+  agencyId?: number;
   sortBy?: string;
   limit?: number;
-  offset?: number;
-}) {
+}): Promise<{
+  tours: Array<{
+    id: number;
+    title: string;
+    destination: string;
+    days: number;
+    nights: number;
+    price: string;
+    departureDate: Date;
+    rating: string | null;
+    reviewCount: number;
+    imageUrl: string | null;
+    sourceUrl: string | null;
+    agencyId: number;
+    agencyName: string | null;
+    agencyWhatsapp: string | null;
+    agencyPhone: string | null;
+  }>;
+  total: number;
+}> {
   const db = await getDb();
   if (!db) return { tours: [], total: 0 };
 
-  const conditions = [eq(tours.status, "active")];
+  // Build WHERE conditions
+  const conditions: any[] = [eq(tours.status, "active")];
 
-  if (params.keyword) {
-    const keywordCondition = or(
-      like(tours.title, `%${params.keyword}%`),
-      like(tours.destination, `%${params.keyword}%`),
-      like(agencies.name, `%${params.keyword}%`),
-      like(tours.highlights, `%${params.keyword}%`),
-      like(tours.itinerary, `%${params.keyword}%`)
+  // Keyword search across multiple fields
+  if (params.keyword && params.keyword.trim()) {
+    const keyword = params.keyword.trim();
+    conditions.push(
+      or(
+        like(tours.title, `%${keyword}%`),
+        like(tours.destination, `%${keyword}%`),
+        like(agencies.name, `%${keyword}%`)
+      )
     );
-    if (keywordCondition) {
-      conditions.push(keywordCondition);
-    }
   }
 
-  if (params.destination) {
-    conditions.push(like(tours.destination, `%${params.destination}%`));
+  // Price range filter
+  if (params.minPrice !== undefined && params.minPrice > 0) {
+    conditions.push(gte(sql`CAST(${tours.price} AS DECIMAL)`, params.minPrice));
+  }
+  if (params.maxPrice !== undefined && params.maxPrice > 0) {
+    conditions.push(lte(sql`CAST(${tours.price} AS DECIMAL)`, params.maxPrice));
   }
 
+  // Days range filter
+  if (params.minDays !== undefined && params.minDays > 0) {
+    conditions.push(gte(tours.days, params.minDays));
+  }
+  if (params.maxDays !== undefined && params.maxDays > 0) {
+    conditions.push(lte(tours.days, params.maxDays));
+  }
+
+  // Agency filter
   if (params.agencyId) {
     conditions.push(eq(tours.agencyId, params.agencyId));
   }
 
-  if (params.departureDate) {
-    const date = new Date(params.departureDate);
-    conditions.push(gte(tours.departureDate, date));
-  }
-
-  if (params.isNoShopping !== undefined) {
-    conditions.push(eq(tours.isNoShopping, params.isNoShopping));
-  }
-
-  if (params.minPrice !== undefined) {
-    conditions.push(gte(sql`CAST(${tours.price} AS DECIMAL)`, params.minPrice));
-  }
-
-  if (params.maxPrice !== undefined) {
-    conditions.push(lte(sql`CAST(${tours.price} AS DECIMAL)`, params.maxPrice));
-  }
-
-  if (params.minDays !== undefined) {
-    conditions.push(gte(tours.days, params.minDays));
-  }
-
-  if (params.maxDays !== undefined) {
-    conditions.push(lte(tours.days, params.maxDays));
-  }
-
-  if (params.tourType) {
-    conditions.push(eq(tours.tourType, params.tourType as any));
-  }
-
-  let orderBy: any = desc(tours.createdAt);
+  // Determine sort order
+  let orderByClause: any = desc(tours.rating); // Default: highest rating first
   if (params.sortBy === "price_asc") {
-    orderBy = asc(sql`CAST(${tours.price} AS DECIMAL)`);
+    orderByClause = asc(tours.price);
   } else if (params.sortBy === "price_desc") {
-    orderBy = desc(sql`CAST(${tours.price} AS DECIMAL)`);
+    orderByClause = desc(tours.price);
   } else if (params.sortBy === "rating_desc") {
-    orderBy = desc(tours.rating);
-  } else if (params.sortBy === "departure_asc") {
-    orderBy = asc(tours.departureDate);
-  } else if (params.sortBy === "popularity") {
-    orderBy = desc(tours.viewCount);
+    orderByClause = desc(tours.rating);
   }
 
+  // Execute query with count
   const whereClause = and(...conditions);
-
-  const [toursResult, countResult] = await Promise.all([
+  
+  const [result, countResult] = await Promise.all([
     db
       .select({
         id: tours.id,
@@ -276,37 +273,21 @@ export async function searchTours(params: {
         days: tours.days,
         nights: tours.nights,
         price: tours.price,
-        originalPrice: tours.originalPrice,
         departureDate: tours.departureDate,
-        returnDate: tours.returnDate,
-        availableSeats: tours.availableSeats,
-        minGroupSize: tours.minGroupSize,
-        itinerary: tours.itinerary,
-        highlights: tours.highlights,
-        tourType: tours.tourType,
-        isNoShopping: tours.isNoShopping,
-        isVerified: tours.isVerified,
         rating: tours.rating,
         reviewCount: tours.reviewCount,
-        affiliateLink: tours.affiliateLink,
-        status: tours.status,
+        imageUrl: tours.imageUrl,
+        sourceUrl: tours.sourceUrl,
         agencyId: tours.agencyId,
         agencyName: agencies.name,
-        agencyLogoUrl: sql<string | null>`${agencies}.logoUrl`,
-        agencyWhatsapp: sql<string | null>`${agencies}.whatsapp`,
-        agencyPhone: sql<string | null>`${agencies}.phone`,
-        imageUrl: sql<string | null>`${tours}.imageUrl`,
-        sourceUrl: sql<string | null>`${tours}.sourceUrl`,
-        commentCount: sql<number>`(SELECT COUNT(*) FROM tour_comments WHERE tour_comments.tourId = ${tours}.id)`,
-        createdAt: tours.createdAt,
-        updatedAt: tours.updatedAt,
+        agencyWhatsapp: agencies.whatsapp,
+        agencyPhone: agencies.phone,
       })
       .from(tours)
       .leftJoin(agencies, eq(tours.agencyId, agencies.id))
       .where(whereClause)
-      .orderBy(orderBy)
-      .limit(params.limit || 20)
-      .offset(params.offset || 0),
+      .orderBy(orderByClause)
+      .limit(params.limit || 100),
     db
       .select({ count: sql<number>`count(*)` })
       .from(tours)
@@ -314,19 +295,8 @@ export async function searchTours(params: {
       .where(whereClause),
   ]);
 
-  // Ensure null values are properly handled
-  const processedTours = toursResult.map(tour => ({
-    ...tour,
-    imageUrl: tour.imageUrl || null,
-    sourceUrl: tour.sourceUrl || null,
-    agencyLogoUrl: tour.agencyLogoUrl || null,
-    agencyWhatsapp: tour.agencyWhatsapp || null,
-    agencyPhone: tour.agencyPhone || null,
-    commentCount: tour.commentCount || 0,
-  }));
-
   return {
-    tours: processedTours,
+    tours: result,
     total: Number(countResult[0]?.count || 0),
   };
 }

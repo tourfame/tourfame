@@ -49,28 +49,18 @@ export const toursRouter = router({
       return await getNoShoppingTours(input.limit);
     }),
 
-  // Search and filter tours
+  // Search tours with filters
   search: publicProcedure
     .input(
       z.object({
         keyword: z.string().optional(),
-        destination: z.string().optional(),
-        agencyId: z.number().optional(),
-        tourType: z
-          .enum(["pure_play", "luxury", "cruise", "budget", "family"])
-          .optional(),
         minPrice: z.number().optional(),
         maxPrice: z.number().optional(),
         minDays: z.number().optional(),
         maxDays: z.number().optional(),
-        departureDate: z.string().optional(),
-        isNoShopping: z.boolean().optional(),
-        sortBy: z
-          .string()
-          .optional()
-          .default("price_asc"),
-        limit: z.number().min(1).max(100).optional().default(20),
-        offset: z.number().min(0).optional().default(0),
+        agencyId: z.number().optional(),
+        sortBy: z.string().optional().default("rating_desc"),
+        limit: z.number().min(1).max(100).optional().default(100),
       })
     )
     .query(async ({ input }) => {
