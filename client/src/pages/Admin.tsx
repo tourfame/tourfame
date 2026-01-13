@@ -399,6 +399,16 @@ export default function Admin() {
     },
   });
 
+  const removeDuplicatesMutation = trpc.admin.removeDuplicates.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message || `已刪除 ${data.deletedCount} 個重複旅行團`, { duration: 5000 });
+      refetchJobs();
+    },
+    onError: (error: any) => {
+      toast.error(`刪除重複失敗: ${error.message}`);
+    },
+  });
+
   const updateAgencyMutation = trpc.tours.updateAgency.useMutation({
     onSuccess: () => {
       toast.success("旅行社資訊已保存");
@@ -838,9 +848,9 @@ export default function Admin() {
                 中國長線
               </Button>
             </div>
-            {/* Bulk Delete Button */}
+            {/* Bulk Delete Button & Remove Duplicates Button */}
             {selectedJobIds.size > 0 && (
-              <div className="mt-4">
+              <div className="mt-4 flex gap-2">
                 <Button
                   type="button"
                   variant="destructive"
@@ -854,6 +864,24 @@ export default function Admin() {
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   刪除選中 ({selectedJobIds.size})
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (confirm('確定要刪除所有重複的旅行團嗎？\n\n重複判斷標準：目的地、旅行團標題、旅行社名稱完全相同\n將保留最新的記錄')) {
+                      removeDuplicatesMutation.mutate();
+                    }
+                  }}
+                  disabled={removeDuplicatesMutation.isPending}
+                >
+                  {removeDuplicatesMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4 mr-2" />
+                  )}
+                  刪除重複
                 </Button>
               </div>
             )}

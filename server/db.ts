@@ -1158,3 +1158,79 @@ export async function getRecommendations(userId: number, limit: number = 12) {
 
   return recommendations;
 }
+
+// ==================== Remove Duplicate Tours ====================
+
+/**
+ * Remove duplicate tours based on destination, title, and agency name
+ * Keep the most recent tour (by createdAt) for each duplicate group
+ * @returns Number of tours deleted
+ */
+export async function removeDuplicateTours(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+
+  try {
+    // Step 1: Find all tours with their agency names
+    const allTours = await db
+      .select({
+        id: tours.id,
+        title: tours.title,
+        destination: tours.destination,
+        agencyId: tours.agencyId,
+        agencyName: agencies.name,
+        createdAt: tours.createdAt,
+      })
+      .from(tours)
+      .leftJoin(agencies, eq(tours.agencyId, agencies.id))
+      .where(eq(tours.status, "active"));
+
+    // Step 2: Group tours by destination + title + agencyName
+    const duplicateGroups: Map<string, typeof allTours> = new Map();
+
+    allTours.forEach(tour => {
+      // Create a unique key based on destination, title, and agency name
+      const key = `${tour.destination}|${tour.title}|${tour.agencyName}`.toLowerCase();
+      
+      if (!duplicateGroups.has(key)) {
+        duplicateGroups.set(key, []);
+      }
+      duplicateGroups.get(key)!.push(tour);
+    });
+
+    // Step 3: Find duplicate groups (more than 1 tour with same key)
+    const toursToDelete: number[] = [];
+
+    duplicateGroups.forEach((group) => {
+      if (group.length > 1) {
+        // Sort by createdAt descending (newest first)
+        group.sort((a, b) => {
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return dateB - dateA;
+        });
+
+        // Keep the first (newest) tour, delete the rest
+        for (let i = 1; i < group.length; i++) {
+          toursToDelete.push(group[i].id);
+        }
+      }
+    });
+
+    // Step 4: Delete duplicate tours
+    if (toursToDelete.length > 0) {
+      // Delete in batches of 50 to avoid SQL parameter limit
+      const batchSize = 50;
+      for (let i = 0; i < toursToDelete.length; i += batchSize) {
+        const batch = toursToDelete.slice(i, i + batchSize);
+        await db.delete(tours).where(inArray(tours.id, batch));
+      }
+    }
+
+    console.log(`[removeDuplicateTours] Deleted ${toursToDelete.length} duplicate tours`);
+    return toursToDelete.length;
+  } catch (error) {
+    console.error("[removeDuplicateTours] Error:", error);
+    throw error;
+  }
+}

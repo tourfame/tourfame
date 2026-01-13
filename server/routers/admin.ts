@@ -778,4 +778,15 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         updated: needsUpdate,
       };
     }),
+
+  // Remove duplicate tours
+  removeDuplicates: adminProcedure.mutation(async () => {
+    const { removeDuplicateTours } = await import("../db");
+    const deletedCount = await removeDuplicateTours();
+    return {
+      success: true,
+      deletedCount,
+      message: `已刪除 ${deletedCount} 個重複旅行團`,
+    };
+  }),
 });
