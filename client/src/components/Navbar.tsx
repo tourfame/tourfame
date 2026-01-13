@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
-import { Menu, X, User, LogOut, Search } from "lucide-react";
+import { Menu, X, User, LogOut } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
@@ -58,22 +58,10 @@ export default function Navbar() {
                 為你推薦
               </a>
             </Link>
-            <Link href="/search">
-              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
-                搜尋旅行團
-              </a>
-            </Link>
-
           </div>
 
           {/* Right Side Actions - Only show on large screens */}
           <div className="hidden lg:flex items-center space-x-4">
-            <Link href="/search">
-              <Button variant="ghost" size="icon" onClick={() => window.scrollTo(0, 0)}>
-                <Search className="h-5 w-5" />
-              </Button>
-            </Link>
-
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -169,18 +157,6 @@ export default function Navbar() {
                 為你推薦
               </a>
             </Link>
-            <Link href="/tours">
-              <a
-                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={(e) => { 
-                  setMobileMenuOpen(false); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                搜尋旅行團
-              </a>
-            </Link>
-
             <div className="pt-6 mt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
