@@ -98,14 +98,7 @@ export default function HeroSection() {
               className="w-full flex items-center justify-between px-4 py-3 bg-background rounded-lg hover:bg-muted/50 transition-colors"
             >
               <div className="text-left">
-                <div className="text-sm font-medium text-foreground mb-1">篩選條件</div>
-                {!isExpanded && (
-                  <div className="text-xs text-muted-foreground space-y-0.5">
-                    <div>價格範圍：HK${priceRange[0]} - HK${priceRange[1].toLocaleString()}</div>
-                    <div>天數：{daysRange[0]} - {daysRange[1]} 天</div>
-                    <div>排序：{getSortByLabel(sortBy)}</div>
-                  </div>
-                )}
+                <div className="text-sm font-medium text-foreground">篩選條件</div>
               </div>
               {isExpanded ? (
                 <ChevronUp className="h-5 w-5 text-muted-foreground flex-shrink-0" />
@@ -155,7 +148,7 @@ export default function HeroSection() {
                 <div>
                   <label className="text-sm font-medium text-foreground mb-3 block">排序：</label>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-full bg-white text-black border-gray-300">
                       <SelectValue placeholder="選擇排序方式" />
                     </SelectTrigger>
                     <SelectContent>
