@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { Search, MapPin, Calendar } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -7,14 +8,26 @@ import { useLocation } from "wouter";
 export default function HeroSection() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [priceRange, setPriceRange] = useState([0, 20000]);
+  const [daysRange, setDaysRange] = useState([1, 14]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const params = new URLSearchParams();
     if (searchQuery.trim()) {
-      setLocation(`/tours?q=${encodeURIComponent(searchQuery)}`);
-    } else {
-      setLocation("/tours");
+      params.set("q", searchQuery);
     }
+    params.set("minPrice", priceRange[0].toString());
+    params.set("maxPrice", priceRange[1].toString());
+    params.set("minDays", daysRange[0].toString());
+    params.set("maxDays", daysRange[1].toString());
+    setLocation(`/tours?${params.toString()}`);
+  };
+
+  const handleClear = () => {
+    setSearchQuery("");
+    setPriceRange([0, 20000]);
+    setDaysRange([1, 14]);
   };
 
   return (
@@ -39,29 +52,70 @@ export default function HeroSection() {
           比較價格、查看真實評價，找到最適合您的旅行團
         </p>
 
-        {/* Search Bar */}
+        {/* Search Bar with Filters */}
         <form
           onSubmit={handleSearch}
-          className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-3 animate-fade-in-up animation-delay-400"
+          className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-6 animate-fade-in-up animation-delay-400"
         >
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1 flex items-center gap-2 px-4 py-2 bg-background rounded-lg">
-              <MapPin className="h-5 w-5 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="輸入目的地或旅行社名稱"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
-              />
+          {/* Search Input */}
+          <div className="flex items-center gap-2 px-4 py-3 bg-background rounded-lg mb-6">
+            <MapPin className="h-5 w-5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="輸入目的地或旅行社名稱"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          {/* Price Range Slider */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <label className="text-sm font-medium text-foreground">價格範圍: HK${priceRange[0]} - HK${priceRange[1].toLocaleString()}</label>
             </div>
+            <Slider
+              value={priceRange}
+              onValueChange={setPriceRange}
+              min={0}
+              max={50000}
+              step={1000}
+              className="w-full"
+            />
+          </div>
+
+          {/* Days Range Slider */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <label className="text-sm font-medium text-foreground">天數: {daysRange[0]} - {daysRange[1]} 天</label>
+            </div>
+            <Slider
+              value={daysRange}
+              onValueChange={setDaysRange}
+              min={1}
+              max={30}
+              step={1}
+              className="w-full"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-3">
             <Button
               type="submit"
               size="lg"
-              className="md:w-auto w-full bg-primary hover:bg-primary/90"
+              className="flex-1 bg-primary hover:bg-primary/90"
             >
-              <Search className="h-5 w-5 mr-2" />
-              搜尋旅行團
+              套用篩選
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={handleClear}
+              className="bg-transparent hover:bg-muted"
+            >
+              清除
             </Button>
           </div>
         </form>
