@@ -134,3 +134,6 @@
 ## Bug Fixes (2026-01-13)
 - [x] 將瀏覽器原生 email 驗證錯誤訊息改為中文（The string did not match the expected pattern）
 - [x] 診斷管理員登入問題（測試確認兩個管理員帳號均可正常登入）
+
+## Bug Fixes (2026-01-13 下午)
+- [x] 修復首頁嵌套 `<a>` 標籤錯誤（Error: <a> cannot contain a nested <a>）

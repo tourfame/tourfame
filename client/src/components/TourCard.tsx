@@ -277,15 +277,17 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
             <ThumbsUp className="h-4 w-4 mr-2" />
             好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
           </Button>
-          <Link href={`/tour/${tour.id}#comments`} className="flex-1">
-            <Button 
-              variant="outline" 
-              className="w-full rounded-full h-10 text-sm"
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              留言 {tour.commentCount && tour.commentCount > 0 ? `(${tour.commentCount})` : ''}
-            </Button>
-          </Link>
+          <Button 
+            variant="outline" 
+            className="w-full rounded-full h-10 text-sm flex-1"
+            onClick={() => {
+              setLocation(`/tour/${tour.id}#comments`);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <MessageCircle className="h-4 w-4 mr-2" />
+            留言 {tour.commentCount && tour.commentCount > 0 ? `(${tour.commentCount})` : ''}
+          </Button>
         </div>
         
         {/* Rating Stars */}
