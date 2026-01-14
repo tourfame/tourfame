@@ -353,3 +353,7 @@
 ## 修改 PDF 解析錯誤訊息 (2026-01-14)
 - [x] 將「Scraping failed: PDF parsing failed: No text could be extracted from PDF (both text extraction and OCR failed)」改為中文
 - [x] 搜索所有英文錯誤訊息並改為中文
+
+## 改進功能 (2026-01-14)
+- [x] 將價格範圍上限從 HK$20,000 改為 HK$200,000
+- [x] 改進 PDF 抓取功能，支援圖片格式的 PDF（修復 SSL 證書問題）

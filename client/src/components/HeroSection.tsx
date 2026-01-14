@@ -15,7 +15,7 @@ import { useLocation } from "wouter";
 export default function HeroSection() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [priceRange, setPriceRange] = useState([0, 20000]);
+  const [priceRange, setPriceRange] = useState([0, 200000]);
   const [daysRange, setDaysRange] = useState([1, 27]);
   const [sortBy, setSortBy] = useState("rating_desc");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -36,7 +36,7 @@ export default function HeroSection() {
 
   const handleClear = () => {
     setSearchQuery("");
-    setPriceRange([0, 20000]);
+    setPriceRange([0, 200000]);
     setDaysRange([1, 27]);
     setSortBy("rating_desc");
   };
@@ -121,7 +121,7 @@ export default function HeroSection() {
                     value={priceRange}
                     onValueChange={setPriceRange}
                     min={0}
-                    max={50000}
+                    max={200000}
                     step={1000}
                     className="w-full"
                   />

@@ -14,7 +14,16 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     // Step 1: Try text extraction first
     let extractedText = "";
     try {
-      const parser = new PDFParse({ url: pdfUrl });
+      // Download PDF with SSL verification disabled
+      const https = await import('https');
+      const agent = new https.Agent({ rejectUnauthorized: false });
+      const response = await fetch(pdfUrl, { agent } as any);
+      if (!response.ok) {
+        throw new Error(`下載 PDF 失敗: ${response.statusText}`);
+      }
+      const pdfBuffer = Buffer.from(await response.arrayBuffer());
+      
+      const parser = new PDFParse({ data: pdfBuffer });
       const result = await parser.getText();
       extractedText = result.text.trim();
       console.log(`[PDF Parser] Text extraction result: ${extractedText.length} characters`);

@@ -17,7 +17,7 @@ export default function Tours() {
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
   const [searchQuery, setSearchQuery] = useState("");
-  const [priceRange, setPriceRange] = useState([0, 20000]);
+  const [priceRange, setPriceRange] = useState([0, 200000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
@@ -49,7 +49,7 @@ export default function Tours() {
 
   const clearFilters = () => {
     setSearchQuery("");
-    setPriceRange([0, 20000]);
+    setPriceRange([0, 200000]);
     setDaysRange([1, 14]);
     setSortBy("rating_desc");
     setLocation("/tours");
@@ -104,7 +104,7 @@ export default function Tours() {
                   </Label>
                   <Slider
                     min={0}
-                    max={20000}
+                    max={200000}
                     step={500}
                     value={priceRange}
                     onValueChange={setPriceRange}
