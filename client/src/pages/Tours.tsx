@@ -128,7 +128,9 @@ export default function Tours() {
                 </div>
 
                 <Button onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  // Scroll to middle position to keep filter panel visible
+                  const scrollPosition = window.innerHeight / 3;
+                  window.scrollTo({ top: scrollPosition, behavior: 'smooth' });
                 }} className="w-full">
                   套用篩選
                 </Button>
