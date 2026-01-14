@@ -25,7 +25,26 @@ export default function Register() {
       window.location.reload(); // Reload to update auth state
     },
     onError: (error) => {
-      toast.error(error.message || "註冊失敗");
+      // Parse Zod validation errors
+      try {
+        const errorData = JSON.parse(error.message);
+        if (Array.isArray(errorData) && errorData[0]?.message) {
+          // Zod validation error format
+          const firstError = errorData[0];
+          if (firstError.path?.includes('email')) {
+            toast.error("請輸入有效的電郵地址");
+          } else if (firstError.path?.includes('password')) {
+            toast.error("密碼至少需要6個字符");
+          } else {
+            toast.error(firstError.message || "輸入格式錯誤");
+          }
+        } else {
+          toast.error(error.message || "註冊失敗");
+        }
+      } catch {
+        // Not a JSON error, display as-is
+        toast.error(error.message || "註冊失敗");
+      }
     },
   });
 
