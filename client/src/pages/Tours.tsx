@@ -130,6 +130,13 @@ export default function Tours() {
                 <Button onClick={() => {}} className="w-full">
                   套用篩選
                 </Button>
+
+                {/* Results Count */}
+                {data && (
+                  <p className="text-sm text-muted-foreground mt-4">
+                    找到 {data.total} 個旅行團
+                  </p>
+                )}
               </div>
             </div>
 
@@ -162,13 +169,6 @@ export default function Tours() {
                   </Select>
                 </div>
               </div>
-
-              {/* Results Count */}
-              {data && (
-                <p className="text-sm text-muted-foreground mb-4">
-                  找到 {data.total} 個旅行團
-                </p>
-              )}
 
               {/* Tour Grid */}
               {isLoading ? (

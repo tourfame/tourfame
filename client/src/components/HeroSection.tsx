@@ -145,10 +145,10 @@ export default function HeroSection() {
                 </div>
 
                 {/* Sort By Selector */}
-                <div>
-                  <label className="text-sm font-medium text-foreground mb-3 block">排序：</label>
+                <div className="flex items-center gap-3">
+                  <label className="text-sm font-medium text-foreground whitespace-nowrap">排序：</label>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-full bg-white text-black border-gray-300">
+                    <SelectTrigger className="flex-1 bg-white text-black border-gray-300">
                       <SelectValue placeholder="選擇排序方式" />
                     </SelectTrigger>
                     <SelectContent>
