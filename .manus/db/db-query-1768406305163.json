@@ -1,0 +1,34 @@
+{
+  "query": "SELECT id, name, url, status, toursFound, toursImported FROM scrape_jobs ORDER BY id DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name, url, status, toursFound, toursImported FROM scrape_jobs ORDER BY id DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "480009",
+      "name": "縱橫遊",
+      "url": "https://media.wwpkg.com.hk/live/Resources/Tour/20251113/b06118a1-70cc-48f4-bcbe-f9e7f8b49bef.pdf?_gl=1*y6vgmb*_gcl_au*MTUzODI0ODE2MS4xNzY4NDA1NTAx",
+      "status": "processing",
+      "toursFound": "0",
+      "toursImported": "0"
+    },
+    {
+      "id": "480006",
+      "name": "東瀛遊",
+      "url": "https://www.egltours.com/storage/public/tour/2026/01/FFCLJQ_20260114170338.pdf",
+      "status": "completed",
+      "toursFound": "4",
+      "toursImported": "0"
+    },
+    {
+      "id": "480005",
+      "name": "捷旅",
+      "url": "https://www.jetour.com.hk/storage/app/media/pdf/sp-elg26-011-0108-eep.pdf",
+      "status": "completed",
+      "toursFound": "1",
+      "toursImported": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\turl\tstatus\ttoursFound\ttoursImported\n480009\t縱橫遊\thttps://media.wwpkg.com.hk/live/Resources/Tour/20251113/b06118a1-70cc-48f4-bcbe-f9e7f8b49bef.pdf?_gl=1*y6vgmb*_gcl_au*MTUzODI0ODE2MS4xNzY4NDA1NTAx\tprocessing\t0\t0\n480006\t東瀛遊\thttps://www.egltours.com/storage/public/tour/2026/01/FFCLJQ_20260114170338.pdf\tcompleted\t4\t0\n480005\t捷旅\thttps://www.jetour.com.hk/storage/app/media/pdf/sp-elg26-011-0108-eep.pdf\tcompleted\t1\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1537
+}
