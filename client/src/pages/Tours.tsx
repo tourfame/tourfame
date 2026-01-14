@@ -127,7 +127,9 @@ export default function Tours() {
                   />
                 </div>
 
-                <Button onClick={() => {}} className="w-full">
+                <Button onClick={() => {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }} className="w-full">
                   套用篩選
                 </Button>
 
