@@ -24,6 +24,7 @@ export default function Tours() {
   const [showFilters, setShowFilters] = useState(false);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const pageHeaderRef = useRef<HTMLDivElement>(null);
+  const firstTourCardRef = useRef<HTMLDivElement>(null);
 
   // Initialize search query from URL params
   useEffect(() => {
@@ -131,9 +132,9 @@ export default function Tours() {
                 </div>
 
                 <Button ref={filterButtonRef} onClick={() => {
-                  // Scroll to page header to bring filter section to top
-                  if (pageHeaderRef.current) {
-                    pageHeaderRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  // Scroll to first tour card
+                  if (firstTourCardRef.current) {
+                    firstTourCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }
                 }} className="w-full">
                   套用篩選
@@ -184,7 +185,7 @@ export default function Tours() {
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               ) : data && data.tours.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div ref={firstTourCardRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {data.tours.map((tour) => (
                     <TourCard key={tour.id} tour={tour as any} />
                   ))}
