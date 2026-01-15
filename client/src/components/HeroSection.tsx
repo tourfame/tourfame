@@ -15,7 +15,7 @@ import { useLocation } from "wouter";
 export default function HeroSection() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
-  const [priceRange, setPriceRange] = useState([0, 20000]);
+  const [priceRange, setPriceRange] = useState([0, 200000]);
   const [daysRange, setDaysRange] = useState([1, 27]);
   const [sortBy, setSortBy] = useState("rating_desc");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -32,11 +32,13 @@ export default function HeroSection() {
     params.set("maxDays", daysRange[1].toString());
     params.set("sortBy", sortBy);
     setLocation(`/tours?${params.toString()}`);
+    // Scroll to top after navigation
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleClear = () => {
     setSearchQuery("");
-    setPriceRange([0, 20000]);
+    setPriceRange([0, 200000]);
     setDaysRange([1, 27]);
     setSortBy("rating_desc");
   };
@@ -121,7 +123,7 @@ export default function HeroSection() {
                     value={priceRange}
                     onValueChange={setPriceRange}
                     min={0}
-                    max={50000}
+                    max={200000}
                     step={1000}
                     className="w-full"
                   />
@@ -145,10 +147,10 @@ export default function HeroSection() {
                 </div>
 
                 {/* Sort By Selector */}
-                <div>
-                  <label className="text-sm font-medium text-foreground mb-3 block">排序：</label>
+                <div className="flex items-center gap-3">
+                  <label className="text-sm font-medium text-foreground whitespace-nowrap">排序：</label>
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-full bg-white text-black border-gray-300">
+                    <SelectTrigger className="flex-1 bg-white text-black border-gray-300">
                       <SelectValue placeholder="選擇排序方式" />
                     </SelectTrigger>
                     <SelectContent>

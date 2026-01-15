@@ -14,7 +14,16 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     // Step 1: Try text extraction first
     let extractedText = "";
     try {
-      const parser = new PDFParse({ url: pdfUrl });
+      // Download PDF with SSL verification disabled
+      const https = await import('https');
+      const agent = new https.Agent({ rejectUnauthorized: false });
+      const response = await fetch(pdfUrl, { agent } as any);
+      if (!response.ok) {
+        throw new Error(`下載 PDF 失敗: ${response.statusText}`);
+      }
+      const pdfBuffer = Buffer.from(await response.arrayBuffer());
+      
+      const parser = new PDFParse({ data: pdfBuffer });
       const result = await parser.getText();
       extractedText = result.text.trim();
       console.log(`[PDF Parser] Text extraction result: ${extractedText.length} characters`);
@@ -49,7 +58,7 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     }
     
     if (extractedText.length === 0) {
-      throw new Error("No text could be extracted from PDF (both text extraction and OCR failed)");
+      throw new Error("無法從 PDF 中提取文字（文字提取和 OCR 識別均失敗）");
     }
     
     console.log(`[PDF Parser] Final result: ${extractedText.length} characters`);
@@ -57,7 +66,7 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     
   } catch (error: any) {
     console.error(`[PDF Parser] Error extracting text from PDF:`, error);
-    throw new Error(`PDF parsing failed: ${error.message}`);
+    throw new Error(`PDF 解析失敗：${error.message}`);
   }
 }
 
@@ -81,7 +90,7 @@ export async function extractTextFromPDFBuffer(buffer: Buffer): Promise<string> 
     return result.text;
   } catch (error: any) {
     console.error(`[PDF Parser] Error extracting text from PDF buffer:`, error);
-    throw new Error(`PDF parsing failed: ${error.message}`);
+    throw new Error(`PDF 解析失敗：${error.message}`);
   }
 }
 

@@ -27,9 +27,12 @@ export async function convertPdfToImages(
     
     // Download PDF to temp file
     const pdfPath = path.join(tempDir, "input.pdf");
-    const response = await fetch(pdfUrl);
+    // Use Node.js https module with rejectUnauthorized: false to handle SSL issues
+    const https = await import('https');
+    const agent = new https.Agent({ rejectUnauthorized: false });
+    const response = await fetch(pdfUrl, { agent } as any);
     if (!response.ok) {
-      throw new Error(`Failed to download PDF: ${response.statusText}`);
+      throw new Error(`下載 PDF 失敗: ${response.statusText}`);
     }
     
     const pdfBuffer = Buffer.from(await response.arrayBuffer());

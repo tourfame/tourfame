@@ -30,6 +30,13 @@ export default function ForgotPassword() {
       return;
     }
 
+    // 自定義 email 驗證
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("請輸入有效的電郵地址");
+      return;
+    }
+
     forgotPasswordMutation.mutate({ email });
   };
 
@@ -44,7 +51,7 @@ export default function ForgotPassword() {
         </CardHeader>
         
         {!isSubmitted ? (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">電郵地址</Label>
@@ -52,7 +59,7 @@ export default function ForgotPassword() {
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
-                    type="email"
+                    type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"

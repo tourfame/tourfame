@@ -4,60 +4,30 @@ import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 
 
-
-const categories = [
-  { value: "all", label: "全部" },
-  { value: "japan", label: "日本" },
-  { value: "korea", label: "韓國" },
-  { value: "taiwan", label: "台灣" },
-  { value: "thailand", label: "泰國" },
-  { value: "asia", label: "亞洲" },
-  { value: "long_haul", label: "長線" },
-  { value: "guangdong", label: "廣東省" },
-  { value: "china_long_haul", label: "中國長線" },
-];
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const { user } = useAuth();
   
-  // Fetch real data from API
-  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 5 });
+  // Fetch favorites and recommendations
+  const { data: favorites, isLoading: favoritesLoading } = trpc.tours.getUserFavorites.useQuery(
+    undefined,
+    { enabled: !!user }
+  );
   
-  // Filter tours by selected category
-  const filteredTours = featuredTours?.filter((tour: any) => {
-    if (selectedCategory === "all") return true;
-    const destination = tour.destination?.toLowerCase() || "";
-    
-    switch (selectedCategory) {
-      case "japan":
-        return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都");
-      case "korea":
-        return destination.includes("韓國") || destination.includes("首爾") || destination.includes("釜山");
-      case "taiwan":
-        return destination.includes("台灣") || destination.includes("台北") || destination.includes("高雄");
-      case "thailand":
-        return destination.includes("泰國") || destination.includes("曼谷") || destination.includes("布吉");
-      case "asia":
-        return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南");
-      case "long_haul":
-        return destination.includes("歐洲") || destination.includes("美國") || destination.includes("澳洲") || destination.includes("紐西蘭");
-      case "guangdong":
-        return destination.includes("廣東") || destination.includes("廣州") || destination.includes("深圳") || destination.includes("珠海");
-      case "china_long_haul":
-        return destination.includes("中國") || destination.includes("北京") || destination.includes("上海") || destination.includes("西安") || destination.includes("成都");
-      default:
-        return true;
-    }
-  }) || [];
-  
-  // Only use real data from database
-  const displayFeaturedTours = filteredTours.slice(0, 5);
+  const { data: recommendations, isLoading: recommendationsLoading } = trpc.tours.getRecommendations.useQuery(
+    { limit: 6 },
+    { enabled: !!user }
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -67,56 +37,81 @@ export default function Home() {
         {/* Hero Section */}
         <HeroSection />
 
-        {/* Featured Tours Section */}
+        {/* Favorites and Recommendations Section */}
         <section className="py-16">
           <div className="container">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="mb-2">精選旅行團</h2>
-              </div>
-              <Button 
-                variant="outline" 
-                onClick={() => { 
-                  setLocation("/tours"); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                查看全部
-              </Button>
-            </div>
-
-            {/* Category Filter */}
-            <div className="mb-8">
-              <div className="flex flex-wrap gap-3">
-                {categories.map((category) => (
-                  <Button
-                    key={category.value}
-                    variant={selectedCategory === category.value ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(category.value)}
-                  >
-                    {category.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : displayFeaturedTours.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-muted-foreground text-lg mb-2">暂無旅行團資訊</p>
-                <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayFeaturedTours.map((tour: any) => (
-                  <TourCard key={tour.id} tour={tour as any} />
-                ))}
-              </div>
-            )}
+            <Tabs defaultValue="recommendations" className="w-full">
+              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
+                <TabsTrigger value="recommendations">為你推薦</TabsTrigger>
+                <TabsTrigger value="favorites">我的收藏</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="favorites" className="mt-8">
+                {!user ? (
+                  <Card>
+                    <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+                      <p className="text-lg mb-4">請先登入以查看您的收藏</p>
+                      <Button onClick={() => setLocation("/login")}>
+                        立即登入
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : favoritesLoading ? (
+                  <div className="flex justify-center items-center py-20">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : favorites && favorites.length === 0 ? (
+                  <Card>
+                    <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+                      <p className="text-muted-foreground text-lg mb-2">您還沒有收藏任何旅行團</p>
+                      <p className="text-sm text-muted-foreground mb-4">瀏覽旅行團並點擊收藏按鈕來添加收藏</p>
+                      <Button variant="outline" onClick={() => setLocation("/tours")}>
+                        瀏覽旅行團
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {favorites?.map((tour: any) => (
+                      <TourCard key={tour.id} tour={tour as any} />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+              
+              <TabsContent value="recommendations" className="mt-8">
+                {!user ? (
+                  <Card>
+                    <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+                      <p className="text-lg mb-4">請先登入以查看為您推薦的旅行團</p>
+                      <Button onClick={() => setLocation("/login")}>
+                        立即登入
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : recommendationsLoading ? (
+                  <div className="flex justify-center items-center py-20">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : recommendations && recommendations.length === 0 ? (
+                  <Card>
+                    <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+                      <p className="text-muted-foreground text-lg mb-2">暫無推薦旅行團</p>
+                      <p className="text-sm text-muted-foreground mb-4">收藏和評價旅行團後，我們會為您推薦類似的行程</p>
+                      <Button variant="outline" onClick={() => setLocation("/tours")}>
+                        瀏覽旅行團
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {recommendations?.map((tour: any) => (
+                      <TourCard key={tour.id} tour={tour as any} />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </section>
 

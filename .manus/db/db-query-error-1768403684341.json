@@ -1,0 +1,8 @@
+{
+  "query": "INSERT INTO user (email, password, name, role, created_at, updated_at)\nVALUES ('homoapecom@gmail.com', '$2b$10$9oq.yZaCWeUB9oSYrP.PkuVlaMpYp3wYiwxAja84Kri0uq7xQrrEu', 'homoapecom', 'admin', NOW(), NOW())\nON DUPLICATE KEY UPDATE password = '$2b$10$9oq.yZaCWeUB9oSYrP.PkuVlaMpYp3wYiwxAja84Kri0uq7xQrrEu', role = 'admin';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute INSERT INTO user (email, password, name, role, created_at, updated_at)\nVALUES ('homoapecom@gmail.com', '$2b$10$9oq.yZaCWeUB9oSYrP.PkuVlaMpYp3wYiwxAja84Kri0uq7xQrrEu', 'homoapecom', 'admin', NOW(), NOW())\nON DUPLICATE KEY UPDATE password = '$2b$10$9oq.yZaCWeUB9oSYrP.PkuVlaMpYp3wYiwxAja84Kri0uq7xQrrEu', role = 'admin';",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table '34rgkrqdufx3iakmjm7ffo.user' doesn't exist"
+  ]
+}
