@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { Loader2, SlidersHorizontal, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { useRef } from "react";
 
 export default function Tours() {
   const [location, setLocation] = useLocation();
@@ -22,9 +21,6 @@ export default function Tours() {
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
-  const filterButtonRef = useRef<HTMLButtonElement>(null);
-  const pageHeaderRef = useRef<HTMLDivElement>(null);
-  const firstTourCardRef = useRef<HTMLDivElement>(null);
 
   // Initialize search query from URL params
   useEffect(() => {
@@ -66,7 +62,7 @@ export default function Tours() {
       <main className="flex-1 bg-secondary/30">
         <div className="container py-8">
           {/* Page Header */}
-          <div ref={pageHeaderRef} className="mb-8">
+          <div className="mb-8">
             <h1 className="mb-2">搜尋旅行團</h1>
             <p className="text-muted-foreground">
               找到最適合您的旅程，比較價格和評價
@@ -131,12 +127,7 @@ export default function Tours() {
                   />
                 </div>
 
-                <Button ref={filterButtonRef} onClick={() => {
-                  // Scroll to first tour card
-                  if (firstTourCardRef.current) {
-                    firstTourCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
-                }} className="w-full">
+                <Button onClick={() => {}} className="w-full">
                   套用篩選
                 </Button>
 
@@ -185,7 +176,7 @@ export default function Tours() {
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               ) : data && data.tours.length > 0 ? (
-                <div ref={firstTourCardRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {data.tours.map((tour) => (
                     <TourCard key={tour.id} tour={tour as any} />
                   ))}

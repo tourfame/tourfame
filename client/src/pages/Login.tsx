@@ -22,26 +22,7 @@ export default function Login() {
       window.location.reload(); // Reload to update auth state
     },
     onError: (error) => {
-      // Parse Zod validation errors
-      try {
-        const errorData = JSON.parse(error.message);
-        if (Array.isArray(errorData) && errorData[0]?.message) {
-          // Zod validation error format
-          const firstError = errorData[0];
-          if (firstError.path?.includes('email')) {
-            toast.error("請輸入有效的電郵地址");
-          } else if (firstError.path?.includes('password')) {
-            toast.error("密碼格式不正確");
-          } else {
-            toast.error(firstError.message || "輸入格式錯誤");
-          }
-        } else {
-          toast.error(error.message || "登入失敗");
-        }
-      } catch {
-        // Not a JSON error, display as-is
-        toast.error(error.message || "登入失敗");
-      }
+      toast.error(error.message || "登入失敗");
     },
   });
 

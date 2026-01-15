@@ -32,8 +32,6 @@ export default function HeroSection() {
     params.set("maxDays", daysRange[1].toString());
     params.set("sortBy", sortBy);
     setLocation(`/tours?${params.toString()}`);
-    // Scroll to top after navigation
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleClear = () => {
