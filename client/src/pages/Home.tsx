@@ -40,10 +40,10 @@ export default function Home() {
         {/* Favorites and Recommendations Section */}
         <section className="py-16">
           <div className="container">
-            <Tabs defaultValue="favorites" className="w-full">
+            <Tabs defaultValue="recommendations" className="w-full">
               <TabsList className="grid w-full max-w-md mx-auto grid-cols-2">
-                <TabsTrigger value="favorites">我的收藏</TabsTrigger>
                 <TabsTrigger value="recommendations">為你推薦</TabsTrigger>
+                <TabsTrigger value="favorites">我的收藏</TabsTrigger>
               </TabsList>
               
               <TabsContent value="favorites" className="mt-8">
