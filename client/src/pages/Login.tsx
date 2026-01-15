@@ -22,39 +22,12 @@ export default function Login() {
       window.location.reload(); // Reload to update auth state
     },
     onError: (error) => {
-      // Parse Zod validation errors
-      try {
-        const errorData = JSON.parse(error.message);
-        if (Array.isArray(errorData) && errorData[0]?.message) {
-          // Zod validation error format
-          const firstError = errorData[0];
-          if (firstError.path?.includes('email')) {
-            toast.error("請輸入有效的電郵地址");
-          } else if (firstError.path?.includes('password')) {
-            toast.error("密碼格式不正確");
-          } else {
-            toast.error(firstError.message || "輸入格式錯誤");
-          }
-        } else {
-          toast.error(error.message || "登入失敗");
-        }
-      } catch {
-        // Not a JSON error, display as-is
-        toast.error(error.message || "登入失敗");
-      }
+      toast.error(error.message || "登入失敗");
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // 自定義 email 驗證
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      toast.error("請輸入有效的電郵地址");
-      return;
-    }
-    
     loginMutation.mutate({ email, password });
   };
 
@@ -67,13 +40,13 @@ export default function Login() {
             輸入您的電郵和密碼以登入
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">電郵</Label>
               <Input
                 id="email"
-                type="text"
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

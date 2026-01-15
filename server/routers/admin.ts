@@ -320,7 +320,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
 
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `爬取失敗：${error.message}`,
+          message: `Scraping failed: ${error.message}`,
         });
       }
     }),

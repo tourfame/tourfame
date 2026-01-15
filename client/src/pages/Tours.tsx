@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { Loader2, SlidersHorizontal, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { useRef } from "react";
 
 export default function Tours() {
   const [location, setLocation] = useLocation();
@@ -18,13 +17,10 @@ export default function Tours() {
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
   const [searchQuery, setSearchQuery] = useState("");
-  const [priceRange, setPriceRange] = useState([0, 200000]);
+  const [priceRange, setPriceRange] = useState([0, 20000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
-  const filterButtonRef = useRef<HTMLButtonElement>(null);
-  const pageHeaderRef = useRef<HTMLDivElement>(null);
-  const firstTourCardRef = useRef<HTMLDivElement>(null);
 
   // Initialize search query from URL params
   useEffect(() => {
@@ -53,7 +49,7 @@ export default function Tours() {
 
   const clearFilters = () => {
     setSearchQuery("");
-    setPriceRange([0, 200000]);
+    setPriceRange([0, 20000]);
     setDaysRange([1, 14]);
     setSortBy("rating_desc");
     setLocation("/tours");
@@ -66,7 +62,7 @@ export default function Tours() {
       <main className="flex-1 bg-secondary/30">
         <div className="container py-8">
           {/* Page Header */}
-          <div ref={pageHeaderRef} className="mb-8">
+          <div className="mb-8">
             <h1 className="mb-2">搜尋旅行團</h1>
             <p className="text-muted-foreground">
               找到最適合您的旅程，比較價格和評價
@@ -108,7 +104,7 @@ export default function Tours() {
                   </Label>
                   <Slider
                     min={0}
-                    max={200000}
+                    max={20000}
                     step={500}
                     value={priceRange}
                     onValueChange={setPriceRange}
@@ -131,21 +127,9 @@ export default function Tours() {
                   />
                 </div>
 
-                <Button ref={filterButtonRef} onClick={() => {
-                  // Scroll to first tour card
-                  if (firstTourCardRef.current) {
-                    firstTourCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
-                }} className="w-full">
+                <Button onClick={() => {}} className="w-full">
                   套用篩選
                 </Button>
-
-                {/* Results Count */}
-                {data && (
-                  <p className="text-sm text-muted-foreground mt-4">
-                    找到 {data.total} 個旅行團
-                  </p>
-                )}
               </div>
             </div>
 
@@ -179,13 +163,20 @@ export default function Tours() {
                 </div>
               </div>
 
+              {/* Results Count */}
+              {data && (
+                <p className="text-sm text-muted-foreground mb-4">
+                  找到 {data.total} 個旅行團
+                </p>
+              )}
+
               {/* Tour Grid */}
               {isLoading ? (
                 <div className="flex justify-center items-center py-20">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               ) : data && data.tours.length > 0 ? (
-                <div ref={firstTourCardRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {data.tours.map((tour) => (
                     <TourCard key={tour.id} tour={tour as any} />
                   ))}
