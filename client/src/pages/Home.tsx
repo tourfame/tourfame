@@ -51,7 +51,7 @@ export default function Home() {
                   <Card>
                     <CardContent className="flex flex-col items-center justify-center py-20 text-center">
                       <p className="text-lg mb-4">請先登入以查看您的收藏</p>
-                      <Button onClick={() => window.location.href = getLoginUrl()}>
+                      <Button onClick={() => setLocation("/login")}>
                         立即登入
                       </Button>
                     </CardContent>
@@ -84,7 +84,7 @@ export default function Home() {
                   <Card>
                     <CardContent className="flex flex-col items-center justify-center py-20 text-center">
                       <p className="text-lg mb-4">請先登入以查看為您推薦的旅行團</p>
-                      <Button onClick={() => window.location.href = getLoginUrl()}>
+                      <Button onClick={() => setLocation("/login")}>
                         立即登入
                       </Button>
                     </CardContent>
