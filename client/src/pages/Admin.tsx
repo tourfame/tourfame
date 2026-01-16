@@ -1038,7 +1038,8 @@ export default function Admin() {
             </div>
             {/* Bulk Delete Button & Remove Duplicates Button */}
             {selectedJobIds.size > 0 && (
-              <div className="mt-4 flex gap-2">
+              <div className="mt-4 flex flex-col gap-2">
+                <div className="flex gap-2">
                 <Button
                   type="button"
                   variant="default"
@@ -1101,6 +1102,8 @@ export default function Admin() {
                   <Play className="h-4 w-4 mr-2" />
                   批量執行 ({selectedJobIds.size})
                 </Button>
+                </div>
+                <div className="flex gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -1158,6 +1161,8 @@ export default function Admin() {
                   <RefreshCw className="h-4 w-4 mr-2" />
                   批量重試 ({Array.from(selectedJobIds).filter(id => jobs?.find(j => j.id === id && j.status === "failed")).length})
                 </Button>
+                </div>
+                <div className="flex gap-2">
                 <Button
                   type="button"
                   variant="destructive"
@@ -1190,6 +1195,7 @@ export default function Admin() {
                   )}
                   刪除重複
                 </Button>
+                </div>
               </div>
             )}
           </CardHeader>
