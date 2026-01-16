@@ -206,28 +206,7 @@ export default function HeroSection() {
           </div>
         </form>
 
-        {/* Category Buttons */}
-        <div className="flex flex-wrap justify-center gap-2 mt-6 animate-fade-in-up px-2">
-          {categories.map((category) => (
-            <Button
-              key={category.value}
-              variant={selectedCategory === category.value ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setSelectedCategory(category.value);
-                // Navigate to tours page with category filter
-                if (category.value !== "all") {
-                  setLocation(`/tours?category=${category.value}`);
-                }
-              }}
-              className={selectedCategory === category.value 
-                ? "bg-primary text-white hover:bg-primary/90" 
-                : "bg-white/90 text-foreground hover:bg-white border-white/50"}
-            >
-              {category.label}
-            </Button>
-          ))}
-        </div>
+
       </div>
     </section>
   );
