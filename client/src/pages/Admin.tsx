@@ -1071,10 +1071,11 @@ export default function Admin() {
                         const result = await executeMutation.mutateAsync({ jobId: job.id });
                         
                         if (result.tours && result.tours.length > 0) {
-                          // 為每個旅行團添加 scrapeJobId
+                          // 為每個旅行團添加 scrapeJobId 和 sourceUrl
                           const toursWithJobId = result.tours.map((tour: any) => ({
                             ...tour,
-                            scrapeJobId: job.id
+                            scrapeJobId: job.id,
+                            sourceUrl: job.url
                           }));
                           allTours.push(...toursWithJobId);
                           successCount++;
@@ -1132,7 +1133,8 @@ export default function Admin() {
                         if (result.tours && result.tours.length > 0) {
                           const toursWithJobId = result.tours.map((tour: any) => ({
                             ...tour,
-                            scrapeJobId: job.id
+                            scrapeJobId: job.id,
+                            sourceUrl: job.url
                           }));
                           allTours.push(...toursWithJobId);
                           successCount++;
