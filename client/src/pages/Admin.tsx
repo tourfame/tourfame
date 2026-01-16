@@ -1805,8 +1805,16 @@ export default function Admin() {
                         <Button
                           size="sm"
                           variant="destructive"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            
+                            console.log(`[Delete] Deleting tour at index ${index}`);
+                            console.log(`[Delete] Current tours count: ${scrapedTours.length}`);
+                            
                             const updatedTours = scrapedTours.filter((_, i) => i !== index);
+                            console.log(`[Delete] Updated tours count: ${updatedTours.length}`);
+                            
                             setScrapedTours(updatedTours);
                             
                             // 同時更新 scrapedTourEdits

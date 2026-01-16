@@ -303,7 +303,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
 
         // Safely access LLM response with detailed error messages
-        console.log(`[Scraper] LLM response received:`, JSON.stringify(llmResponse, null, 2));
+        console.log(`[Scraper] LLM response received (choices count: ${llmResponse?.choices?.length || 0})`);
         
         if (!llmResponse || !llmResponse.choices) {
           console.error(`[Scraper] Invalid LLM response:`, llmResponse);
@@ -312,25 +312,52 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         if (!llmResponse.choices[0]) {
           throw new Error("LLM response choices array is empty");
         }
-        const llmContent = llmResponse.choices[0]?.message?.content;
+        
+        // Extract content from LLM response, handling potential thinking/reasoning content
+        let llmContent = llmResponse.choices[0]?.message?.content;
+        
+        // If content is an array (multimodal response), extract text parts only
+        if (Array.isArray(llmContent)) {
+          llmContent = llmContent
+            .filter((part: any) => part.type === 'text')
+            .map((part: any) => part.text)
+            .join('');
+        }
+        
         if (!llmContent || typeof llmContent !== 'string') {
           throw new Error("No content in LLM response message");
         }
+        
+        // Filter out thinking/reasoning content if present
+        // Look for JSON object starting with { and ending with }
+        let jsonContent = llmContent;
+        
+        // Try to find JSON object in the content
+        const jsonStartIndex = llmContent.indexOf('{');
+        const jsonEndIndex = llmContent.lastIndexOf('}');
+        
+        if (jsonStartIndex !== -1 && jsonEndIndex !== -1 && jsonEndIndex > jsonStartIndex) {
+          jsonContent = llmContent.slice(jsonStartIndex, jsonEndIndex + 1);
+          console.log(`[Scraper] Extracted JSON from position ${jsonStartIndex} to ${jsonEndIndex}`);
+        }
+        
+        // Log only the first 500 chars for debugging
+        console.log(`[Scraper] JSON content (first 500 chars): ${jsonContent.slice(0, 500)}...`);
 
         let parsedData;
         try {
-          parsedData = JSON.parse(llmContent);
+          parsedData = JSON.parse(jsonContent);
         } catch (parseError: any) {
           console.error(`[Scraper] JSON parse error: ${parseError.message}`);
-          console.error(`[Scraper] Problematic JSON (first 1000 chars): ${llmContent.slice(0, 1000)}`);
-          console.error(`[Scraper] Problematic JSON (last 1000 chars): ${llmContent.slice(-1000)}`);
+          console.error(`[Scraper] Problematic JSON (first 1000 chars): ${jsonContent.slice(0, 1000)}`);
+          console.error(`[Scraper] Problematic JSON (last 1000 chars): ${jsonContent.slice(-1000)}`);
           
           // 嘗試修復不完整的 JSON
           try {
             // 尋找最後一個完整的旅行團物件
-            const lastCompleteObjectIndex = llmContent.lastIndexOf('},');
+            const lastCompleteObjectIndex = jsonContent.lastIndexOf('},');
             if (lastCompleteObjectIndex > 0) {
-              const truncatedContent = llmContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
+              const truncatedContent = jsonContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
               console.log(`[Scraper] Attempting to parse truncated JSON...`);
               parsedData = JSON.parse(truncatedContent);
               console.log(`[Scraper] Successfully parsed truncated JSON`);
