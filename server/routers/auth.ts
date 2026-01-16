@@ -32,14 +32,17 @@ export const authRouter = router({
   register: publicProcedure
     .input(
       z.object({
-        email: z.string().email(),
-        password: z.string().min(6),
+        email: z.string().email("請輸入有效的電郵地址"),
+        password: z.string().min(6, "密碼至少需要 6 個字符"),
         name: z.string().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // Normalize email to lowercase
+      const normalizedEmail = input.email.toLowerCase();
+      
       // Check if user already exists
-      const existingUser = await getUserByEmail(input.email);
+      const existingUser = await getUserByEmail(normalizedEmail);
       if (existingUser) {
         throw new TRPCError({
           code: "CONFLICT",
@@ -49,14 +52,14 @@ export const authRouter = router({
 
       // Create user
       await createUser({
-        email: input.email,
+        email: normalizedEmail,
         password: input.password,
         name: input.name,
         role: "user",
       });
 
       // Get user data by email
-      const user = await getUserByEmail(input.email);
+      const user = await getUserByEmail(normalizedEmail);
 
       if (!user) {
         throw new TRPCError({
@@ -89,13 +92,16 @@ export const authRouter = router({
   login: publicProcedure
     .input(
       z.object({
-        email: z.string().email(),
-        password: z.string(),
+        email: z.string().email("請輸入有效的電郵地址"),
+        password: z.string().min(1, "請輸入密碼"),
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // Normalize email to lowercase
+      const normalizedEmail = input.email.toLowerCase();
+      
       // Find user
-      const user = await getUserByEmail(input.email);
+      const user = await getUserByEmail(normalizedEmail);
       if (!user) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
@@ -146,12 +152,15 @@ export const authRouter = router({
   forgotPassword: publicProcedure
     .input(
       z.object({
-        email: z.string().email(),
+        email: z.string().email("請輸入有效的電郵地址"),
       })
     )
     .mutation(async ({ input }) => {
+      // Normalize email to lowercase
+      const normalizedEmail = input.email.toLowerCase();
+      
       // Check if user exists
-      const user = await getUserByEmail(input.email);
+      const user = await getUserByEmail(normalizedEmail);
       
       // For security reasons, always return success even if user doesn't exist
       // This prevents email enumeration attacks
