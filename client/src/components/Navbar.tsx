@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
-import { Menu, X, User, LogOut } from "lucide-react";
+import { Menu, X, User, LogOut, MapPin } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
@@ -35,6 +35,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/">
             <a className="flex items-center space-x-2">
+              <MapPin className="h-8 w-8 text-primary" />
               <div className="text-2xl font-bold text-primary" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
                 TourFame.com
               </div>

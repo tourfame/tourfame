@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
-import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
+import { Loader2, TrendingUp, Star, Shield, Heart, ShieldCheck, Award } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -113,7 +113,10 @@ export default function Home() {
               {/* 為你推薦 Tab */}
               <TabsContent value="recommendations">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="mb-2">為你推薦</h2>
+                  <div className="flex items-center gap-3">
+                    <Heart className="h-8 w-8 text-red-500 fill-red-500" />
+                    <h2 className="mb-0">為你推薦</h2>
+                  </div>
                   <Button 
                     variant="outline" 
                     onClick={() => { 
@@ -145,7 +148,17 @@ export default function Home() {
               {/* 我的收藏 Tab */}
               <TabsContent value="favorites">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="mb-2">我的收藏</h2>
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-3">
+                      <Heart className="h-8 w-8 text-red-500 fill-red-500" />
+                      <h2 className="mb-0">我的收藏</h2>
+                    </div>
+                    {isAuthenticated && (
+                      <p className="text-sm text-muted-foreground ml-11">
+                        您收藏了 {favoriteTours?.length || 0} 個旅遊團
+                      </p>
+                    )}
+                  </div>
                   <Button 
                     variant="outline" 
                     onClick={() => { 
@@ -159,17 +172,20 @@ export default function Home() {
                 {!isAuthenticated ? (
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <p className="text-muted-foreground text-lg mb-4">請先登入查看收藏</p>
-                    <Button onClick={() => setLocation("/login")}>立即登入</Button>
+                    <Button onClick={() => setLocation("/login")}>登入</Button>
                   </div>
                 ) : favoritesLoading ? (
                   <div className="flex justify-center items-center py-20">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
                 ) : !favoriteTours || favoriteTours.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <p className="text-muted-foreground text-lg mb-2">您還沒有收藏任何旅行團</p>
-                    <p className="text-sm text-muted-foreground mb-4">瀏覽旅行團並點擊愛心按鈕添加收藏</p>
-                    <Button onClick={() => setLocation("/tours")}>瀏覽旅行團</Button>
+                  <div className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl shadow-sm border border-border">
+                    <Heart className="h-24 w-24 text-gray-300 mb-6" strokeWidth={1.5} />
+                    <p className="text-foreground text-xl font-semibold mb-2">收藏夾是空的</p>
+                    <p className="text-muted-foreground text-base mb-6">開始探索並收藏您喜歡的旅遊團吧！</p>
+                    <Button onClick={() => setLocation("/tours")} size="lg" className="bg-primary hover:bg-primary/90">
+                      篩選旅行團
+                    </Button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
