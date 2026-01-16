@@ -730,4 +730,10 @@
 - [x] 修改 LLM 調用參數：增加 max_tokens 限制
 - [x] 改進 JSON 解析錯誤處理：嘗試修復不完整的 JSON
 - [x] 測試修復效果
+- [x] 保存檢查點
+
+## 修復預覽對話框中刪除旅行團後仍然顯示的 bug (2026-01-16)
+- [x] 分析 bug 原因：刪除後沒有同時更新 scrapedTourEdits
+- [x] 修改刪除邏輯：同時更新 scrapedTours 和 scrapedTourEdits
+- [x] 測試刪除功能
 - [ ] 保存檢查點

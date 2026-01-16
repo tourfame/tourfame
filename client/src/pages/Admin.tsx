@@ -1808,6 +1808,19 @@ export default function Admin() {
                           onClick={() => {
                             const updatedTours = scrapedTours.filter((_, i) => i !== index);
                             setScrapedTours(updatedTours);
+                            
+                            // 同時更新 scrapedTourEdits
+                            const updatedEdits = { ...scrapedTourEdits };
+                            delete updatedEdits[index];
+                            // 重新映射索引
+                            const remappedEdits: typeof scrapedTourEdits = {};
+                            Object.keys(updatedEdits).forEach(key => {
+                              const oldIndex = parseInt(key);
+                              const newIndex = oldIndex > index ? oldIndex - 1 : oldIndex;
+                              remappedEdits[newIndex] = updatedEdits[oldIndex];
+                            });
+                            setScrapedTourEdits(remappedEdits);
+                            
                             toast.success("已刪除旅行團");
                           }}
                         >
