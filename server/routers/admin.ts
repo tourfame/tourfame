@@ -229,6 +229,7 @@ export const adminRouter = router({
         console.log(`[Scraper] Content preview (first 500 chars): ${content.slice(0, 500)}...`);
         
         const llmResponse = await invokeLLM({
+          max_tokens: 16000, // 增加 token 限制以支持更長的回應
           messages: [
             {
               role: "system",
@@ -320,7 +321,25 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         try {
           parsedData = JSON.parse(llmContent);
         } catch (parseError: any) {
-          throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
+          console.error(`[Scraper] JSON parse error: ${parseError.message}`);
+          console.error(`[Scraper] Problematic JSON (first 1000 chars): ${llmContent.slice(0, 1000)}`);
+          console.error(`[Scraper] Problematic JSON (last 1000 chars): ${llmContent.slice(-1000)}`);
+          
+          // 嘗試修復不完整的 JSON
+          try {
+            // 尋找最後一個完整的旅行團物件
+            const lastCompleteObjectIndex = llmContent.lastIndexOf('},');
+            if (lastCompleteObjectIndex > 0) {
+              const truncatedContent = llmContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
+              console.log(`[Scraper] Attempting to parse truncated JSON...`);
+              parsedData = JSON.parse(truncatedContent);
+              console.log(`[Scraper] Successfully parsed truncated JSON`);
+            } else {
+              throw parseError;
+            }
+          } catch (retryError) {
+            throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
+          }
         }
         const tours = parsedData?.tours || [];
         console.log(`[Scraper] Extracted ${tours.length} tours from content`);
@@ -903,6 +922,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         console.log(`[Direct Scraper] Calling LLM to extract tour information from ${sourceType}`);
         
         const llmResponse = await invokeLLM({
+          max_tokens: 16000, // 增加 token 限制以支持更長的回應
           messages: [
             {
               role: "system",
@@ -974,7 +994,30 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           throw new Error("No content in LLM response");
         }
 
-        const parsedData = JSON.parse(llmContent);
+        let parsedData;
+        try {
+          parsedData = JSON.parse(llmContent);
+        } catch (parseError: any) {
+          console.error(`[Direct Scraper] JSON parse error: ${parseError.message}`);
+          console.error(`[Direct Scraper] Problematic JSON (first 1000 chars): ${llmContent.slice(0, 1000)}`);
+          console.error(`[Direct Scraper] Problematic JSON (last 1000 chars): ${llmContent.slice(-1000)}`);
+          
+          // 嘗試修復不完整的 JSON
+          try {
+            // 尋找最後一個完整的旅行團物件
+            const lastCompleteObjectIndex = llmContent.lastIndexOf('},');
+            if (lastCompleteObjectIndex > 0) {
+              const truncatedContent = llmContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
+              console.log(`[Direct Scraper] Attempting to parse truncated JSON...`);
+              parsedData = JSON.parse(truncatedContent);
+              console.log(`[Direct Scraper] Successfully parsed truncated JSON`);
+            } else {
+              throw parseError;
+            }
+          } catch (retryError) {
+            throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
+          }
+        }
         const tours = parsedData?.tours || [];
         console.log(`[Direct Scraper] Extracted ${tours.length} tours from content`);
 
