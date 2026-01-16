@@ -618,9 +618,9 @@ export default function Admin() {
       return;
     }
 
-    // 解析 URL（每行一個）
+    // 解析 URL（支持換行、空格、逗號分隔）
     const urls = url
-      .split('\n')
+      .split(/[\n\s,]+/)  // 支持換行、空格、逗號分隔
       .map(u => u.trim())
       .filter(u => u.length > 0 && u.startsWith('http'));
 
@@ -802,10 +802,10 @@ export default function Admin() {
           <CardContent>
             <div className="space-y-6">
               <div>
-                <Label htmlFor="url">網站URL（每行一個，最多 100 個）</Label>
+                <Label htmlFor="url">網站URL（支持換行、空格、逗號分隔，最多 100 個）</Label>
                 <textarea
                   id="url"
-                  placeholder="https://example.com/tour1.pdf&#10;https://example.com/tour2.pdf&#10;https://example.com/tour3.pdf"
+                  placeholder="https://example.com/tour1.pdf https://example.com/tour2.pdf&#10;https://example.com/tour3.pdf, https://example.com/tour4.pdf"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   className="mt-2 w-full min-h-[200px] px-3 py-2 border border-input rounded-md bg-background text-sm"
