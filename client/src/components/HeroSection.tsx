@@ -91,8 +91,8 @@ export default function HeroSection() {
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 md:mb-4 animate-fade-in-up" style={{ lineHeight: '1.2' }}>
           探索理想的旅行團
         </h1>
-        <p className="text-sm md:text-base lg:text-lg mb-4 md:mb-6 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200" style={{ lineHeight: '1.4' }}>
-          比較價格、查看真實評價，找到最適合您的旅行團
+        <p className="text-base md:text-lg lg:text-xl mb-4 md:mb-6 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200" style={{ lineHeight: '1.4', fontSize: '120%' }}>
+          比較價格及評價，找你想的旅行團
         </p>
 
         {/* Search Bar with Filters */}
