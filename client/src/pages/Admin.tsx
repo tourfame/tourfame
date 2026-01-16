@@ -650,6 +650,7 @@ export default function Admin() {
         category: edits.category,
         tourType: tour.tourType || "pure_play" as const,
         imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+        scrapeJobId: tour.scrapeJobId || selectedJobId, // 使用旅行團已有的 scrapeJobId，或者使用 selectedJobId
       };
     });
 
@@ -659,25 +660,17 @@ export default function Admin() {
       return;
     }
 
-    // 先創建任務（使用第一個旅行團的資訊）
+    // 直接導入旅行團（不需要創建新任務，因為 scrapeJobId 已經存在）
     const firstTour = toursWithAgency[0]!;
-    const agency = agencies?.find(a => a.id === firstTour.agencyId);
     
     try {
-      const jobResult = await createJobMutation.mutateAsync({
-        name: agency?.name || "爬蟲任務",
-        url: scrapedUrl || "https://example.com",
-        agencyId: firstTour.agencyId,
-        category: firstTour.category as any,
-      });
-
-      // 然後導入旅行團
+      // 直接導入旅行團
       importMutation.mutate({
-        jobId: jobResult.jobId,
+        jobId: firstTour.scrapeJobId!, // 使用第一個旅行團的 scrapeJobId
         tours: toursWithAgency as any[],
       });
     } catch (error: any) {
-      toast.error(`創建任務失敗: ${error.message}`);
+      toast.error(`導入失敗: ${error.message}`);
     }
   };
 
@@ -991,7 +984,12 @@ export default function Admin() {
                         const result = await executeMutation.mutateAsync({ jobId: job.id });
                         
                         if (result.tours && result.tours.length > 0) {
-                          allTours.push(...result.tours);
+                          // 為每個旅行團添加 scrapeJobId
+                          const toursWithJobId = result.tours.map((tour: any) => ({
+                            ...tour,
+                            scrapeJobId: job.id
+                          }));
+                          allTours.push(...toursWithJobId);
                           successCount++;
                         } else {
                           failCount++;
