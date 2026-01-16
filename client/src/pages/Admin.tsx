@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 
 // Users Management Component - Now imported from separate file
@@ -266,6 +266,7 @@ export default function Admin() {
   const [agencyId, setAgencyId] = useState<number | null>(null);
   const [category, setCategory] = useState<"japan" | "thailand" | "korea" | "taiwan" | "vietnam" | "singapore" | "malaysia" | "indonesia" | "philippines" | "australia" | "france" | "uk" | "italy" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
   const [scrapedUrl, setScrapedUrl] = useState<string>("");
@@ -674,7 +675,7 @@ export default function Admin() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, errorMessage?: string | null) => {
     switch (status) {
       case "completed":
         return (
@@ -685,10 +686,17 @@ export default function Admin() {
         );
       case "failed":
         return (
-          <Badge variant="destructive">
-            <XCircle className="h-3 w-3 mr-1" />
-            失敗
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="destructive">
+              <XCircle className="h-3 w-3 mr-1" />
+              失敗
+            </Badge>
+            {errorMessage && (
+              <span className="text-xs text-muted-foreground truncate max-w-[200px]" title={errorMessage}>
+                {errorMessage}
+              </span>
+            )}
+          </div>
         );
       case "processing":
         return (
@@ -804,15 +812,63 @@ export default function Admin() {
             <CardTitle>爬蟲任務列表</CardTitle>
             <CardDescription>查看所有爬蟲任務的狀態</CardDescription>
             {/* Category Filter Tabs */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant={categoryFilter === null ? "default" : "outline"}
-                size="sm"
-                onClick={() => setCategoryFilter(null)}
-              >
-                全部
-              </Button>
+            <div className="space-y-4 mb-4">
+              <div>
+                <p className="text-sm font-medium mb-2">狀態篩選</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={statusFilter === null ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter(null)}
+                  >
+                    全部
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={statusFilter === "pending" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter("pending")}
+                  >
+                    待執行
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={statusFilter === "processing" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter("processing")}
+                  >
+                    執行中
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={statusFilter === "completed" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter("completed")}
+                  >
+                    完成
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={statusFilter === "failed" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setStatusFilter("failed")}
+                  >
+                    失敗
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium mb-2">分類篩選</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={categoryFilter === null ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setCategoryFilter(null)}
+                  >
+                    全部
+                  </Button>
               <Button
                 type="button"
                 variant={categoryFilter === "japan" ? "default" : "outline"}
@@ -949,6 +1005,8 @@ export default function Admin() {
               >
                 中國長線
               </Button>
+                </div>
+              </div>
             </div>
             {/* Bulk Delete Button & Remove Duplicates Button */}
             {selectedJobIds.size > 0 && (
@@ -1014,6 +1072,63 @@ export default function Admin() {
                 >
                   <Play className="h-4 w-4 mr-2" />
                   批量執行 ({selectedJobIds.size})
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    const selectedJobs = jobs?.filter(j => selectedJobIds.has(j.id) && j.status === "failed") || [];
+                    if (selectedJobs.length === 0) {
+                      toast.error("請選擇至少一個失敗的任務");
+                      return;
+                    }
+
+                    let successCount = 0;
+                    let failCount = 0;
+                    const allTours: any[] = [];
+
+                    for (let i = 0; i < selectedJobs.length; i++) {
+                      const job = selectedJobs[i];
+                      
+                      try {
+                        toast.loading(`🔄 正在重試 ${i + 1}/${selectedJobs.length}: ${job.url.substring(0, 50)}...`, { 
+                          id: "batch-retry"
+                        });
+
+                        const result = await executeMutation.mutateAsync({ jobId: job.id });
+                        
+                        if (result.tours && result.tours.length > 0) {
+                          const toursWithJobId = result.tours.map((tour: any) => ({
+                            ...tour,
+                            scrapeJobId: job.id
+                          }));
+                          allTours.push(...toursWithJobId);
+                          successCount++;
+                        } else {
+                          failCount++;
+                        }
+                      } catch (error: any) {
+                        console.error(`重試失敗: ${job.url}`, error);
+                        failCount++;
+                      }
+                    }
+
+                    toast.dismiss("batch-retry");
+
+                    if (successCount > 0) {
+                      toast.success(`✅ 成功重試 ${successCount} 個任務，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
+                      setScrapedTours(allTours);
+                      setShowImportDialog(true);
+                      setSelectedJobIds(new Set());
+                    } else {
+                      toast.error(`所有任務都重試失敗`);
+                    }
+                  }}
+                  disabled={executeMutation.isPending}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  批量重試 ({Array.from(selectedJobIds).filter(id => jobs?.find(j => j.id === id && j.status === "failed")).length})
                 </Button>
                 <Button
                   type="button"
@@ -1087,6 +1202,7 @@ export default function Admin() {
                 <TableBody>
                   {jobs
                     .filter((job) => categoryFilter === null || job.category === categoryFilter)
+                    .filter((job) => statusFilter === null || job.status === statusFilter)
                     .map((job) => (
                     <TableRow key={job.id}>
                       <TableCell>
@@ -1190,7 +1306,7 @@ export default function Admin() {
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </TableCell>
-                      <TableCell>{getStatusBadge(job.status)}</TableCell>
+                      <TableCell>{getStatusBadge(job.status, job.errorMessage)}</TableCell>
                       <TableCell>{job.toursFound}</TableCell>
                       <TableCell>{job.toursImported}</TableCell>
                       <TableCell>
