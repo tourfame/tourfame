@@ -37,7 +37,7 @@ export default function HeroSection() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [priceRange, setPriceRange] = useState([0, 200000]);
-  const [daysRange, setDaysRange] = useState([1, 27]);
+  const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState("rating_desc");
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -59,7 +59,7 @@ export default function HeroSection() {
   const handleClear = () => {
     setSearchQuery("");
     setPriceRange([0, 200000]);
-    setDaysRange([1, 27]);
+    setDaysRange([1, 14]);
     setSortBy("rating_desc");
   };
 
@@ -160,7 +160,7 @@ export default function HeroSection() {
                     value={daysRange}
                     onValueChange={setDaysRange}
                     min={1}
-                    max={30}
+                    max={14}
                     step={1}
                     className="w-full"
                   />
