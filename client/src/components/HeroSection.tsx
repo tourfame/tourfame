@@ -88,29 +88,6 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative z-10 container text-center text-white px-4">
-        {/* Category Buttons */}
-        <div className="flex flex-wrap justify-center gap-2 mb-4 md:mb-6 animate-fade-in-up px-2">
-          {categories.map((category) => (
-            <Button
-              key={category.value}
-              variant={selectedCategory === category.value ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setSelectedCategory(category.value);
-                // Navigate to tours page with category filter
-                if (category.value !== "all") {
-                  setLocation(`/tours?category=${category.value}`);
-                }
-              }}
-              className={selectedCategory === category.value 
-                ? "bg-primary text-white hover:bg-primary/90" 
-                : "bg-white/90 text-foreground hover:bg-white border-white/50"}
-            >
-              {category.label}
-            </Button>
-          ))}
-        </div>
-
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 md:mb-4 animate-fade-in-up" style={{ lineHeight: '1.2' }}>
           探索理想的旅行團
         </h1>
@@ -228,6 +205,29 @@ export default function HeroSection() {
             </Button>
           </div>
         </form>
+
+        {/* Category Buttons */}
+        <div className="flex flex-wrap justify-center gap-2 mt-6 animate-fade-in-up px-2">
+          {categories.map((category) => (
+            <Button
+              key={category.value}
+              variant={selectedCategory === category.value ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSelectedCategory(category.value);
+                // Navigate to tours page with category filter
+                if (category.value !== "all") {
+                  setLocation(`/tours?category=${category.value}`);
+                }
+              }}
+              className={selectedCategory === category.value 
+                ? "bg-primary text-white hover:bg-primary/90" 
+                : "bg-white/90 text-foreground hover:bg-white border-white/50"}
+            >
+              {category.label}
+            </Button>
+          ))}
+        </div>
       </div>
     </section>
   );
