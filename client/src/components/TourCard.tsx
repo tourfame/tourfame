@@ -114,7 +114,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
           style={{
             backgroundImage: tour.imageUrl 
               ? `url('${tour.imageUrl}')`
-              : `url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800')`,
+              : `url('/tour-background.jpg')`,
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
