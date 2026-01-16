@@ -8,60 +8,91 @@ import { convertPdfToImages, extractTextFromImages } from "./services/pdfToImage
  * @returns Extracted text content from PDF
  */
 export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
+  const startTime = Date.now();
   try {
     console.log(`[PDF Parser] Downloading and parsing PDF from: ${pdfUrl}`);
     
-    // Step 1: Try text extraction first
-    let extractedText = "";
+    // Step 1: Download PDF
+    let pdfBuffer: Buffer;
     try {
-      // Download PDF with SSL verification disabled
       const https = await import('https');
       const agent = new https.Agent({ rejectUnauthorized: false });
-      const response = await fetch(pdfUrl, { agent } as any);
-      if (!response.ok) {
-        throw new Error(`下載 PDF 失敗: ${response.statusText}`);
-      }
-      const pdfBuffer = Buffer.from(await response.arrayBuffer());
+      const response = await fetch(pdfUrl, { 
+        agent,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+      } as any);
       
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      pdfBuffer = Buffer.from(await response.arrayBuffer());
+      console.log(`[PDF Parser] Downloaded PDF: ${(pdfBuffer.length / 1024).toFixed(2)} KB`);
+    } catch (downloadError: any) {
+      console.error(`[PDF Parser] Download failed:`, downloadError.message);
+      throw new Error(`PDF 下載失敗：${downloadError.message}`);
+    }
+    
+    // Step 2: Try text extraction first
+    let extractedText = "";
+    try {
       const parser = new PDFParse({ data: pdfBuffer });
       const result = await parser.getText();
       extractedText = result.text.trim();
-      console.log(`[PDF Parser] Text extraction result: ${extractedText.length} characters`);
+      console.log(`[PDF Parser] Text extraction: ${extractedText.length} characters`);
+      
+      // Log a preview of extracted text
+      if (extractedText.length > 0) {
+        console.log(`[PDF Parser] Text preview: ${extractedText.slice(0, 200)}...`);
+      }
     } catch (textError: any) {
-      console.warn(`[PDF Parser] Text extraction failed:`, textError.message);
+      console.error(`[PDF Parser] Text extraction failed:`, textError.message);
+      console.error(`[PDF Parser] Error stack:`, textError.stack);
     }
     
-    // Step 2: If text is empty or too short, use OCR
+    // Step 3: If text is empty or too short, use OCR
     // Threshold: 100 characters (adjustable based on testing)
     if (extractedText.length < 100) {
       console.log(`[PDF Parser] Text extraction yielded insufficient content (${extractedText.length} chars). Falling back to OCR...`);
       
       try {
-        // Convert PDF to images (max 10 pages)
-        const imageUrls = await convertPdfToImages(pdfUrl, 10);
+        // Convert PDF to images (max 15 pages for better coverage)
+        console.log(`[PDF Parser] Converting PDF to images...`);
+        const imageUrls = await convertPdfToImages(pdfUrl, 15);
         
         if (imageUrls.length === 0) {
-          throw new Error("No images generated from PDF");
+          throw new Error("PDF 轉圖片失敗：未生成任何圖片");
         }
         
+        console.log(`[PDF Parser] Generated ${imageUrls.length} images from PDF`);
+        
         // Extract text from images using LLM Vision
+        console.log(`[PDF Parser] Extracting text from images using OCR...`);
         const ocrText = await extractTextFromImages(imageUrls);
         
         if (ocrText.length > extractedText.length) {
-          console.log(`[PDF Parser] OCR successful: ${ocrText.length} characters extracted`);
+          console.log(`[PDF Parser] OCR successful: ${ocrText.length} characters extracted (vs ${extractedText.length} from text extraction)`);
+          const elapsedTime = Date.now() - startTime;
+          console.log(`[PDF Parser] Total processing time: ${(elapsedTime / 1000).toFixed(2)}s`);
           return ocrText;
+        } else {
+          console.log(`[PDF Parser] OCR result (${ocrText.length} chars) not better than text extraction (${extractedText.length} chars)`);
         }
       } catch (ocrError: any) {
         console.error(`[PDF Parser] OCR fallback failed:`, ocrError.message);
+        console.error(`[PDF Parser] OCR error stack:`, ocrError.stack);
         // Continue with whatever text we have
       }
     }
     
     if (extractedText.length === 0) {
-      throw new Error("無法從 PDF 中提取文字（文字提取和 OCR 識別均失敗）");
+      throw new Error("無法從 PDF 中提取文字（文字提取和 OCR 識別均失敗）。可能原因：PDF 已加密、格式損壞或內容為純圖片且 OCR 失敗");
     }
     
-    console.log(`[PDF Parser] Final result: ${extractedText.length} characters`);
+    const elapsedTime = Date.now() - startTime;
+    console.log(`[PDF Parser] Final result: ${extractedText.length} characters, processing time: ${(elapsedTime / 1000).toFixed(2)}s`);
     return extractedText;
     
   } catch (error: any) {

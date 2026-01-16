@@ -1,5 +1,6 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql, not } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import * as schema from "../drizzle/schema";
 import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
@@ -9,7 +10,7 @@ let _db: ReturnType<typeof drizzle> | null = null;
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _db = drizzle(process.env.DATABASE_URL, { schema, mode: 'default' });
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;

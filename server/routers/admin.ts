@@ -9,6 +9,31 @@ import {
   bulkInsertTours,
 } from "../db";
 import { invokeLLM } from "../_core/llm";
+import { getDb } from "../db";
+import { scrapeJobs } from "../../drizzle/schema";
+import { eq } from "drizzle-orm";
+
+/**
+ * Determine if an error is retryable
+ * @param errorMessage - Error message from failed job
+ * @returns true if the error is retryable
+ */
+function isRetryableError(errorMessage: string): boolean {
+  const retryablePatterns = [
+    /timeout/i,
+    /network/i,
+    /ECONNREFUSED/i,
+    /ETIMEDOUT/i,
+    /rate limit/i,
+    /too many requests/i,
+    /503/i,
+    /502/i,
+    /504/i,
+    /temporary/i,
+  ];
+  
+  return retryablePatterns.some(pattern => pattern.test(errorMessage));
+}
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -344,29 +369,47 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         // Log only the first 500 chars for debugging
         console.log(`[Scraper] JSON content (first 500 chars): ${jsonContent.slice(0, 500)}...`);
 
+        // Use advanced JSON parsing with fallback strategies
+        const { parseJSONWithFallback, validateTourData } = await import('../lib/jsonFixer');
+        
         let parsedData;
         try {
+          // Try standard JSON parse first
           parsedData = JSON.parse(jsonContent);
+          console.log(`[Scraper] Successfully parsed JSON on first attempt`);
         } catch (parseError: any) {
-          console.error(`[Scraper] JSON parse error: ${parseError.message}`);
+          console.error(`[Scraper] Initial JSON parse failed: ${parseError.message}`);
+          console.error(`[Scraper] Error position: ${parseError.message.match(/position (\d+)/)?.[1] || 'unknown'}`);
           console.error(`[Scraper] Problematic JSON (first 1000 chars): ${jsonContent.slice(0, 1000)}`);
           console.error(`[Scraper] Problematic JSON (last 1000 chars): ${jsonContent.slice(-1000)}`);
           
-          // 嘗試修復不完整的 JSON
-          try {
-            // 尋找最後一個完整的旅行團物件
-            const lastCompleteObjectIndex = jsonContent.lastIndexOf('},');
-            if (lastCompleteObjectIndex > 0) {
-              const truncatedContent = jsonContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
-              console.log(`[Scraper] Attempting to parse truncated JSON...`);
-              parsedData = JSON.parse(truncatedContent);
-              console.log(`[Scraper] Successfully parsed truncated JSON`);
-            } else {
-              throw parseError;
+          // Try advanced parsing with multiple fallback strategies
+          console.log(`[Scraper] Attempting advanced JSON repair strategies...`);
+          parsedData = parseJSONWithFallback(jsonContent);
+          
+          if (!parsedData) {
+            // Last resort: try to extract tours array specifically
+            const toursMatch = jsonContent.match(/"tours"\s*:\s*\[([\s\S]*)\]/);
+            if (toursMatch) {
+              try {
+                console.log(`[Scraper] Attempting to extract tours array...`);
+                const toursArrayContent = '[' + toursMatch[1] + ']';
+                const toursArray = parseJSONWithFallback(toursArrayContent);
+                if (toursArray && Array.isArray(toursArray)) {
+                  parsedData = { tours: toursArray };
+                  console.log(`[Scraper] Successfully extracted tours array with ${toursArray.length} items`);
+                }
+              } catch (extractError) {
+                console.error(`[Scraper] Failed to extract tours array:`, extractError);
+              }
             }
-          } catch (retryError) {
-            throw new Error(`Failed to parse LLM response as JSON: ${parseError.message}`);
+            
+            if (!parsedData) {
+              throw new Error(`Failed to parse LLM response as JSON after all repair attempts: ${parseError.message}`);
+            }
           }
+          
+          console.log(`[Scraper] Successfully repaired and parsed JSON`);
         }
         const tours = parsedData?.tours || [];
         console.log(`[Scraper] Extracted ${tours.length} tours from content`);
@@ -408,16 +451,94 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           sourceType,
         };
       } catch (error: any) {
-        // Update job with error
-        await updateScrapeJob(input.jobId, {
-          status: "failed",
-          errorMessage: error.message,
-          completedAt: new Date(),
-        });
+        console.error(`[Scraper] Job ${input.jobId} failed:`, error.message);
+        
+        // Get current job to check retry count
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        
+        const [currentJob] = await db.select().from(scrapeJobs).where(eq(scrapeJobs.id, input.jobId)).limit(1);
+        
+        const retryCount = (currentJob?.retryCount || 0) + 1;
+        const maxRetries = currentJob?.maxRetries || 3;
+        
+        // Determine if we should retry
+        const shouldRetry = retryCount <= maxRetries && isRetryableError(error.message);
+        
+        if (shouldRetry) {
+          console.log(`[Scraper] Scheduling retry ${retryCount}/${maxRetries} for job ${input.jobId}`);
+          
+          // Update job to pending status for retry
+          await updateScrapeJob(input.jobId, {
+            status: "pending",
+            errorMessage: `重試 ${retryCount}/${maxRetries}: ${error.message}`,
+          } as any);
+          
+          // Schedule retry after a delay (exponential backoff)
+          const retryDelay = Math.min(1000 * Math.pow(2, retryCount - 1), 30000); // Max 30 seconds
+          console.log(`[Scraper] Will retry in ${retryDelay}ms`);
+          
+          // Note: Actual retry will be triggered by the scheduler or manual retry
+          // We just mark it as pending here
+        } else {
+          console.log(`[Scraper] Job ${input.jobId} failed permanently after ${retryCount - 1} retries`);
+          
+          // Update job with final error
+          await updateScrapeJob(input.jobId, {
+            status: "failed",
+            errorMessage: `最終失敗（${retryCount - 1} 次重試）: ${error.message}`,
+            completedAt: new Date(),
+          } as any);
+        }
 
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: `爬取失敗：${error.message}`,
+        });
+      }
+    }),
+
+  // Batch retry all failed jobs
+  batchRetryFailedJobs: adminProcedure
+    .mutation(async () => {
+      try {
+        // Find all failed jobs
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        
+        const failedJobs = await db.select().from(scrapeJobs).where(eq(scrapeJobs.status, "failed"));
+        
+        console.log(`[Batch Retry] Found ${failedJobs.length} failed jobs`);
+        
+        // Reset failed jobs to pending for retry
+        let retriedCount = 0;
+        for (const job of failedJobs) {
+          const retryCount = job.retryCount || 0;
+          const maxRetries = job.maxRetries || 3;
+          
+          // Only retry if under max retries
+          if (retryCount < maxRetries) {
+            await updateScrapeJob(job.id, {
+              status: "pending",
+              errorMessage: `批次重試 ${retryCount + 1}/${maxRetries}`,
+            } as any);
+            retriedCount++;
+          }
+        }
+        
+        console.log(`[Batch Retry] Reset ${retriedCount} jobs to pending`);
+        
+        return {
+          success: true,
+          totalFailed: failedJobs.length,
+          retriedCount,
+          skippedCount: failedJobs.length - retriedCount,
+        };
+      } catch (error: any) {
+        console.error(`[Batch Retry] Error:`, error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `批次重試失敗：${error.message}`,
         });
       }
     }),

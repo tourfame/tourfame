@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "8ea1103d-3a75-442e-8274-b8721456b4d8",
-  "prevId": "3e851b81-abb1-4b4e-99d4-8bd5c9e7973c",
+  "id": "be0d3952-7d82-4307-b516-a2780534233e",
+  "prevId": "8ea1103d-3a75-442e-8274-b8721456b4d8",
   "tables": {
     "affiliate_clicks": {
       "name": "affiliate_clicks",
@@ -1216,6 +1216,22 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "retryCount": {
+          "name": "retryCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "maxRetries": {
+          "name": "maxRetries",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 3
         },
         "createdBy": {
           "name": "createdBy",

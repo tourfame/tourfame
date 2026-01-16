@@ -314,6 +314,8 @@ export const scrapeJobs = mysqlTable("scrape_jobs", {
   rawData: text("rawData"), // JSON string of scraped data
   sourceUrl: text("sourceUrl"), // Original PDF URL (for on-demand upload)
   pdfUrl: text("pdfUrl"), // S3 URL of uploaded PDF file (for preview)
+  retryCount: int("retryCount").default(0).notNull(), // Number of retry attempts
+  maxRetries: int("maxRetries").default(3).notNull(), // Maximum number of retries
   createdBy: int("createdBy").notNull().references(() => users.id),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   completedAt: timestamp("completedAt"),
