@@ -1267,7 +1267,7 @@ export default function Admin() {
                             <Button
                               size="sm"
                               onClick={() => handleExecute(job.id)}
-                              disabled={executeMutation.isPending}
+                              disabled={executeMutation.isPending && selectedJobId === job.id}
                             >
                               {executeMutation.isPending &&
                               selectedJobId === job.id ? (
@@ -1281,7 +1281,7 @@ export default function Admin() {
                             <Button
                               size="sm"
                               onClick={() => handleExecute(job.id)}
-                              disabled={executeMutation.isPending}
+                              disabled={executeMutation.isPending && selectedJobId === job.id}
                             >
                               {executeMutation.isPending &&
                               selectedJobId === job.id ? (
