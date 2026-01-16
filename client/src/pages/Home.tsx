@@ -102,98 +102,142 @@ export default function Home() {
         <HeroSection />
 
         {/* Tabs Section: 為你推薦 & 我的收藏 */}
-        <section className="py-16">
+        <section className="py-16 bg-gradient-to-b from-white to-secondary/20">
           <div className="container">
             <Tabs defaultValue="recommendations" className="w-full">
-              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
-                <TabsTrigger value="recommendations">為你推薦</TabsTrigger>
-                <TabsTrigger value="favorites">我的收藏</TabsTrigger>
+              <TabsList className="grid w-full max-w-lg mx-auto grid-cols-2 mb-12 h-14 p-1 bg-white shadow-md rounded-2xl">
+                <TabsTrigger 
+                  value="recommendations" 
+                  className="rounded-xl text-base font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"
+                >
+                  為你推薦
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="favorites" 
+                  className="rounded-xl text-base font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"
+                >
+                  我的收藏
+                </TabsTrigger>
               </TabsList>
               
               {/* 為你推薦 Tab */}
-              <TabsContent value="recommendations">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <Heart className="h-8 w-8 text-red-500 fill-red-500" />
-                    <h2 className="mb-0">為你推薦</h2>
+              <TabsContent value="recommendations" className="mt-0">
+                <div className="bg-white rounded-2xl shadow-sm border border-border p-8 mb-6">
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center justify-center w-14 h-14 rounded-full bg-red-50">
+                        <Heart className="h-7 w-7 text-red-500 fill-red-500" />
+                      </div>
+                      <div>
+                        <h2 className="mb-1 text-3xl font-bold">為你推薦</h2>
+                        <p className="text-sm text-muted-foreground">根據您的喜好精選旅遊團</p>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      size="lg"
+                      className="rounded-xl hover:bg-primary hover:text-white transition-all"
+                      onClick={() => { 
+                        setLocation("/recommendations"); 
+                        window.scrollTo(0, 0); 
+                      }}
+                    >
+                      查看全部
+                    </Button>
                   </div>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => { 
-                      setLocation("/recommendations"); 
-                      window.scrollTo(0, 0); 
-                    }}
-                  >
-                    查看全部
-                  </Button>
-                </div>
                 {isLoading ? (
-                  <div className="flex justify-center items-center py-20">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <div className="flex justify-center items-center py-24">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
                   </div>
-                ) : displayFeaturedTours.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <p className="text-muted-foreground text-lg mb-2">暂無推薦旅行團</p>
-                    <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
+                ) : !displayFeaturedTours || displayFeaturedTours.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-24 text-center">
+                    <div className="flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-6">
+                      <Heart className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <p className="text-foreground text-xl font-semibold mb-2">暫無推薦旅行團</p>
+                    <p className="text-muted-foreground text-base mb-6">請從管理後台導入旅行團數據</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {displayFeaturedTours.map((tour: any) => (
                       <TourCard key={tour.id} tour={tour as any} />
                     ))}
                   </div>
                 )}
+                </div>
               </TabsContent>
               
               {/* 我的收藏 Tab */}
-              <TabsContent value="favorites">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-3">
-                      <Heart className="h-8 w-8 text-red-500 fill-red-500" />
-                      <h2 className="mb-0">我的收藏</h2>
+              <TabsContent value="favorites" className="mt-0">
+                <div className="bg-white rounded-2xl shadow-sm border border-border p-8 mb-6">
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center justify-center w-14 h-14 rounded-full bg-red-50">
+                        <Heart className="h-7 w-7 text-red-500 fill-red-500" />
+                      </div>
+                      <div>
+                        <h2 className="mb-1 text-3xl font-bold">我的收藏</h2>
+                        {isAuthenticated && (
+                          <p className="text-sm text-muted-foreground">
+                            您收藏了 {favoriteTours?.length || 0} 個旅遊團
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    {isAuthenticated && (
-                      <p className="text-sm text-muted-foreground ml-11">
-                        您收藏了 {favoriteTours?.length || 0} 個旅遊團
-                      </p>
-                    )}
+                    <Button 
+                      variant="outline" 
+                      size="lg"
+                      className="rounded-xl hover:bg-primary hover:text-white transition-all"
+                      onClick={() => { 
+                        setLocation("/favorites"); 
+                        window.scrollTo(0, 0); 
+                      }}
+                    >
+                      查看全部
+                    </Button>
                   </div>
-                  <Button 
-                    variant="outline" 
-                    onClick={() => { 
-                      setLocation("/favorites"); 
-                      window.scrollTo(0, 0); 
-                    }}
-                  >
-                    查看全部
-                  </Button>
-                </div>
                 {!isAuthenticated ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <p className="text-muted-foreground text-lg mb-4">請先登入查看收藏</p>
-                    <Button onClick={() => setLocation("/login")}>登入</Button>
+                  <div className="flex flex-col items-center justify-center py-24 text-center">
+                    <div className="flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-6">
+                      <Heart className="h-10 w-10 text-primary" strokeWidth={1.5} />
+                    </div>
+                    <p className="text-foreground text-xl font-semibold mb-2">請先登入查看收藏</p>
+                    <p className="text-muted-foreground text-base mb-6">登入後即可查看您收藏的所有旅遊團</p>
+                    <Button 
+                      onClick={() => setLocation("/login")} 
+                      size="lg" 
+                      className="rounded-xl bg-primary hover:bg-primary/90 px-8"
+                    >
+                      登入
+                    </Button>
                   </div>
                 ) : favoritesLoading ? (
-                  <div className="flex justify-center items-center py-20">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <div className="flex justify-center items-center py-24">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
                   </div>
                 ) : !favoriteTours || favoriteTours.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-20 text-center bg-white rounded-2xl shadow-sm border border-border">
-                    <Heart className="h-24 w-24 text-gray-300 mb-6" strokeWidth={1.5} />
-                    <p className="text-foreground text-xl font-semibold mb-2">收藏夾是空的</p>
-                    <p className="text-muted-foreground text-base mb-6">開始探索並收藏您喜歡的旅遊團吧！</p>
-                    <Button onClick={() => setLocation("/tours")} size="lg" className="bg-primary hover:bg-primary/90">
+                  <div className="flex flex-col items-center justify-center py-24 text-center">
+                    <div className="flex items-center justify-center w-32 h-32 rounded-full bg-gray-50 mb-6">
+                      <Heart className="h-16 w-16 text-gray-300" strokeWidth={1.5} />
+                    </div>
+                    <p className="text-foreground text-2xl font-bold mb-2">收藏夾是空的</p>
+                    <p className="text-muted-foreground text-base mb-8">開始探索並收藏您喜歡的旅遊團吧！</p>
+                    <Button 
+                      onClick={() => setLocation("/tours")} 
+                      size="lg" 
+                      className="rounded-xl bg-primary hover:bg-primary/90 px-8"
+                    >
                       篩選旅行團
                     </Button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {favoriteTours.slice(0, 6).map((tour: any) => (
                       <TourCard key={tour.id} tour={tour as any} />
                     ))}
                   </div>
                 )}
+                </div>
               </TabsContent>
             </Tabs>
           </div>
