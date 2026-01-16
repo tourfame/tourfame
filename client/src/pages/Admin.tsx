@@ -278,6 +278,10 @@ export default function Admin() {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
+  const [taskQueue, setTaskQueue] = useState<number[]>([]);
+  const [isProcessingQueue, setIsProcessingQueue] = useState(false);
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [selectedError, setSelectedError] = useState<{ jobId: number; message: string } | null>(null);
   
   // Load deleted tour indices from localStorage
   const [deletedTourIndices, setDeletedTourIndices] = useState<Map<number, Set<number>>>(() => {
@@ -639,21 +643,39 @@ export default function Admin() {
   };
 
   const handleExecute = (jobId: number) => {
-    setSelectedJobId(jobId);
-    
-    // 顯示處理中的 toast
-    toast.loading("🔍 正在抓取網頁內容...", { 
-      id: `scrape-${jobId}`,
-      duration: Infinity 
-    });
-    
-    executeMutation.mutate({ jobId }, {
-      onSettled: () => {
-        // 移除 loading toast
-        toast.dismiss(`scrape-${jobId}`);
-      }
-    });
+    // 將任務加入佇列
+    setTaskQueue(prev => [...prev, jobId]);
   };
+  
+  // 處理任務佇列
+  useEffect(() => {
+    if (taskQueue.length === 0 || isProcessingQueue) return;
+    
+    const processNextTask = async () => {
+      setIsProcessingQueue(true);
+      const jobId = taskQueue[0];
+      setSelectedJobId(jobId);
+      
+      // 顯示處理中的 toast
+      toast.loading("🔍 正在抓取網頁內容...", { 
+        id: `scrape-${jobId}`,
+        duration: Infinity 
+      });
+      
+      try {
+        await executeMutation.mutateAsync({ jobId });
+      } catch (error) {
+        console.error('Task execution failed:', error);
+      } finally {
+        toast.dismiss(`scrape-${jobId}`);
+        // 移除已完成的任務
+        setTaskQueue(prev => prev.slice(1));
+        setIsProcessingQueue(false);
+      }
+    };
+    
+    processNextTask();
+  }, [taskQueue, isProcessingQueue, executeMutation]);
 
   const handleImport = async () => {
     if (scrapedTours.length === 0) {
@@ -1202,6 +1224,24 @@ export default function Admin() {
             )}
           </CardHeader>
           <CardContent>
+            {/* 任務執行進度提示條 */}
+            {(isProcessingQueue || taskQueue.length > 0) && (
+              <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                <span className="text-sm text-blue-900 dark:text-blue-100">
+                  {isProcessingQueue && selectedJobId ? (
+                    <>正在執行任務 #{selectedJobId}...</>
+                  ) : (
+                    <>準備執行任務...</>
+                  )}
+                  {taskQueue.length > 1 && (
+                    <span className="ml-2 text-blue-700 dark:text-blue-300">
+                      （佇列中還有 {taskQueue.length - 1} 個任務）
+                    </span>
+                  )}
+                </span>
+              </div>
+            )}
             {!jobs || jobs.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
                 還沒有任何爬蟲任務
@@ -1278,18 +1318,30 @@ export default function Admin() {
                             </Button>
                           )}
                           {job.status === "failed" && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleExecute(job.id)}
-                              disabled={executeMutation.isPending && selectedJobId === job.id}
-                            >
-                              {executeMutation.isPending &&
-                              selectedJobId === job.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                "重試"
-                              )}
-                            </Button>
+                            <>
+                              <Button
+                                size="sm"
+                                onClick={() => handleExecute(job.id)}
+                                disabled={executeMutation.isPending && selectedJobId === job.id}
+                              >
+                                {executeMutation.isPending &&
+                                selectedJobId === job.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  "重試"
+                                )}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedError({ jobId: job.id, message: job.errorMessage || '未知錯誤' });
+                                  setShowErrorDialog(true);
+                                }}
+                              >
+                                查看錯誤
+                              </Button>
+                            </>
                           )}
                           {job.status === "completed" && job.rawData && (
                             <Button
@@ -1928,6 +1980,58 @@ export default function Admin() {
                 "確認導入"
               )}
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* 錯誤詳情對話框 */}
+      <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>任務執行錯誤詳情</DialogTitle>
+            <DialogDescription>
+              任務 #{selectedError?.jobId} 的錯誤信息和可能的解決方案
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-base font-semibold">錯誤信息</Label>
+              <div className="mt-2 p-4 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-md">
+                <p className="text-sm text-red-900 dark:text-red-100 whitespace-pre-wrap">
+                  {selectedError?.message}
+                </p>
+              </div>
+            </div>
+            <div>
+              <Label className="text-base font-semibold">可能的解決方案</Label>
+              <div className="mt-2 p-4 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-md space-y-2">
+                <p className="text-sm text-blue-900 dark:text-blue-100">
+                  • <strong>PDF 格式問題</strong>：確認 PDF 檔案未加密、未損壞，且包含可讀取的文字內容
+                </p>
+                <p className="text-sm text-blue-900 dark:text-blue-100">
+                  • <strong>URL 無效</strong>：檢查 URL 是否正確、網站是否可訪問，或者是否需要登入
+                </p>
+                <p className="text-sm text-blue-900 dark:text-blue-100">
+                  • <strong>網絡問題</strong>：稍後重試，或者檢查網絡連接是否穩定
+                </p>
+                <p className="text-sm text-blue-900 dark:text-blue-100">
+                  • <strong>內容格式不符</strong>：確認網頁內容包含旅行團資訊（標題、價格、天數等）
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowErrorDialog(false)}>
+                關閉
+              </Button>
+              <Button onClick={() => {
+                setShowErrorDialog(false);
+                if (selectedError) {
+                  handleExecute(selectedError.jobId);
+                }
+              }}>
+                重試此任務
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
