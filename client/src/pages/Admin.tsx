@@ -671,17 +671,6 @@ export default function Admin() {
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
-              <div>
-                <Label htmlFor="url">網站URL</Label>
-                <Input
-                  id="url"
-                  placeholder="https://example.com/tours"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  className="mt-2"
-                />
-              </div>
-
               {/* Logo Upload Section */}
               <div>
                 <Label htmlFor="logo-upload">旅行團圖片（可選）</Label>
@@ -855,6 +844,18 @@ export default function Admin() {
                   </Button>
                 </div>
               </div>
+
+              <div>
+                <Label htmlFor="url">網站URL</Label>
+                <Input
+                  id="url"
+                  placeholder="https://example.com/tours"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  className="mt-2"
+                />
+              </div>
+
               <Button
                 onClick={handleCreateJob}
                 disabled={createJobMutation.isPending}
