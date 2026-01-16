@@ -91,7 +91,13 @@ export const adminRouter = router({
   batchCreateScrapeJobs: adminProcedure
     .input(
       z.object({
-        urls: z.array(z.string().url()).max(100),
+        urls: z.array(
+          z.string()
+            .min(1)
+            .refine((url) => url.startsWith('http://') || url.startsWith('https://'), {
+              message: 'URL 必須以 http:// 或 https:// 開頭',
+            })
+        ).max(100),
       })
     )
     .mutation(async ({ input, ctx }) => {
