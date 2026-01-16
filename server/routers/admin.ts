@@ -26,19 +26,35 @@ export const adminRouter = router({
   createScrapeJob: adminProcedure
     .input(
       z.object({
-        name: z.string(),
+        name: z.string().optional(),
         url: z.string().url(),
         price: z.number().optional(),
-        agencyId: z.number(),
+        agencyId: z.number().optional(),
         category: z.enum(["japan", "asia", "long_haul", "china_long_haul", "guangdong"]).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // Get default agency ID ("其他") if not provided
+      let agencyId = input.agencyId;
+      if (!agencyId) {
+        const { getAllAgencies } = await import("../db");
+        const agencies = await getAllAgencies();
+        const defaultAgency = agencies.find((a: any) => a.name === "其他");
+        if (defaultAgency) {
+          agencyId = defaultAgency.id;
+        } else {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "找不到預設旅行社",
+          });
+        }
+      }
+
       const result = await createScrapeJob({
-        name: input.name,
+        name: input.name || "爬蟲任務",
         url: input.url,
         price: input.price,
-        agencyId: input.agencyId,
+        agencyId: agencyId!,
         category: input.category,
         createdBy: ctx.user.id,
       });
@@ -777,6 +793,171 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         extracted,
         updated: needsUpdate,
       };
+    }),
+
+  // Direct scrape URL without creating job first
+  scrapeUrl: adminProcedure
+    .input(z.object({ url: z.string().url() }))
+    .mutation(async ({ input }) => {
+      try {
+        let content: string;
+        let sourceType: string;
+        let sourceUrl: string | null = null;
+
+        // Check if URL is a PDF file or a listing page
+        const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");
+        const { discoverPDFsFromListing } = await import("../pdfDiscovery");
+        
+        if (isPDFUrl(input.url)) {
+          // Extract text from PDF
+          console.log(`Detected PDF URL: ${input.url}`);
+          sourceUrl = input.url;
+          content = await extractTextFromPDF(input.url);
+          sourceType = "PDF";
+          console.log(`Extracted text from PDF, length: ${content.length}`);
+        } else if (input.url.includes("/tour-line/") || input.url.includes("/tours") || input.url.includes("/list")) {
+          // Detected listing page
+          console.log(`Detected listing page: ${input.url}`);
+          
+          try {
+            const { scrapeListingWithDetails } = await import("../deepLinkScraper");
+            const deepScrapeResult = await scrapeListingWithDetails(input.url, 5);
+            
+            if (deepScrapeResult.detailPages.length > 0) {
+              console.log(`Deep scraped ${deepScrapeResult.detailPages.length} detail pages`);
+              content = deepScrapeResult.combinedContent;
+              sourceType = "deep_scrape";
+            } else {
+              const discoveredPdfs = await discoverPDFsFromListing(input.url, 5);
+              
+              if (discoveredPdfs && discoveredPdfs.length > 0) {
+                const firstPdf = discoveredPdfs[0];
+                if (firstPdf && firstPdf.url) {
+                  sourceUrl = firstPdf.url;
+                  content = await extractTextFromPDF(firstPdf.url);
+                  sourceType = "PDF (discovered)";
+                } else {
+                  const { smartScrape } = await import("../scraper");
+                  const { html, method } = await smartScrape(input.url);
+                  content = html;
+                  sourceType = method;
+                }
+              } else {
+                const { smartScrape } = await import("../scraper");
+                const { html, method } = await smartScrape(input.url);
+                content = html;
+                sourceType = method;
+              }
+            }
+          } catch (deepScrapeError: any) {
+            console.error(`Deep scrape failed: ${deepScrapeError.message}`);
+            const { smartScrape } = await import("../scraper");
+            const { html, method } = await smartScrape(input.url);
+            content = html;
+            sourceType = method;
+          }
+        } else {
+          const { smartScrape } = await import("../scraper");
+          const { html, method } = await smartScrape(input.url);
+          content = html;
+          sourceType = method;
+          console.log(`Scraped ${input.url} using ${method} method`);
+        }
+
+        // Use LLM to extract tour information
+        console.log(`[Direct Scraper] Calling LLM to extract tour information from ${sourceType}`);
+        
+        const llmResponse = await invokeLLM({
+          messages: [
+            {
+              role: "system",
+              content: `You are a tour information extraction assistant. Extract tour package information from various content formats (HTML, PDF text, OCR text) and return structured JSON data.
+
+IMPORTANT:
+- The content may be from OCR (image-to-text), so text formatting might be imperfect
+- Look for tour information even if the text structure is messy
+- Be flexible with date formats and number formats
+              
+For each tour found, extract:
+- title: Tour title/name (required)
+- destination: Destination country/city (required)
+- days: Number of days (integer, required)
+- nights: Number of nights (integer, required)
+- price: Price in HKD (decimal number only, no currency symbol, required)
+- departureDate: Departure date (ISO format YYYY-MM-DD, use empty string if not found)
+- highlights: Tour highlights (string, use empty string if not found)
+- itinerary: Detailed itinerary (string, use empty string if not found)
+- whatsapp: WhatsApp contact number (string, extract from content if available, use empty string if not found)
+- phone: Phone contact number (string, extract from content if available, use empty string if not found)
+
+Return a JSON array of tour objects. If no tours found, return empty array.`,
+            },
+            {
+              role: "user",
+              content: `Extract tour information from this content (${sourceType}):\n\n${content.slice(0, 50000)}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "tour_extraction",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  tours: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        destination: { type: "string" },
+                        days: { type: "integer" },
+                        nights: { type: "integer" },
+                        price: { type: "number" },
+                        departureDate: { type: "string" },
+                        highlights: { type: "string" },
+                        itinerary: { type: "string" },
+                        imageUrl: { type: "string" },
+                        whatsapp: { type: "string" },
+                        phone: { type: "string" },
+                      },
+                      required: ["title", "destination", "days", "nights"],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["tours"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+
+        const llmContent = llmResponse.choices[0]?.message?.content;
+        if (!llmContent || typeof llmContent !== 'string') {
+          throw new Error("No content in LLM response");
+        }
+
+        const parsedData = JSON.parse(llmContent);
+        const tours = parsedData?.tours || [];
+        console.log(`[Direct Scraper] Extracted ${tours.length} tours from content`);
+
+        return {
+          success: true,
+          toursFound: tours.length,
+          tours,
+          sourceUrl,
+          usedOcr: sourceType.includes("OCR") || sourceType.includes("image"),
+          extractedLength: content.length,
+          sourceType,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `抓取失敗：${error.message}`,
+        });
+      }
     }),
 
   // Remove duplicate tours

@@ -268,6 +268,7 @@ export default function Admin() {
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
+  const [scrapedUrl, setScrapedUrl] = useState<string>("");
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [editingScrapedIndex, setEditingScrapedIndex] = useState<number | null>(null);
 
@@ -307,6 +308,25 @@ export default function Admin() {
     // Same length, sort alphabetically
     return a.name.localeCompare(b.name, 'zh-HK');
   }) : [];
+
+  const scrapeUrlMutation = trpc.admin.scrapeUrl.useMutation({
+    onSuccess: (data: any) => {
+      toast.dismiss("direct-scrape");
+      const message = data.usedOcr 
+        ? `✅ 成功抓取 ${data.toursFound} 個旅行團（使用 OCR 識別圖片型 PDF，提取了 ${data.extractedLength || 0} 字符）`
+        : `✅ 成功抓取 ${data.toursFound} 個旅行團（提取了 ${data.extractedLength || 0} 字符）`;
+      toast.success(message, { duration: 5000 });
+      
+      setScrapedTours(data.tours);
+      setScrapedUrl(url); // 保存原始 URL
+      setShowImportDialog(true);
+      setUrl("");
+    },
+    onError: (error: any) => {
+      toast.dismiss("direct-scrape");
+      toast.error(`抓取失敗: ${error.message}`);
+    },
+  });
 
   const createJobMutation = trpc.admin.createScrapeJob.useMutation({
     onSuccess: (data) => {
@@ -553,57 +573,70 @@ export default function Admin() {
   };
 
   const handleCreateJob = async () => {
-    if (!url) {
+    if (!url.trim()) {
       toast.error("請輸入網站URL");
       return;
     }
 
-    if (!agencyId) {
-      toast.error("請選擇旅行社");
+    // 解析 URL（每行一個）
+    const urls = url
+      .split('\n')
+      .map(u => u.trim())
+      .filter(u => u.length > 0 && u.startsWith('http'));
+
+    if (urls.length === 0) {
+      toast.error("請輸入有效的 URL");
       return;
     }
 
-    // Get agency name from agencies list
-    const agency = agencies?.find(a => a.id === agencyId);
-    if (!agency) {
-      toast.error("找不到旅行社資訊");
+    if (urls.length > 100) {
+      toast.error("最多只能輸入 100 個 URL");
       return;
     }
 
-    // If there's a logo file, upload it first
-    if (logoFile) {
+    // 批量創建任務並抓取
+    toast.loading(`🔍 正在批量創建 ${urls.length} 個任務...`, { 
+      id: "batch-create",
+      duration: Infinity 
+    });
+
+    let successCount = 0;
+    let failCount = 0;
+    const allTours: any[] = [];
+
+    for (let i = 0; i < urls.length; i++) {
+      const currentUrl = urls[i];
+      
       try {
-        // Convert file to base64
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const result = (reader.result as string).split(",")[1];
-            resolve(result);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(logoFile);
+        toast.loading(`🔍 正在抓取 ${i + 1}/${urls.length}: ${currentUrl.substring(0, 50)}...`, { 
+          id: "batch-create"
         });
 
-        await uploadLogoMutation.mutateAsync({
-          agencyId,
-          imageData: base64,
-          mimeType: logoFile.type,
-        });
-        toast.success("圖片上傳成功");
-        // Clear logo file after successful upload
-        setLogoFile(null);
-        setLogoPreview(null);
-      } catch (error) {
-        toast.error("圖片上傳失敗，但將繼續創建任務");
+        const result = await scrapeUrlMutation.mutateAsync({ url: currentUrl });
+        
+        if (result.tours && result.tours.length > 0) {
+          allTours.push(...result.tours);
+          successCount++;
+        } else {
+          failCount++;
+        }
+      } catch (error: any) {
+        console.error(`抓取失敗: ${currentUrl}`, error);
+        failCount++;
       }
     }
 
-    createJobMutation.mutate({ 
-      name: agency.name,
-      url, 
-      agencyId,
-      category: category as any,
-    });
+    toast.dismiss("batch-create");
+
+    if (successCount > 0) {
+      toast.success(`✅ 成功抓取 ${successCount} 個 URL，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
+      setScrapedTours(allTours);
+      setScrapedUrl(urls[0]); // 保存第一個 URL
+      setShowImportDialog(true);
+      setUrl("");
+    } else {
+      toast.error(`所有 URL 都抓取失敗`);
+    }
   };
 
   const handleExecute = (jobId: number) => {
@@ -623,35 +656,59 @@ export default function Admin() {
     });
   };
 
-  const handleImport = () => {
-    if (!selectedJobId || scrapedTours.length === 0) {
+  const handleImport = async () => {
+    if (scrapedTours.length === 0) {
       toast.error("沒有可導入的數據");
       return;
     }
 
-    // Get agency ID from the job
-    const job = jobs?.find(j => j.id === selectedJobId);
-    if (!job || !job.agencyId) {
-      toast.error("找不到任務的旅行社資訊");
+    // 檢查每個旅行團是否都有旅行社 ID
+    const toursWithAgency = scrapedTours.map((tour, index) => {
+      const edits = scrapedTourEdits[index] || {};
+      const agencyId = edits.agencyId;
+      
+      if (!agencyId) {
+        return null;
+      }
+      
+      const agency = agencies?.find(a => a.id === agencyId);
+      const fallbackImageUrl = agency?.logoUrl || null;
+      
+      return {
+        ...tour,
+        agencyId,
+        category: edits.category,
+        tourType: tour.tourType || "pure_play" as const,
+        imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+      };
+    });
+
+    // 檢查是否有未選擇旅行社的旅行團
+    if (toursWithAgency.some(t => t === null)) {
+      toast.error("請為所有旅行團選擇旅行社");
       return;
     }
 
-    // Get agency logo as fallback image
-    const agency = agencies?.find(a => a.id === job.agencyId);
-    const fallbackImageUrl = agency?.logoUrl || null;
+    // 先創建任務（使用第一個旅行團的資訊）
+    const firstTour = toursWithAgency[0]!;
+    const agency = agencies?.find(a => a.id === firstTour.agencyId);
+    
+    try {
+      const jobResult = await createJobMutation.mutateAsync({
+        name: agency?.name || "爬蟲任務",
+        url: scrapedUrl || "https://example.com",
+        agencyId: firstTour.agencyId,
+        category: firstTour.category as any,
+      });
 
-    // Add agency ID, tour type, and image URL (uploaded or agency logo)
-    const toursWithDefaults = scrapedTours.map((tour) => ({
-      ...tour,
-      agencyId: job.agencyId,
-      tourType: tour.tourType || "pure_play" as const,
-      imageUrl: uploadedImageUrl || fallbackImageUrl, // Use uploaded image or agency logo
-    }));
-
-    importMutation.mutate({
-      jobId: selectedJobId,
-      tours: toursWithDefaults,
-    });
+      // 然後導入旅行團
+      importMutation.mutate({
+        jobId: jobResult.jobId,
+        tours: toursWithAgency as any[],
+      });
+    } catch (error: any) {
+      toast.error(`創建任務失敗: ${error.message}`);
+    }
   };
 
   const getStatusBadge = (status: string) => {
@@ -746,30 +803,31 @@ export default function Admin() {
           <CardContent>
             <div className="space-y-6">
               <div>
-                <Label htmlFor="url">網站URL</Label>
-                <Input
+                <Label htmlFor="url">網站URL（每行一個，最多 100 個）</Label>
+                <textarea
                   id="url"
-                  placeholder="https://example.com/tours"
+                  placeholder="https://example.com/tour1.pdf&#10;https://example.com/tour2.pdf&#10;https://example.com/tour3.pdf"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  className="mt-2"
+                  className="mt-2 w-full min-h-[200px] px-3 py-2 border border-input rounded-md bg-background text-sm"
+                  rows={10}
                 />
               </div>
 
               <Button
                 onClick={handleCreateJob}
-                disabled={createJobMutation.isPending}
+                disabled={scrapeUrlMutation.isPending}
                 className="w-full"
               >
-                {createJobMutation.isPending ? (
+                {scrapeUrlMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    創建中...
+                    批量創建中...
                   </>
                 ) : (
                   <>
                     <Plus className="h-4 w-4 mr-2" />
-                    創建任務
+                    批量創建任務
                   </>
                 )}
               </Button>
