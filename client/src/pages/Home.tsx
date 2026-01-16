@@ -13,9 +13,18 @@ import { trpc } from "@/lib/trpc";
 const categories = [
   { value: "all", label: "全部" },
   { value: "japan", label: "日本" },
+  { value: "thailand", label: "泰國" },
   { value: "korea", label: "韓國" },
   { value: "taiwan", label: "台灣" },
-  { value: "thailand", label: "泰國" },
+  { value: "vietnam", label: "越南" },
+  { value: "singapore", label: "新加坡" },
+  { value: "malaysia", label: "馬來西亞" },
+  { value: "indonesia", label: "印尼" },
+  { value: "philippines", label: "菲律賓" },
+  { value: "australia", label: "澳洲" },
+  { value: "france", label: "法國" },
+  { value: "uk", label: "英國" },
+  { value: "italy", label: "意大利" },
   { value: "asia", label: "亞洲" },
   { value: "long_haul", label: "長線" },
   { value: "guangdong", label: "廣東省" },
@@ -36,17 +45,35 @@ export default function Home() {
     
     switch (selectedCategory) {
       case "japan":
-        return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都");
+        return destination.includes("日本") || destination.includes("東京") || destination.includes("大阪") || destination.includes("京都") || destination.includes("北海道") || destination.includes("沖繩");
       case "korea":
         return destination.includes("韓國") || destination.includes("首爾") || destination.includes("釜山");
       case "taiwan":
         return destination.includes("台灣") || destination.includes("台北") || destination.includes("高雄");
       case "thailand":
-        return destination.includes("泰國") || destination.includes("曼谷") || destination.includes("布吉");
+        return destination.includes("泰國") || destination.includes("曼谷") || destination.includes("布吉") || destination.includes("清邁") || destination.includes("芭提雅");
+      case "vietnam":
+        return destination.includes("越南") || destination.includes("河內") || destination.includes("胡志明") || destination.includes("峴港");
+      case "singapore":
+        return destination.includes("新加坡");
+      case "malaysia":
+        return destination.includes("馬來西亞") || destination.includes("吉隆坡") || destination.includes("檳城") || destination.includes("沙巴");
+      case "indonesia":
+        return destination.includes("印尼") || destination.includes("島島") || destination.includes("島里島") || destination.includes("雅加達");
+      case "philippines":
+        return destination.includes("菲律賓") || destination.includes("馬尼拉") || destination.includes("宿霧") || destination.includes("長灘島");
+      case "australia":
+        return destination.includes("澳洲") || destination.includes("悉尼") || destination.includes("墨爾本") || destination.includes("布里斯班");
+      case "france":
+        return destination.includes("法國") || destination.includes("巴黎");
+      case "uk":
+        return destination.includes("英國") || destination.includes("倫敦");
+      case "italy":
+        return destination.includes("意大利") || destination.includes("羅馬") || destination.includes("米蘭") || destination.includes("威尼斯");
       case "asia":
-        return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南");
+        return destination.includes("韓國") || destination.includes("泰國") || destination.includes("台灣") || destination.includes("新加坡") || destination.includes("越南") || destination.includes("馬來西亞") || destination.includes("印尼") || destination.includes("菲律賓");
       case "long_haul":
-        return destination.includes("歐洲") || destination.includes("美國") || destination.includes("澳洲") || destination.includes("紐西蘭");
+        return destination.includes("歐洲") || destination.includes("美國") || destination.includes("澳洲") || destination.includes("紐西蘭") || destination.includes("法國") || destination.includes("英國") || destination.includes("意大利");
       case "guangdong":
         return destination.includes("廣東") || destination.includes("廣州") || destination.includes("深圳") || destination.includes("珠海");
       case "china_long_haul":
@@ -85,21 +112,7 @@ export default function Home() {
               </Button>
             </div>
 
-            {/* Category Filter */}
-            <div className="mb-8">
-              <div className="flex flex-wrap gap-3">
-                {categories.map((category) => (
-                  <Button
-                    key={category.value}
-                    variant={selectedCategory === category.value ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory(category.value)}
-                  >
-                    {category.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
+
 
             {isLoading ? (
               <div className="flex justify-center items-center py-20">

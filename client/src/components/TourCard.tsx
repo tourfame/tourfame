@@ -85,13 +85,22 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
     if (!category) return null;
     const labels: Record<string, string> = {
       japan: "日本",
-      long_haul: "長線",
-      asia: "亞太",
-      china_long_haul: "中國長線",
-      guangdong: "廣東省",
+      thailand: "泰國",
       korea: "韓國",
       taiwan: "台灣",
-      thailand: "泰國",
+      vietnam: "越南",
+      singapore: "新加坡",
+      malaysia: "馬來西亞",
+      indonesia: "印尼",
+      philippines: "菲律賓",
+      australia: "澳洲",
+      france: "法國",
+      uk: "英國",
+      italy: "意大利",
+      asia: "亞洲",
+      long_haul: "長線",
+      guangdong: "廣東省",
+      china_long_haul: "中國長線",
     };
     return labels[category] || category;
   };

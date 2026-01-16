@@ -12,6 +12,27 @@ import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
+const categories = [
+  { value: "all", label: "全部" },
+  { value: "japan", label: "日本" },
+  { value: "thailand", label: "泰國" },
+  { value: "korea", label: "韓國" },
+  { value: "taiwan", label: "台灣" },
+  { value: "vietnam", label: "越南" },
+  { value: "singapore", label: "新加坡" },
+  { value: "malaysia", label: "馬來西亞" },
+  { value: "indonesia", label: "印尼" },
+  { value: "philippines", label: "菲律賓" },
+  { value: "australia", label: "澳洲" },
+  { value: "france", label: "法國" },
+  { value: "uk", label: "英國" },
+  { value: "italy", label: "意大利" },
+  { value: "asia", label: "亞洲" },
+  { value: "long_haul", label: "長線" },
+  { value: "guangdong", label: "廣東省" },
+  { value: "china_long_haul", label: "中國長線" },
+];
+
 export default function HeroSection() {
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
@@ -19,6 +40,7 @@ export default function HeroSection() {
   const [daysRange, setDaysRange] = useState([1, 27]);
   const [sortBy, setSortBy] = useState("rating_desc");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +74,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative min-h-[700px] md:min-h-[800px] flex items-center justify-center overflow-hidden py-8">
+    <section className="relative min-h-[550px] md:min-h-[600px] flex items-center justify-center overflow-hidden py-4">
       {/* Background Image with Gradient Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -66,10 +88,33 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative z-10 container text-center text-white px-4">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 md:mb-6 animate-fade-in-up" style={{ fontSize: '2.2em', lineHeight: '1.2' }}>
+        {/* Category Buttons */}
+        <div className="flex flex-wrap justify-center gap-2 mb-4 md:mb-6 animate-fade-in-up px-2">
+          {categories.map((category) => (
+            <Button
+              key={category.value}
+              variant={selectedCategory === category.value ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setSelectedCategory(category.value);
+                // Navigate to tours page with category filter
+                if (category.value !== "all") {
+                  setLocation(`/tours?category=${category.value}`);
+                }
+              }}
+              className={selectedCategory === category.value 
+                ? "bg-primary text-white hover:bg-primary/90" 
+                : "bg-white/90 text-foreground hover:bg-white border-white/50"}
+            >
+              {category.label}
+            </Button>
+          ))}
+        </div>
+
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 md:mb-4 animate-fade-in-up" style={{ lineHeight: '1.2' }}>
           探索理想的旅行團
         </h1>
-        <p className="text-base md:text-lg lg:text-xl mb-6 md:mb-8 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200" style={{ fontSize: '1.5em', lineHeight: '1.4' }}>
+        <p className="text-sm md:text-base lg:text-lg mb-4 md:mb-6 text-white/90 max-w-2xl mx-auto animate-fade-in-up animation-delay-200" style={{ lineHeight: '1.4' }}>
           比較價格、查看真實評價，找到最適合您的旅行團
         </p>
 

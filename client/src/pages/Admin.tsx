@@ -243,7 +243,7 @@ function ToursManagement() {
 export default function Admin() {
   const [url, setUrl] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
-  const [category, setCategory] = useState<"japan" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
+  const [category, setCategory] = useState<"japan" | "thailand" | "korea" | "taiwan" | "vietnam" | "singapore" | "malaysia" | "indonesia" | "philippines" | "australia" | "france" | "uk" | "italy" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
@@ -743,6 +743,90 @@ export default function Admin() {
                   </Button>
                   <Button
                     type="button"
+                    variant={category === "thailand" ? "default" : "outline"}
+                    onClick={() => setCategory("thailand")}
+                  >
+                    泰國
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "korea" ? "default" : "outline"}
+                    onClick={() => setCategory("korea")}
+                  >
+                    韓國
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "taiwan" ? "default" : "outline"}
+                    onClick={() => setCategory("taiwan")}
+                  >
+                    台灣
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "vietnam" ? "default" : "outline"}
+                    onClick={() => setCategory("vietnam")}
+                  >
+                    越南
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "singapore" ? "default" : "outline"}
+                    onClick={() => setCategory("singapore")}
+                  >
+                    新加坡
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "malaysia" ? "default" : "outline"}
+                    onClick={() => setCategory("malaysia")}
+                  >
+                    馬來西亞
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "indonesia" ? "default" : "outline"}
+                    onClick={() => setCategory("indonesia")}
+                  >
+                    印尼
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "philippines" ? "default" : "outline"}
+                    onClick={() => setCategory("philippines")}
+                  >
+                    菲律賓
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "australia" ? "default" : "outline"}
+                    onClick={() => setCategory("australia")}
+                  >
+                    澳洲
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "france" ? "default" : "outline"}
+                    onClick={() => setCategory("france")}
+                  >
+                    法國
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "uk" ? "default" : "outline"}
+                    onClick={() => setCategory("uk")}
+                  >
+                    英國
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={category === "italy" ? "default" : "outline"}
+                    onClick={() => setCategory("italy")}
+                  >
+                    意大利
+                  </Button>
+                  <Button
+                    type="button"
                     variant={category === "asia" ? "default" : "outline"}
                     onClick={() => setCategory("asia")}
                   >
@@ -814,6 +898,102 @@ export default function Admin() {
                 onClick={() => setCategoryFilter("japan")}
               >
                 日本
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "thailand" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("thailand")}
+              >
+                泰國
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "korea" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("korea")}
+              >
+                韓國
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "taiwan" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("taiwan")}
+              >
+                台灣
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "vietnam" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("vietnam")}
+              >
+                越南
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "singapore" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("singapore")}
+              >
+                新加坡
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "malaysia" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("malaysia")}
+              >
+                馬來西亞
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "indonesia" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("indonesia")}
+              >
+                印尼
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "philippines" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("philippines")}
+              >
+                菲律賓
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "australia" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("australia")}
+              >
+                澳洲
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "france" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("france")}
+              >
+                法國
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "uk" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("uk")}
+              >
+                英國
+              </Button>
+              <Button
+                type="button"
+                variant={categoryFilter === "italy" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCategoryFilter("italy")}
+              >
+                意大利
               </Button>
               <Button
                 type="button"
@@ -1156,6 +1336,18 @@ export default function Admin() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="japan">日本</SelectItem>
+                      <SelectItem value="thailand">泰國</SelectItem>
+                      <SelectItem value="korea">韓國</SelectItem>
+                      <SelectItem value="taiwan">台灣</SelectItem>
+                      <SelectItem value="vietnam">越南</SelectItem>
+                      <SelectItem value="singapore">新加坡</SelectItem>
+                      <SelectItem value="malaysia">馬來西亞</SelectItem>
+                      <SelectItem value="indonesia">印尼</SelectItem>
+                      <SelectItem value="philippines">菲律賓</SelectItem>
+                      <SelectItem value="australia">澳洲</SelectItem>
+                      <SelectItem value="france">法國</SelectItem>
+                      <SelectItem value="uk">英國</SelectItem>
+                      <SelectItem value="italy">意大利</SelectItem>
                       <SelectItem value="asia">亞洲</SelectItem>
                       <SelectItem value="long_haul">長線</SelectItem>
                       <SelectItem value="guangdong">廣東省</SelectItem>
