@@ -62,6 +62,41 @@ export const adminRouter = router({
       return { success: true, jobId: (result as any).insertId || 0 };
     }),
 
+  // Batch create scrape jobs (without executing)
+  batchCreateScrapeJobs: adminProcedure
+    .input(
+      z.object({
+        urls: z.array(z.string().url()).max(100),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // Get default agency ID ("其他")
+      const { getAllAgencies } = await import("../db");
+      const agencies = await getAllAgencies();
+      const defaultAgency = agencies.find((a: any) => a.name === "其他");
+      
+      if (!defaultAgency) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "找不到預設旅行社",
+        });
+      }
+
+      const jobIds: number[] = [];
+      
+      for (const url of input.urls) {
+        const result = await createScrapeJob({
+          name: `爬蟲任務 - ${url.substring(0, 50)}`,
+          url,
+          agencyId: defaultAgency.id,
+          createdBy: ctx.user.id,
+        });
+        jobIds.push((result as any).insertId || 0);
+      }
+
+      return { success: true, jobIds, count: jobIds.length };
+    }),
+
   // Get all scrape jobs
   getScrapeJobs: adminProcedure.query(async () => {
     return await getAllScrapeJobs(50);

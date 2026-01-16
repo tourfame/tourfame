@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2 } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 
 // Users Management Component - Now imported from separate file
@@ -572,6 +572,17 @@ export default function Admin() {
     reader.readAsDataURL(logoFile);
   };
 
+  const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
+    onSuccess: (data) => {
+      toast.success(`✅ 成功創建 ${data.count} 個任務`);
+      setUrl("");
+      refetchJobs();
+    },
+    onError: (error: any) => {
+      toast.error(`創建失敗: ${error.message}`);
+    },
+  });
+
   const handleCreateJob = async () => {
     if (!url.trim()) {
       toast.error("請輸入網站URL");
@@ -594,49 +605,8 @@ export default function Admin() {
       return;
     }
 
-    // 批量創建任務並抓取
-    toast.loading(`🔍 正在批量創建 ${urls.length} 個任務...`, { 
-      id: "batch-create",
-      duration: Infinity 
-    });
-
-    let successCount = 0;
-    let failCount = 0;
-    const allTours: any[] = [];
-
-    for (let i = 0; i < urls.length; i++) {
-      const currentUrl = urls[i];
-      
-      try {
-        toast.loading(`🔍 正在抓取 ${i + 1}/${urls.length}: ${currentUrl.substring(0, 50)}...`, { 
-          id: "batch-create"
-        });
-
-        const result = await scrapeUrlMutation.mutateAsync({ url: currentUrl });
-        
-        if (result.tours && result.tours.length > 0) {
-          allTours.push(...result.tours);
-          successCount++;
-        } else {
-          failCount++;
-        }
-      } catch (error: any) {
-        console.error(`抓取失敗: ${currentUrl}`, error);
-        failCount++;
-      }
-    }
-
-    toast.dismiss("batch-create");
-
-    if (successCount > 0) {
-      toast.success(`✅ 成功抓取 ${successCount} 個 URL，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
-      setScrapedTours(allTours);
-      setScrapedUrl(urls[0]); // 保存第一個 URL
-      setShowImportDialog(true);
-      setUrl("");
-    } else {
-      toast.error(`所有 URL 都抓取失敗`);
-    }
+    // 批量創建任務（不執行抓取）
+    batchCreateMutation.mutate({ urls });
   };
 
   const handleExecute = (jobId: number) => {
@@ -816,10 +786,10 @@ export default function Admin() {
 
               <Button
                 onClick={handleCreateJob}
-                disabled={scrapeUrlMutation.isPending}
+                disabled={batchCreateMutation.isPending}
                 className="w-full"
               >
-                {scrapeUrlMutation.isPending ? (
+                {batchCreateMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                     批量創建中...
@@ -990,6 +960,63 @@ export default function Admin() {
             {/* Bulk Delete Button & Remove Duplicates Button */}
             {selectedJobIds.size > 0 && (
               <div className="mt-4 flex gap-2">
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={async () => {
+                    const selectedJobs = jobs?.filter(j => selectedJobIds.has(j.id) && j.status === 'pending') || [];
+                    if (selectedJobs.length === 0) {
+                      toast.error("沒有待執行的任務");
+                      return;
+                    }
+                    
+                    if (!confirm(`確定要執行選中的 ${selectedJobs.length} 個任務嗎？`)) {
+                      return;
+                    }
+
+                    let successCount = 0;
+                    let failCount = 0;
+                    const allTours: any[] = [];
+
+                    for (let i = 0; i < selectedJobs.length; i++) {
+                      const job = selectedJobs[i];
+                      
+                      try {
+                        toast.loading(`🔍 正在抓取 ${i + 1}/${selectedJobs.length}: ${job.url.substring(0, 50)}...`, { 
+                          id: "batch-execute"
+                        });
+
+                        setSelectedJobId(job.id);
+                        const result = await executeMutation.mutateAsync({ jobId: job.id });
+                        
+                        if (result.tours && result.tours.length > 0) {
+                          allTours.push(...result.tours);
+                          successCount++;
+                        } else {
+                          failCount++;
+                        }
+                      } catch (error: any) {
+                        console.error(`抓取失敗: ${job.url}`, error);
+                        failCount++;
+                      }
+                    }
+
+                    toast.dismiss("batch-execute");
+
+                    if (successCount > 0) {
+                      toast.success(`✅ 成功抓取 ${successCount} 個任務，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
+                      setScrapedTours(allTours);
+                      setShowImportDialog(true);
+                      setSelectedJobIds(new Set());
+                    } else {
+                      toast.error(`所有任務都抓取失敗`);
+                    }
+                  }}
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  批量執行 ({selectedJobIds.size})
+                </Button>
                 <Button
                   type="button"
                   variant="destructive"
