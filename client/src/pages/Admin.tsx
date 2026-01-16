@@ -497,6 +497,18 @@ export default function Admin() {
     },
   });
 
+  const deleteAgencyMutation = trpc.tours.deleteAgency.useMutation({
+    onSuccess: () => {
+      toast.success("旅行社已刪除");
+      // 刷新旅行社列表
+      refetchAgencies();
+    },
+    onError: (error: any) => {
+      toast.error(`刪除失敗: ${error.message}`);
+      console.error("Delete agency error:", error);
+    },
+  });
+
   const updateJobMutation = trpc.admin.updateScrapeJobInfo.useMutation({
     onSuccess: () => {
       toast.success("任務已更新");
@@ -1444,21 +1456,35 @@ export default function Admin() {
                         />
                       </div>
                     </div>
-                    <Button 
-                      size="sm" 
-                      onClick={() => {
-                        const whatsapp = (document.getElementById(`whatsapp-${agency.id}`) as HTMLInputElement)?.value;
-                        const phone = (document.getElementById(`phone-${agency.id}`) as HTMLInputElement)?.value;
-                        updateAgencyMutation.mutate({
-                          agencyId: agency.id,
-                          whatsapp: whatsapp || undefined,
-                          phone: phone || undefined,
-                        });
-                      }}
-                      disabled={updateAgencyMutation.isPending}
-                    >
-                      {updateAgencyMutation.isPending ? "保存中..." : "保存"}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        onClick={() => {
+                          const whatsapp = (document.getElementById(`whatsapp-${agency.id}`) as HTMLInputElement)?.value;
+                          const phone = (document.getElementById(`phone-${agency.id}`) as HTMLInputElement)?.value;
+                          updateAgencyMutation.mutate({
+                            agencyId: agency.id,
+                            whatsapp: whatsapp || undefined,
+                            phone: phone || undefined,
+                          });
+                        }}
+                        disabled={updateAgencyMutation.isPending}
+                      >
+                        {updateAgencyMutation.isPending ? "保存中..." : "保存"}
+                      </Button>
+                      <Button 
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => {
+                          if (confirm(`確定要刪除旅行社「${agency.name}」嗎？此操作無法復原。`)) {
+                            deleteAgencyMutation.mutate({ agencyId: agency.id });
+                          }
+                        }}
+                        disabled={deleteAgencyMutation.isPending}
+                      >
+                        {deleteAgencyMutation.isPending ? "刪除中..." : "刪除"}
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

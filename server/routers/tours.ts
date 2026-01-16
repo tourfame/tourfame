@@ -108,6 +108,22 @@ export const toursRouter = router({
       return { success: true };
     }),
 
+  // Delete agency
+  deleteAgency: publicProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { deleteAgency } = await import("../db");
+      await deleteAgency(input.agencyId);
+      return { success: true };
+    }),
+
   // Create rating
   createRating: publicProcedure
     .input(

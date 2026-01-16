@@ -393,6 +393,31 @@ export async function updateAgency(agencyId: number, data: { whatsapp?: string; 
   await db.update(agencies).set(data).where(eq(agencies.id, agencyId));
 }
 
+export async function deleteAgency(agencyId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Check if agency has associated tours
+  const toursCount = await db.select({ count: sql<number>`count(*)` })
+    .from(tours)
+    .where(eq(tours.agencyId, agencyId));
+  
+  if (toursCount[0]?.count > 0) {
+    throw new Error(`無法刪除：該旅行社還有 ${toursCount[0].count} 個相關的旅行團。請先刪除所有相關旅行團。`);
+  }
+
+  // Check if agency has associated scrape jobs
+  const jobsCount = await db.select({ count: sql<number>`count(*)` })
+    .from(scrapeJobs)
+    .where(eq(scrapeJobs.agencyId, agencyId));
+  
+  if (jobsCount[0]?.count > 0) {
+    throw new Error(`無法刪除：該旅行社還有 ${jobsCount[0].count} 個相關的爬蟲任務。請先刪除所有相關任務。`);
+  }
+
+  await db.delete(agencies).where(eq(agencies.id, agencyId));
+}
+
 // ==================== Scrape Job Queries ====================
 
 export async function createScrapeJob(data: {
@@ -533,13 +558,7 @@ export async function bulkInsertTours(toursData: any[]) {
   }
 }
 
-export async function deleteAgency(agencyId: number) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
 
-  // 由於已設置 CASCADE，刪除旅行社會自動刪除相關的旅行團
-  await db.delete(agencies).where(eq(agencies.id, agencyId));
-}
 
 // ==================== Tour Management ====================
 
