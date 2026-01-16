@@ -529,3 +529,11 @@
 - [ ] 記錄所有測試結果
 - [ ] 列出需要修復的問題
 - [ ] 修復問題並重新測試
+
+## 修復登入和註冊頁面的英文錯誤訊息 (2026-01-16)
+- [x] 修復登入頁面 (Login.tsx) - 添加 noValidate 和自定義 email 驗證
+- [x] 修復註冊頁面 (Register.tsx) - 添加 noValidate 和自定義 email 驗證
+- [x] 修復忘記密碼頁面 (ForgotPassword.tsx) - 添加 noValidate 和自定義 email 驗證
+- [x] 將「The string did not match the expected pattern.」改為中文提示「請輸入有效的電郵地址」
+- [x] 測試登入功能
+- [ ] 保存檢查點
