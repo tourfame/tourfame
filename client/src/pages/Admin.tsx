@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,6 +278,34 @@ export default function Admin() {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
+  
+  // Load deleted tour indices from localStorage
+  const [deletedTourIndices, setDeletedTourIndices] = useState<Map<number, Set<number>>>(() => {
+    try {
+      const stored = localStorage.getItem('deletedTourIndices');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return new Map(Object.entries(parsed).map(([key, value]) => [Number(key), new Set(value as number[])]));
+      }
+    } catch (error) {
+      console.error('[DeletedTours] Failed to load from localStorage:', error);
+    }
+    return new Map();
+  });
+  
+  // Save deleted tour indices to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      const toStore: Record<number, number[]> = {};
+      deletedTourIndices.forEach((value, key) => {
+        toStore[key] = Array.from(value);
+      });
+      localStorage.setItem('deletedTourIndices', JSON.stringify(toStore));
+      console.log('[DeletedTours] Saved to localStorage:', toStore);
+    } catch (error) {
+      console.error('[DeletedTours] Failed to save to localStorage:', error);
+    }
+  }, [deletedTourIndices]);
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
@@ -1261,7 +1289,11 @@ export default function Admin() {
                               variant="outline"
                               onClick={async () => {
                                 setSelectedJobId(job.id);
-                                setScrapedTours(JSON.parse(job.rawData!));
+                                const allTours = JSON.parse(job.rawData!);
+                                // Filter out deleted tours
+                                const deletedIndices = deletedTourIndices.get(job.id) || new Set();
+                                const filteredTours = allTours.filter((_: any, index: number) => !deletedIndices.has(index));
+                                setScrapedTours(filteredTours);
                                 
                                 // If sourceUrl exists but no pdfUrl, upload PDF on-demand
                                 if (job.sourceUrl && !job.pdfUrl) {
@@ -1811,6 +1843,23 @@ export default function Admin() {
                             
                             console.log(`[Delete] Deleting tour at index ${index}`);
                             console.log(`[Delete] Current tours count: ${scrapedTours.length}`);
+                            
+                            // Track deleted index for this job
+                            if (selectedJobId) {
+                              const currentDeleted = deletedTourIndices.get(selectedJobId) || new Set();
+                              // Need to map current index to original index
+                              const allTours = JSON.parse(jobs?.find(j => j.id === selectedJobId)?.rawData || '[]');
+                              const currentTour = scrapedTours[index];
+                              const originalIndex = allTours.findIndex((t: any) => 
+                                t.title === currentTour.title && 
+                                t.destination === currentTour.destination && 
+                                t.price === currentTour.price
+                              );
+                              if (originalIndex !== -1) {
+                                currentDeleted.add(originalIndex);
+                                setDeletedTourIndices(new Map(deletedTourIndices.set(selectedJobId, currentDeleted)));
+                              }
+                            }
                             
                             const updatedTours = scrapedTours.filter((_, i) => i !== index);
                             console.log(`[Delete] Updated tours count: ${updatedTours.length}`);
