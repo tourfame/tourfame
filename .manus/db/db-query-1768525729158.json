@@ -1,0 +1,73 @@
+{
+  "query": "SHOW TABLES; SELECT id, email, name, role FROM users WHERE email IN ('a@a.com', 'adhomer88@gmail.com');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SHOW TABLES; SELECT id, email, name, role FROM users WHERE email IN ('a@a.com', 'adhomer88@gmail.com');",
+  "rows": [
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "affiliate_clicks"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "affiliate_conversions"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "agencies"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "answers"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "favorites"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "price_history"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "price_watches"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "questions"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "reviews"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "scrape_jobs"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "tags"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "tour_comments"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "tour_ratings"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "tour_tags"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "tours"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "users"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "view_history"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "id\temail\tname\trole"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "330001\tA@a.com\t美美\tuser"
+    },
+    {
+      "Tables_in_34rGkrqdufx3iaKMjm7fFo": "1\tadhomer88@gmail.com\tadhomer adhomer\tadmin"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_34rGkrqdufx3iaKMjm7fFo\n__drizzle_migrations\naffiliate_clicks\naffiliate_conversions\nagencies\nanswers\nfavorites\nprice_history\nprice_watches\nquestions\nreviews\nscrape_jobs\ntags\ntour_comments\ntour_ratings\ntour_tags\ntours\nusers\nview_history\nid\temail\tname\trole\n330001\tA@a.com\t美美\tuser\n1\tadhomer88@gmail.com\tadhomer adhomer\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 1735
+}

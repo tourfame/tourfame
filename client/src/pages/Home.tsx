@@ -123,28 +123,9 @@ export default function Home() {
               {/* 為你推薦 Tab */}
               <TabsContent value="recommendations" className="mt-0">
                 <div className="bg-white rounded-2xl shadow-sm border border-border p-8 mb-6">
-                  <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center justify-center w-14 h-14 rounded-full bg-red-50">
-                        <Heart className="h-7 w-7 text-red-500 fill-red-500" />
-                      </div>
-                      <div>
-                        <h2 className="mb-1 text-3xl font-bold">為你推薦</h2>
-                        <p className="text-sm text-muted-foreground">根據您的喜好精選旅遊團</p>
-                      </div>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="lg"
-                      className="rounded-xl hover:bg-primary hover:text-white transition-all"
-                      onClick={() => { 
-                        setLocation("/recommendations"); 
-                        window.scrollTo(0, 0); 
-                      }}
-                    >
-                      查看全部
-                    </Button>
-                  </div>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    為你推薦了 {displayFeaturedTours?.length || 0} 個旅行團
+                  </p>
                 {isLoading ? (
                   <div className="flex justify-center items-center py-24">
                     <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -170,39 +151,18 @@ export default function Home() {
               {/* 我的收藏 Tab */}
               <TabsContent value="favorites" className="mt-0">
                 <div className="bg-white rounded-2xl shadow-sm border border-border p-8 mb-6">
-                  <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center justify-center w-14 h-14 rounded-full bg-red-50">
-                        <Heart className="h-7 w-7 text-red-500 fill-red-500" />
-                      </div>
-                      <div>
-                        <h2 className="mb-1 text-3xl font-bold">我的收藏</h2>
-                        {isAuthenticated && (
-                          <p className="text-sm text-muted-foreground">
-                            您收藏了 {favoriteTours?.length || 0} 個旅遊團
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="lg"
-                      className="rounded-xl hover:bg-primary hover:text-white transition-all"
-                      onClick={() => { 
-                        setLocation("/favorites"); 
-                        window.scrollTo(0, 0); 
-                      }}
-                    >
-                      查看全部
-                    </Button>
-                  </div>
+                  {isAuthenticated && (
+                    <p className="text-sm text-muted-foreground mb-6">
+                      你收藏了 {favoriteTours?.length || 0} 個旅行團
+                    </p>
+                  )}
                 {!isAuthenticated ? (
                   <div className="flex flex-col items-center justify-center py-24 text-center">
                     <div className="flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-6">
                       <Heart className="h-10 w-10 text-primary" strokeWidth={1.5} />
                     </div>
                     <p className="text-foreground text-xl font-semibold mb-2">請先登入查看收藏</p>
-                    <p className="text-muted-foreground text-base mb-6">登入後即可查看您收藏的所有旅遊團</p>
+                    <p className="text-muted-foreground text-base mb-6">登入後即可查看您收藏的所有旅行團</p>
                     <Button 
                       onClick={() => setLocation("/login")} 
                       size="lg" 
@@ -221,7 +181,7 @@ export default function Home() {
                       <Heart className="h-16 w-16 text-gray-300" strokeWidth={1.5} />
                     </div>
                     <p className="text-foreground text-2xl font-bold mb-2">收藏夾是空的</p>
-                    <p className="text-muted-foreground text-base mb-8">開始探索並收藏您喜歡的旅遊團吧！</p>
+                    <p className="text-muted-foreground text-base mb-8">開始探索並收藏您喜歡的旅行團吧！</p>
                     <Button 
                       onClick={() => setLocation("/tours")} 
                       size="lg" 

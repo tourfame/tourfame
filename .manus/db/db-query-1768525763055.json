@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, email, name, role FROM users WHERE email IN ('a@a.com', 'adhomer88@gmail.com');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, email, name, role FROM users WHERE email IN ('a@a.com', 'adhomer88@gmail.com');",
+  "rows": [
+    {
+      "id": "330001",
+      "email": "A@a.com",
+      "name": "測試用戶",
+      "role": "user"
+    },
+    {
+      "id": "1",
+      "email": "adhomer88@gmail.com",
+      "name": "管理員",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\trole\n330001\tA@a.com\t測試用戶\tuser\n1\tadhomer88@gmail.com\t管理員\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 1518
+}
