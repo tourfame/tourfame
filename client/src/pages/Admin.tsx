@@ -240,6 +240,27 @@ function ToursManagement() {
   );
 }
 
+// Category options
+const categories = [
+  { value: "japan", label: "日本" },
+  { value: "thailand", label: "泰國" },
+  { value: "korea", label: "韓國" },
+  { value: "taiwan", label: "台灣" },
+  { value: "vietnam", label: "越南" },
+  { value: "singapore", label: "新加坡" },
+  { value: "malaysia", label: "馬來西亞" },
+  { value: "indonesia", label: "印尼" },
+  { value: "philippines", label: "菲律賓" },
+  { value: "australia", label: "澳洲" },
+  { value: "france", label: "法國" },
+  { value: "uk", label: "英國" },
+  { value: "italy", label: "意大利" },
+  { value: "asia", label: "亞洲" },
+  { value: "long_haul", label: "長線" },
+  { value: "guangdong", label: "廣東省" },
+  { value: "china_long_haul", label: "中國長線" },
+] as const;
+
 export default function Admin() {
   const [url, setUrl] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
@@ -258,6 +279,8 @@ export default function Admin() {
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
+  // State for scraped tour edits (agency, category, image)
+  const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string }>>({});
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies, refetch: refetchAgencies } = trpc.tours.getAgencies.useQuery();
@@ -432,6 +455,57 @@ export default function Admin() {
       toast.error(`更新失敗: ${error.message}`);
     },
   });
+
+  const handleScrapedImageChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("請選擇圖片檔案");
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("圖片大小不能超過5MB");
+      return;
+    }
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setScrapedTourEdits(prev => ({
+        ...prev,
+        [index]: {
+          ...prev[index],
+          imageFile: file,
+          imagePreview: reader.result as string,
+        }
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleScrapedCategoryChange = (index: number, categoryValue: string) => {
+    setScrapedTourEdits(prev => ({
+      ...prev,
+      [index]: {
+        ...prev[index],
+        category: categoryValue,
+      }
+    }));
+  };
+
+  const handleScrapedAgencyChange = (index: number, agencyId: string) => {
+    setScrapedTourEdits(prev => ({
+      ...prev,
+      [index]: {
+        ...prev[index],
+        agencyId: parseInt(agencyId),
+      }
+    }));
+  };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1448,6 +1522,69 @@ export default function Admin() {
                       {editingScrapedIndex === index ? (
                         <div className="space-y-3">
                           <div>
+                            <Label htmlFor={`scraped-image-${index}`}>旅行團圖片（可選）</Label>
+                            <Input
+                              id={`scraped-image-${index}`}
+                              type="file"
+                              accept="image/jpeg,image/png"
+                              className="mt-1"
+                              onChange={(e) => handleScrapedImageChange(index, e)}
+                            />
+                            {(scrapedTourEdits[index]?.imagePreview || tour.imageUrl) && (
+                              <div className="mt-2">
+                                <img 
+                                  src={scrapedTourEdits[index]?.imagePreview || tour.imageUrl} 
+                                  alt="預覽" 
+                                  className="w-32 h-32 object-cover rounded" 
+                                />
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <Label htmlFor={`scraped-agency-${index}`}>旅行社</Label>
+                            <Select
+                              value={scrapedTourEdits[index]?.agencyId?.toString() || (() => {
+                                const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                return selectedJob?.agencyId?.toString() || '';
+                              })()}
+                              onValueChange={(value) => handleScrapedAgencyChange(index, value)}
+                            >
+                              <SelectTrigger id={`scraped-agency-${index}`} className="mt-1">
+                                <SelectValue placeholder="選擇旅行社" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {sortedAgencies?.map((agency) => (
+                                  <SelectItem key={agency.id} value={agency.id.toString()}>
+                                    {agency.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>分類</Label>
+                            <div className="flex flex-wrap gap-2 mt-2">
+                              {categories.map((cat) => (
+                                <Button
+                                  key={cat.value}
+                                  type="button"
+                                  size="sm"
+                                  variant={(() => {
+                                    const currentCategory = scrapedTourEdits[index]?.category || (() => {
+                                      const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                      return selectedJob?.category;
+                                    })();
+                                    return currentCategory === cat.value ? "default" : "outline";
+                                  })()}
+                                  onClick={() => handleScrapedCategoryChange(index, cat.value)}
+                                  className="text-sm"
+                                >
+                                  {cat.label}
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
                             <Label htmlFor={`scraped-url-${index}`}>網站URL</Label>
                             <Input
                               id={`scraped-url-${index}`}
@@ -1545,7 +1682,7 @@ export default function Admin() {
                           <div className="flex gap-2 mt-2">
                             <Button
                               size="sm"
-                              onClick={() => {
+                              onClick={async () => {
                                 const sourceUrl = (document.getElementById(`scraped-url-${index}`) as HTMLInputElement)?.value;
                                 const title = (document.getElementById(`scraped-title-${index}`) as HTMLInputElement)?.value;
                                 const destination = (document.getElementById(`scraped-destination-${index}`) as HTMLInputElement)?.value;
@@ -1555,6 +1692,35 @@ export default function Admin() {
                                 const highlights = (document.getElementById(`scraped-highlights-${index}`) as HTMLInputElement)?.value;
                                 const whatsapp = (document.getElementById(`scraped-whatsapp-${index}`) as HTMLInputElement)?.value;
                                 const phone = (document.getElementById(`scraped-phone-${index}`) as HTMLInputElement)?.value;
+
+                                // Get edited values
+                                const edits = scrapedTourEdits[index] || {};
+                                const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                
+                                // Upload image if exists
+                                let imageUrl = tour.imageUrl;
+                                if (edits.imageFile && edits.agencyId) {
+                                  try {
+                                    const reader = new FileReader();
+                                    const base64Promise = new Promise<string>((resolve) => {
+                                      reader.onloadend = () => {
+                                        const base64 = (reader.result as string).split(",")[1];
+                                        resolve(base64);
+                                      };
+                                      reader.readAsDataURL(edits.imageFile!);
+                                    });
+                                    const base64 = await base64Promise;
+                                    const result = await uploadLogoMutation.mutateAsync({
+                                      agencyId: edits.agencyId,
+                                      imageData: base64,
+                                      mimeType: edits.imageFile.type,
+                                    });
+                                    imageUrl = result.logoUrl;
+                                  } catch (error) {
+                                    toast.error("圖片上傳失敗");
+                                    return;
+                                  }
+                                }
 
                                 const updatedTours = [...scrapedTours];
                                 updatedTours[index] = {
@@ -1568,6 +1734,9 @@ export default function Admin() {
                                   highlights,
                                   whatsapp,
                                   phone,
+                                  agencyId: edits.agencyId || selectedJob?.agencyId,
+                                  category: edits.category || selectedJob?.category,
+                                  imageUrl,
                                 };
                                 setScrapedTours(updatedTours);
                                 setEditingScrapedIndex(null);
