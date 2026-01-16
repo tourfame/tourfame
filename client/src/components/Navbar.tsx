@@ -48,14 +48,14 @@ export default function Navbar() {
                 首頁
               </a>
             </Link>
-            <Link href="/favorites">
-              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
-                我的收藏
-              </a>
-            </Link>
             <Link href="/recommendations">
               <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
                 為你推薦
+              </a>
+            </Link>
+            <Link href="/favorites">
+              <a className="text-foreground hover:text-primary transition-colors font-medium" onClick={() => window.scrollTo(0, 0)}>
+                我的收藏
               </a>
             </Link>
           </div>
@@ -135,17 +135,6 @@ export default function Navbar() {
                 首頁
               </a>
             </Link>
-            <Link href="/favorites">
-              <a
-                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
-                onClick={(e) => { 
-                  setMobileMenuOpen(false); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                我的收藏
-              </a>
-            </Link>
             <Link href="/recommendations">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
@@ -155,6 +144,17 @@ export default function Navbar() {
                 }}
               >
                 為你推薦
+              </a>
+            </Link>
+            <Link href="/favorites">
+              <a
+                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
+              >
+                我的收藏
               </a>
             </Link>
             <div className="pt-6 mt-4 border-t border-border space-y-2">

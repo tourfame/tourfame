@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Loader2, TrendingUp, ShieldCheck, Award } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 
 
@@ -34,9 +36,14 @@ const categories = [
 export default function Home() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const { user, isAuthenticated } = useAuth();
   
   // Fetch real data from API
-  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 5 });
+  const { data: featuredTours, isLoading } = trpc.tours.getFeatured.useQuery({ limit: 6 });
+  const { data: favoriteTours, isLoading: favoritesLoading } = trpc.tours.getUserFavorites.useQuery(
+    undefined,
+    { enabled: isAuthenticated }
+  );
   
   // Filter tours by selected category
   const filteredTours = featuredTours?.filter((tour: any) => {
@@ -94,42 +101,85 @@ export default function Home() {
         {/* Hero Section */}
         <HeroSection />
 
-        {/* Featured Tours Section */}
+        {/* Tabs Section: 為你推薦 & 我的收藏 */}
         <section className="py-16">
           <div className="container">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="mb-2">精選旅行團</h2>
-              </div>
-              <Button 
-                variant="outline" 
-                onClick={() => { 
-                  setLocation("/tours"); 
-                  window.scrollTo(0, 0); 
-                }}
-              >
-                查看全部
-              </Button>
-            </div>
-
-
-
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : displayFeaturedTours.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-muted-foreground text-lg mb-2">暂無旅行團資訊</p>
-                <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayFeaturedTours.map((tour: any) => (
-                  <TourCard key={tour.id} tour={tour as any} />
-                ))}
-              </div>
-            )}
+            <Tabs defaultValue="recommendations" className="w-full">
+              <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
+                <TabsTrigger value="recommendations">為你推薦</TabsTrigger>
+                <TabsTrigger value="favorites">我的收藏</TabsTrigger>
+              </TabsList>
+              
+              {/* 為你推薦 Tab */}
+              <TabsContent value="recommendations">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="mb-2">為你推薦</h2>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => { 
+                      setLocation("/recommendations"); 
+                      window.scrollTo(0, 0); 
+                    }}
+                  >
+                    查看全部
+                  </Button>
+                </div>
+                {isLoading ? (
+                  <div className="flex justify-center items-center py-20">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : displayFeaturedTours.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-muted-foreground text-lg mb-2">暂無推薦旅行團</p>
+                    <p className="text-sm text-muted-foreground">請從管理後台導入旅行團數據</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {displayFeaturedTours.map((tour: any) => (
+                      <TourCard key={tour.id} tour={tour as any} />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+              
+              {/* 我的收藏 Tab */}
+              <TabsContent value="favorites">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="mb-2">我的收藏</h2>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => { 
+                      setLocation("/favorites"); 
+                      window.scrollTo(0, 0); 
+                    }}
+                  >
+                    查看全部
+                  </Button>
+                </div>
+                {!isAuthenticated ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-muted-foreground text-lg mb-4">請先登入查看收藏</p>
+                    <Button onClick={() => setLocation("/login")}>立即登入</Button>
+                  </div>
+                ) : favoritesLoading ? (
+                  <div className="flex justify-center items-center py-20">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : !favoriteTours || favoriteTours.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-muted-foreground text-lg mb-2">您還沒有收藏任何旅行團</p>
+                    <p className="text-sm text-muted-foreground mb-4">瀏覽旅行團並點擊愛心按鈕添加收藏</p>
+                    <Button onClick={() => setLocation("/tours")}>瀏覽旅行團</Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {favoriteTours.slice(0, 6).map((tour: any) => (
+                      <TourCard key={tour.id} tour={tour as any} />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
         </section>
 
