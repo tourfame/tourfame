@@ -7,7 +7,12 @@ import {
   getUserById,
   verifyPassword,
   updateUserLastSignIn,
+  setPasswordResetToken,
+  getUserByResetToken,
+  resetUserPassword,
 } from "../db";
+import { sendPasswordResetEmail } from "../_core/email";
+import crypto from "crypto";
 import { SignJWT } from "jose";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "../_core/cookies";
@@ -171,16 +176,76 @@ export const authRouter = router({
         };
       }
 
-      // TODO: Generate password reset token and send email
-      // For now, just return success
-      // In production, you would:
-      // 1. Generate a unique reset token
-      // 2. Store it in database with expiration
-      // 3. Send email with reset link
-      
+      // Generate reset token
+      const resetToken = crypto.randomBytes(32).toString("hex");
+      const expiryDate = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+
+      // Store token in database
+      await setPasswordResetToken(user.id, resetToken, expiryDate);
+
+      // Send email
+      const emailSent = await sendPasswordResetEmail(
+        user.email,
+        resetToken,
+        user.name || user.email
+      );
+
+      if (!emailSent) {
+        console.error("[Auth] Failed to send password reset email to", user.email);
+      }
+
       return {
         success: true,
         message: "如果該電郵地址存在，我們已發送重設密碼連結",
+      };
+    }),
+
+  // Reset password
+  resetPassword: publicProcedure
+    .input(
+      z.object({
+        token: z.string().min(1, "無效的重設連結"),
+        newPassword: z.string().min(6, "密碼至少需要 6 個字符"),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // Find user by reset token
+      const user = await getUserByResetToken(input.token);
+
+      if (!user) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "重設連結無效或已過期",
+        });
+      }
+
+      // Check if token is expired
+      if (!user.resetTokenExpiry || new Date() > user.resetTokenExpiry) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "重設連結已過期",
+        });
+      }
+
+      // Reset password
+      await resetUserPassword(user.id, input.newPassword);
+
+      // Generate new token for auto-login
+      const token = await generateToken(user.id);
+
+      // Set cookie
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      ctx.res.cookie(COOKIE_NAME, token, cookieOptions);
+
+      return {
+        success: true,
+        message: "密碼重設成功",
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        },
       };
     }),
 });

@@ -86,6 +86,54 @@ export async function updateUserLastSignIn(userId: number) {
     .where(eq(users.id, userId));
 }
 
+export async function setPasswordResetToken(
+  userId: number,
+  resetToken: string,
+  expiryDate: Date
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({
+      resetToken: resetToken,
+      resetTokenExpiry: expiryDate,
+    })
+    .where(eq(users.id, userId));
+}
+
+export async function getUserByResetToken(resetToken: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.resetToken, resetToken))
+    .limit(1);
+
+  return result[0] || null;
+}
+
+export async function resetUserPassword(userId: number, newPassword: string) {
+  const db = await getDb();
+  if (!db) return;
+
+  // Hash new password
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  // Update password and clear reset token
+  await db
+    .update(users)
+    .set({
+      password: hashedPassword,
+      resetToken: null,
+      resetTokenExpiry: null,
+    })
+    .where(eq(users.id, userId));
+}
+
 // ==================== Tour Queries ====================
 
 export async function getFeaturedTours(limit: number = 5) {

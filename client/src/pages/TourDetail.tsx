@@ -269,18 +269,31 @@ export default function TourDetail() {
                 {/* Itinerary Tab */}
                 <TabsContent value="itinerary" className="space-y-6 mt-6">
                   {/* Highlights */}
-                  {tour.highlights && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>行程亮點</CardTitle>
-                      </CardHeader>
-                      <CardContent>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>行程亮點</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {tour.highlights ? (
                         <div className="prose max-w-none">
                           <p className="whitespace-pre-wrap">{tour.highlights}</p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <p className="mb-4">暫無行程亮點資訊</p>
+                          {tour.sourceUrl && (
+                            <Button
+                              variant="outline"
+                              onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                            >
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              前往旅行社網站查看
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
 
                   {/* Itinerary */}
                   <Card>
@@ -288,59 +301,128 @@ export default function TourDetail() {
                       <CardTitle>詳細行程</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="prose max-w-none">
-                        <p className="whitespace-pre-wrap">{tour.itinerary}</p>
-                      </div>
+                      {tour.itinerary ? (
+                        <div className="prose max-w-none">
+                          <p className="whitespace-pre-wrap">{tour.itinerary}</p>
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <p className="mb-4">暫無詳細行程資訊</p>
+                          {tour.sourceUrl && (
+                            <Button
+                              variant="outline"
+                              onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                            >
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              前往旅行社網站查看
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
 
                   {/* Inclusions & Exclusions */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {tour.inclusions && (
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="text-lg">費用包含</CardTitle>
-                        </CardHeader>
-                        <CardContent>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">費用包含</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {tour.inclusions ? (
                           <p className="whitespace-pre-wrap text-sm">{tour.inclusions}</p>
-                        </CardContent>
-                      </Card>
-                    )}
-                    {tour.exclusions && (
-                      <Card>
-                        <CardHeader>
-                          <CardTitle className="text-lg">費用不包含</CardTitle>
-                        </CardHeader>
-                        <CardContent>
+                        ) : (
+                          <div className="text-center py-4 text-muted-foreground text-sm">
+                            <p className="mb-2">暫無費用包含資訊</p>
+                            {tour.sourceUrl && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                查看詳情
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">費用不包含</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {tour.exclusions ? (
                           <p className="whitespace-pre-wrap text-sm">{tour.exclusions}</p>
-                        </CardContent>
-                      </Card>
-                    )}
+                        ) : (
+                          <div className="text-center py-4 text-muted-foreground text-sm">
+                            <p className="mb-2">暫無費用不包含資訊</p>
+                            {tour.sourceUrl && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                查看詳情
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
                   </div>
 
                   {/* Hotels */}
-                  {tour.hotels && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>住宿安排</CardTitle>
-                      </CardHeader>
-                      <CardContent>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>住宿安排</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {tour.hotels ? (
                         <p className="whitespace-pre-wrap">{tour.hotels}</p>
-                      </CardContent>
-                    </Card>
-                  )}
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <p className="mb-4">暫無住宿安排資訊</p>
+                          {tour.sourceUrl && (
+                            <Button
+                              variant="outline"
+                              onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                            >
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              前往旅行社網站查看
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
 
                   {/* Meals */}
-                  {tour.meals && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>餐食安排</CardTitle>
-                      </CardHeader>
-                      <CardContent>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>餐食安排</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      {tour.meals ? (
                         <p className="whitespace-pre-wrap">{tour.meals}</p>
-                      </CardContent>
-                    </Card>
-                  )}
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <p className="mb-4">暫無餐食安排資訊</p>
+                          {tour.sourceUrl && (
+                            <Button
+                              variant="outline"
+                              onClick={() => window.open(tour.sourceUrl!, "_blank")}
+                            >
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              前往旅行社網站查看
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
                 </TabsContent>
 
                 {/* Reviews Tab */}
