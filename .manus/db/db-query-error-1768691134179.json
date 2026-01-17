@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, status, tours_found, scraped_data FROM scrape_jobs WHERE id = 630001 LIMIT 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, status, tours_found, scraped_data FROM scrape_jobs WHERE id = 630001 LIMIT 1;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'tours_found' in 'field list'"
+  ]
+}

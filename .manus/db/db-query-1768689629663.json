@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, title, highlights, itinerary, inclusions, exclusions, hotels, meals FROM tours LIMIT 3;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, highlights, itinerary, inclusions, exclusions, hotels, meals FROM tours LIMIT 3;",
+  "rows": [
+    {
+      "id": "450002",
+      "title": "【5鑽】【皇牌】山東‧青島、泰安、濟南、東營6天純玩之旅 黃河口生態旅遊區(十萬鳥浪回巢、近距離觀看餵飼珍稀雀鳥)、五嶽之首泰山、濟南大明湖畫舫、泉水下午茶、凱賓斯基酒店53層雲端早餐、雲上海天觀光廳",
+      "highlights": "",
+      "itinerary": "詳細行程請查看旅行社網站",
+      "inclusions": "NULL",
+      "exclusions": "NULL",
+      "hotels": "NULL",
+      "meals": "NULL"
+    },
+    {
+      "id": "450003",
+      "title": "冰雪世界『東北夢幻雪鄉』長白山風景區 鏡泊湖冬捕、吉林奇觀【霧凇樹掛】8天純玩團",
+      "highlights": "",
+      "itinerary": "詳細行程請查看旅行社網站",
+      "inclusions": "NULL",
+      "exclusions": "NULL",
+      "hotels": "NULL",
+      "meals": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\thighlights\titinerary\tinclusions\texclusions\thotels\tmeals\n450002\t【5鑽】【皇牌】山東‧青島、泰安、濟南、東營6天純玩之旅 黃河口生態旅遊區(十萬鳥浪回巢、近距離觀看餵飼珍稀雀鳥)、五嶽之首泰山、濟南大明湖畫舫、泉水下午茶、凱賓斯基酒店53層雲端早餐、雲上海天觀光廳\t\t詳細行程請查看旅行社網站\tNULL\tNULL\tNULL\tNULL\n450003\t冰雪世界『東北夢幻雪鄉』長白山風景區 鏡泊湖冬捕、吉林奇觀【霧凇樹掛】8天純玩團\t\t詳細行程請查看旅行社網站\tNULL\tNULL\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 1610
+}

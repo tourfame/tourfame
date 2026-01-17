@@ -273,16 +273,29 @@ IMPORTANT:
 - Extract contact information (WhatsApp, phone) from anywhere in the content
               
 For each tour found, extract:
+
+**基本信息（必填）：**
 - title: Tour title/name (required)
 - destination: Destination country/city (required)
 - days: Number of days (integer, required)
 - nights: Number of nights (integer, required)
 - price: Price in HKD (decimal number only, no currency symbol, required)
+
+**行程信息（盡量提取，找不到则用空字符串）：**
+- highlights: Tour highlights, key attractions, special activities (string)
+- itinerary: Detailed day-by-day itinerary (string)
+- inclusions: What's included in the price (flights, hotels, meals, tickets, etc.) (string)
+- exclusions: What's NOT included (visa fees, tips, optional activities, etc.) (string)
+
+**住宿與餐食（盡量提取，找不到则用空字符串）：**
+- hotels: Hotel arrangements (hotel names, star ratings, locations) (string)
+- meals: Meal arrangements (breakfast, lunch, dinner details) (string)
+
+**其他信息（可選）：**
 - departureDate: Departure date (ISO format YYYY-MM-DD, use empty string if not found)
-- highlights: Tour highlights (string, use empty string if not found)
-- itinerary: Detailed itinerary (string, use empty string if not found)
-- whatsapp: WhatsApp contact number (string, extract from content if available, use empty string if not found)
-- phone: Phone contact number (string, extract from content if available, use empty string if not found)
+- imageUrl: Image URL (string, use empty string if not found)
+- whatsapp: WhatsApp contact number (string, use empty string if not found)
+- phone: Phone contact number (string, use empty string if not found)
 
 Return a JSON array of tour objects. If no tours found, return empty array.`,
             },
@@ -312,6 +325,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         departureDate: { type: "string" },
                         highlights: { type: "string" },
                         itinerary: { type: "string" },
+                        inclusions: { type: "string", description: "What's included in the price or empty string" },
+                        exclusions: { type: "string", description: "What's NOT included or empty string" },
+                        hotels: { type: "string", description: "Hotel arrangements or empty string" },
+                        meals: { type: "string", description: "Meal arrangements or empty string" },
                         imageUrl: { type: "string", description: "Image URL or empty string if not available" },
                         whatsapp: { type: "string", description: "WhatsApp contact number or empty string if not available" },
                         phone: { type: "string", description: "Phone contact number or empty string if not available" },
@@ -564,6 +581,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             departureDate: z.string().optional(),
             highlights: z.string().optional(),
             itinerary: z.string().optional(),
+            inclusions: z.string().optional(),
+            exclusions: z.string().optional(),
+            hotels: z.string().optional(),
+            meals: z.string().optional(),
             agencyId: z.number(),
             tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]),
             imageUrl: z.string().optional(),
@@ -605,6 +626,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           minGroupSize: 10,
           itinerary: tour.itinerary || "詳細行程請查看旅行社網站",
           highlights: tour.highlights || "",
+          inclusions: tour.inclusions || "",
+          exclusions: tour.exclusions || "",
+          hotels: tour.hotels || "",
+          meals: tour.meals || "",
           affiliateLink: `https://example.com/tour/${Date.now()}`,
           imageUrl: tour.imageUrl || null,
           sourceUrl: sourceUrl, // Add sourceUrl from scrape job
@@ -1088,16 +1113,29 @@ IMPORTANT:
 - Be flexible with date formats and number formats
               
 For each tour found, extract:
+
+**基本信息（必填）：**
 - title: Tour title/name (required)
 - destination: Destination country/city (required)
 - days: Number of days (integer, required)
 - nights: Number of nights (integer, required)
 - price: Price in HKD (decimal number only, no currency symbol, required)
+
+**行程信息（盡量提取，找不到则用空字符串）：**
+- highlights: Tour highlights, key attractions, special activities (string)
+- itinerary: Detailed day-by-day itinerary (string)
+- inclusions: What's included in the price (flights, hotels, meals, tickets, etc.) (string)
+- exclusions: What's NOT included (visa fees, tips, optional activities, etc.) (string)
+
+**住宿與餐食（盡量提取，找不到则用空字符串）：**
+- hotels: Hotel arrangements (hotel names, star ratings, locations) (string)
+- meals: Meal arrangements (breakfast, lunch, dinner details) (string)
+
+**其他信息（可選）：**
 - departureDate: Departure date (ISO format YYYY-MM-DD, use empty string if not found)
-- highlights: Tour highlights (string, use empty string if not found)
-- itinerary: Detailed itinerary (string, use empty string if not found)
-- whatsapp: WhatsApp contact number (string, extract from content if available, use empty string if not found)
-- phone: Phone contact number (string, extract from content if available, use empty string if not found)
+- imageUrl: Image URL (string, use empty string if not found)
+- whatsapp: WhatsApp contact number (string, use empty string if not found)
+- phone: Phone contact number (string, use empty string if not found)
 
 Return a JSON array of tour objects. If no tours found, return empty array.`,
             },
@@ -1127,6 +1165,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
                         departureDate: { type: "string" },
                         highlights: { type: "string" },
                         itinerary: { type: "string" },
+                        inclusions: { type: "string", description: "What's included in the price or empty string" },
+                        exclusions: { type: "string", description: "What's NOT included or empty string" },
+                        hotels: { type: "string", description: "Hotel arrangements or empty string" },
+                        meals: { type: "string", description: "Meal arrangements or empty string" },
                         imageUrl: { type: "string" },
                         whatsapp: { type: "string" },
                         phone: { type: "string" },
