@@ -11,6 +11,7 @@ import {
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { trpc } from "@/lib/trpc";
 
 const categories = [
   { value: "all", label: "全部" },
@@ -41,6 +42,16 @@ export default function HeroSection() {
   const [sortBy, setSortBy] = useState("rating_desc");
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
+
+  // Real-time tour count
+  const { data: tourCount } = trpc.tours.search.useQuery({
+    keyword: searchQuery || undefined,
+    minPrice: priceRange[0],
+    maxPrice: priceRange[1],
+    minDays: daysRange[0],
+    maxDays: daysRange[1],
+    limit: 100,
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,6 +195,15 @@ export default function HeroSection() {
               </div>
             )}
           </div>
+
+          {/* Tour Count Display */}
+          {isExpanded && (
+            <div className="mb-4 text-center">
+              <p className="text-sm text-muted-foreground">
+                找到 <span className="font-semibold text-foreground">{tourCount?.tours?.length || 0}</span> 個旅行團
+              </p>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex gap-3">

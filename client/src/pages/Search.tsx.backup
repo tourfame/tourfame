@@ -35,6 +35,10 @@ export default function Search() {
   const [minPrice, setMinPrice] = useState(Number(searchParams.get("minPrice")) || 0);
   const [maxPrice, setMaxPrice] = useState(Number(searchParams.get("maxPrice")) || 50000);
   const [priceRange, setPriceRange] = useState([minPrice, maxPrice]);
+  const [daysRange, setDaysRange] = useState([
+    Number(searchParams.get("minDays")) || 1,
+    Number(searchParams.get("maxDays")) || 14
+  ]);
   const [departureDate, setDepartureDate] = useState<Date | undefined>(
     searchParams.get("departureDate") ? new Date(searchParams.get("departureDate")!) : undefined
   );
@@ -49,6 +53,8 @@ export default function Search() {
     agencyId: (agencyId && agencyId !== "all") ? Number(agencyId) : undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
+    minDays: daysRange[0],
+    maxDays: daysRange[1],
     sortBy,
     limit: 100,
   });
@@ -102,10 +108,10 @@ export default function Search() {
   const handleReset = () => {
     setKeyword("");
     setAgencyId("");
-
     setPriceRange([0, 50000]);
+    setDaysRange([1, 14]);
     setDepartureDate(undefined);
-    setSortBy("price_asc");
+    setSortBy("rating_desc");
     setLocation("/search");
   };
 
@@ -189,6 +195,21 @@ export default function Search() {
                 <div className="flex items-center justify-between text-sm text-gray-600">
                   <span>HK${priceRange[0].toLocaleString()}</span>
                   <span>HK${priceRange[1].toLocaleString()}</span>
+                </div>
+              </div>
+
+              {/* 天數範圍 */}
+              <div className="space-y-4">
+                <Label>天數: {daysRange[0]} - {daysRange[1]} 天</Label>
+                <div className="px-2">
+                  <Slider
+                    value={daysRange}
+                    onValueChange={setDaysRange}
+                    min={1}
+                    max={14}
+                    step={1}
+                    className="w-full"
+                  />
                 </div>
               </div>
 

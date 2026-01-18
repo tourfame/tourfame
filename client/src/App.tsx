@@ -8,7 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Tours from "./pages/Tours";
 import TourDetail from "./pages/TourDetail";
-import Search from "./pages/Search";
+// import Search from "./pages/Search"; // Merged with Tours page
 import Admin from "./pages/Admin";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -43,7 +43,14 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/tours"} component={Tours} />
       <Route path={"/tour/:id"} component={TourDetail} />
-      <Route path={"/search"} component={Search} />
+      {/* Redirect /search to /tours for unified search experience */}
+      <Route path={"/search"}>
+        {() => {
+          const searchParams = new URLSearchParams(window.location.search);
+          window.location.href = `/tours?${searchParams.toString()}`;
+          return null;
+        }}
+      </Route>
       <Route path={"/favorites"} component={Favorites} />
       <Route path={"/recommendations"} component={Recommendations} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />

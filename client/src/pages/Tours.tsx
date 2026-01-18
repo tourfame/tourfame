@@ -17,6 +17,7 @@ export default function Tours() {
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
   const [searchQuery, setSearchQuery] = useState("");
+  const [agencyId, setAgencyId] = useState<string | undefined>(undefined);
   const [priceRange, setPriceRange] = useState([0, 200000]);
   const [daysRange, setDaysRange] = useState([1, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
@@ -29,9 +30,13 @@ export default function Tours() {
     setSearchQuery(queryFromUrl);
   }, [location]);
 
+  // Fetch agencies for filter
+  const { data: agencies } = trpc.tours.getAgencies.useQuery();
+
   // Fetch tours with filters
   const { data, isLoading } = trpc.tours.search.useQuery({
     keyword: searchQuery || undefined,
+    agencyId: agencyId ? Number(agencyId) : undefined,
     minPrice: priceRange[0],
     maxPrice: priceRange[1],
     minDays: daysRange[0],
@@ -49,6 +54,7 @@ export default function Tours() {
 
   const clearFilters = () => {
     setSearchQuery("");
+    setAgencyId(undefined);
     setPriceRange([0, 200000]);
     setDaysRange([1, 14]);
     setSortBy("rating_desc");
@@ -95,6 +101,24 @@ export default function Tours() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && e.preventDefault()}
                   />
+                </div>
+
+                {/* Agency Filter */}
+                <div className="mb-6">
+                  <Label htmlFor="agency" className="mb-2 block">旅行社</Label>
+                  <Select value={agencyId || "all"} onValueChange={(value) => setAgencyId(value === "all" ? undefined : value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="選擇旅行社" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">全部</SelectItem>
+                      {agencies?.map((agency: any) => (
+                        <SelectItem key={agency.id} value={agency.id.toString()}>
+                          {agency.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Price Range */}
