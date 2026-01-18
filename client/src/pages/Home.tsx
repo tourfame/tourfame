@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import TourCard from "@/components/TourCard";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Shield, ShieldCheck, Award } from "lucide-react";
+import { TrendingUp, Shield, ShieldCheck } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 
@@ -51,15 +51,7 @@ export default function Home() {
                   查看經過驗證的真實評價，做出明智選擇
                 </p>
               </div>
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <Award className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">精選優質團</h3>
-                <p className="text-muted-foreground">
-                  嚴選無購物、高評價旅行團，品質有保證
-                </p>
-              </div>
+
             </div>
           </div>
         </section>

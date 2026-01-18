@@ -42,13 +42,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/affiliate">
-                  <a className="text-muted-foreground hover:text-primary transition-colors text-sm">
-                    合作夥伴計劃
-                  </a>
-                </Link>
-              </li>
-              <li>
                 <Link href="/about">
                   <a className="text-muted-foreground hover:text-primary transition-colors text-sm">
                     關於我們
