@@ -949,3 +949,9 @@
 - [x] 替換為合適的中文提示（例如：example@email.com 或 你的電郵地址）
 - [x] 測試受影響的頁面
 - [x] 保存檢查點
+
+
+## 刪除電郵輸入框 placeholder 文字 (2026-01-17)
+- [x] 搜尋所有電郵輸入框的 placeholder
+- [x] 移除 placeholder 屬性
+- [x] 保存檢查點
