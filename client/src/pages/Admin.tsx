@@ -1493,7 +1493,13 @@ export default function Admin() {
                                 const allTours = JSON.parse(job.rawData!);
                                 // Filter out deleted tours
                                 const deletedIndices = deletedTourIndices.get(job.id) || new Set();
-                                const filteredTours = allTours.filter((_: any, index: number) => !deletedIndices.has(index));
+                                const filteredTours = allTours
+                                  .filter((_: any, index: number) => !deletedIndices.has(index))
+                                  .map((tour: any) => ({
+                                    ...tour,
+                                    // Auto-calculate nights as days - 1 if not already set
+                                    nights: tour.nights !== undefined && tour.nights !== null ? tour.nights : (tour.days ? tour.days - 1 : 0)
+                                  }));
                                 setScrapedTours(filteredTours);
                                 
                                 // If sourceUrl exists but no pdfUrl, upload PDF on-demand
