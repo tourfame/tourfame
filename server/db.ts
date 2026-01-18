@@ -1407,3 +1407,12 @@ export async function createImageCategory(data: {
   
   return newCategory;
 }
+
+export async function deleteImageCategory(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { tourImageCategories } = await import("../drizzle/schema");
+  
+  await db.delete(tourImageCategories).where(eq(tourImageCategories.id, id));
+}

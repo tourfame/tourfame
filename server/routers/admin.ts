@@ -1305,6 +1305,21 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       };
     }),
 
+  deleteImageCategory: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { deleteImageCategory } = await import("../db");
+      await deleteImageCategory(input.id);
+      return {
+        success: true,
+        message: "圖片分類已刪除",
+      };
+    }),
+
   // Create manual tour
   createManualTour: adminProcedure
     .input(

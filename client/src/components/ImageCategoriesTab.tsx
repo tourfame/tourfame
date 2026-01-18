@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Upload, Edit } from "lucide-react";
+import { Loader2, Upload, Edit, Trash2 } from "lucide-react";
 
 export default function ImageCategoriesTab() {
   const [editingCategory, setEditingCategory] = useState<any>(null);
@@ -56,6 +56,16 @@ export default function ImageCategoriesTab() {
     },
     onError: (error) => {
       toast.error(`新增失敗：${error.message}`);
+    },
+  });
+
+  const deleteCategoryMutation = trpc.admin.deleteImageCategory.useMutation({
+    onSuccess: () => {
+      toast.success("圖片分類已刪除");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`刪除失敗：${error.message}`);
     },
   });
 
@@ -228,6 +238,18 @@ export default function ImageCategoriesTab() {
                       )}
                       更換圖片
                     </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm(`確定要刪除圖片分類「${category.name}」嗎？此操作無法復原。`)) {
+                          deleteCategoryMutation.mutate({ id: category.id });
+                        }
+                      }}
+                      disabled={deleteCategoryMutation.isPending}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -240,12 +262,7 @@ export default function ImageCategoriesTab() {
               ))}
             </div>
 
-            <div className="bg-muted p-4 rounded-lg">
-              <h4 className="font-semibold mb-2">如何使用</h4>
-              <p className="text-sm text-muted-foreground">
-                系統會根據旅行團的目的地欄位自動匹配對應的圖片。例如，目的地為「日本東京」的旅行團會顯示日本圖片，目的地為「泰國曼谷」的旅行團會顯示亞洲圖片。點擊「編輯關鍵字」可以修改匹配規則，點擊「更換圖片」可以上傳新的圖片。
-              </p>
-            </div>
+
           </div>
         </CardContent>
       </Card>
