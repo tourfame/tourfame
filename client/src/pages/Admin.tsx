@@ -12,6 +12,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
+import TourImagesManagement from "@/pages/TourImagesManagement";
 
 // Users Management Component - Now imported from separate file
 
@@ -276,7 +277,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "tourImages" | "agencies" | "users">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [taskQueue, setTaskQueue] = useState<number[]>([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
@@ -798,6 +799,16 @@ export default function Admin() {
             }`}
           >
             新增爬蟲任務
+          </button>
+          <button
+            onClick={() => setActiveTab("tourImages")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "tourImages"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            旅行團圖片
           </button>
           <button
             onClick={() => setActiveTab("agencies")}
@@ -1424,6 +1435,11 @@ export default function Admin() {
           </CardContent>
         </Card>
           </>
+        )}
+
+        {/* Tour Images Tab */}
+        {activeTab === "tourImages" && (
+          <TourImagesManagement />
         )}
 
         {/* Agencies Tab */}

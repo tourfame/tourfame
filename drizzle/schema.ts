@@ -19,6 +19,19 @@ export const users = mysqlTable("users", {
 });
 
 /**
+ * 旅行團圖片表
+ */
+export const tourImages = mysqlTable("tourImages", {
+  id: int("id").autoincrement().primaryKey(),
+  imageUrl: text("imageUrl").notNull(),
+  category: varchar("category", { length: 100 }).notNull(), // 日本、泰國、韓國等
+  agencyId: int("agencyId").references(() => agencies.id, { onDelete: "cascade" }),
+  isDefault: boolean("isDefault").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
  * 旅行社表
  */
 export const agencies = mysqlTable("agencies", {
