@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, name, sortOrder FROM agencies ORDER BY sortOrder DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name, sortOrder FROM agencies ORDER BY sortOrder DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "270002",
+      "name": "中旅社",
+      "sortOrder": "26"
+    },
+    {
+      "id": "150029",
+      "name": "其他",
+      "sortOrder": "25"
+    },
+    {
+      "id": "150027",
+      "name": "印跡天下旅行社",
+      "sortOrder": "24"
+    },
+    {
+      "id": "150025",
+      "name": "領華旅行社",
+      "sortOrder": "23"
+    },
+    {
+      "id": "150024",
+      "name": "貴豪旅行社",
+      "sortOrder": "22"
+    },
+    {
+      "id": "150023",
+      "name": "美麗華旅遊",
+      "sortOrder": "21"
+    },
+    {
+      "id": "150021",
+      "name": "金怡假期",
+      "sortOrder": "20"
+    },
+    {
+      "id": "150020",
+      "name": "廣東旅遊",
+      "sortOrder": "19"
+    },
+    {
+      "id": "150019",
+      "name": "翠明假期",
+      "sortOrder": "18"
+    },
+    {
+      "id": "150018",
+      "name": "如意假期",
+      "sortOrder": "17"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tsortOrder\n270002\t中旅社\t26\n150029\t其他\t25\n150027\t印跡天下旅行社\t24\n150025\t領華旅行社\t23\n150024\t貴豪旅行社\t22\n150023\t美麗華旅遊\t21\n150021\t金怡假期\t20\n150020\t廣東旅遊\t19\n150019\t翠明假期\t18\n150018\t如意假期\t17\n",
+  "stderr": "",
+  "execution_time_ms": 1508
+}

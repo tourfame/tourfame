@@ -470,20 +470,34 @@ export async function swapAgencySortOrder(agencyId1: number, agencyId2: number) 
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  console.log(`[SwapSort] Swapping sortOrder between agency ${agencyId1} and ${agencyId2}`);
+
   // 獲取兩個旅行社的當前 sortOrder
   const agency1 = await db.select().from(agencies).where(eq(agencies.id, agencyId1)).limit(1);
   const agency2 = await db.select().from(agencies).where(eq(agencies.id, agencyId2)).limit(1);
 
   if (agency1.length === 0 || agency2.length === 0) {
+    console.error(`[SwapSort] Agency not found: agency1=${agency1.length}, agency2=${agency2.length}`);
     throw new Error("旅行社不存在");
   }
 
   const sortOrder1 = (agency1[0] as any).sortOrder ?? 0;
   const sortOrder2 = (agency2[0] as any).sortOrder ?? 0;
 
-  // 交換 sortOrder
-  await db.update(agencies).set({ sortOrder: sortOrder2 }).where(eq(agencies.id, agencyId1));
-  await db.update(agencies).set({ sortOrder: sortOrder1 }).where(eq(agencies.id, agencyId2));
+  console.log(`[SwapSort] Current sortOrder: agency1=${sortOrder1}, agency2=${sortOrder2}`);
+
+  // 如果兩個 sortOrder 相同，需要先設置不同的值
+  if (sortOrder1 === sortOrder2) {
+    console.log(`[SwapSort] Same sortOrder detected, assigning new values`);
+    // 將第一個設置為當前值+1，第二個保持不變
+    await db.update(agencies).set({ sortOrder: sortOrder1 + 1 }).where(eq(agencies.id, agencyId1));
+    console.log(`[SwapSort] Updated agency1 sortOrder to ${sortOrder1 + 1}`);
+  } else {
+    // 交換 sortOrder
+    await db.update(agencies).set({ sortOrder: sortOrder2 }).where(eq(agencies.id, agencyId1));
+    await db.update(agencies).set({ sortOrder: sortOrder1 }).where(eq(agencies.id, agencyId2));
+    console.log(`[SwapSort] Swapped: agency1 now has ${sortOrder2}, agency2 now has ${sortOrder1}`);
+  }
 }
 
 export async function createAgency(data: { name: string; whatsapp?: string; phone?: string }) {

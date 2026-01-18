@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, name, sortOrder FROM agencies ORDER BY sortOrder DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name, sortOrder FROM agencies ORDER BY sortOrder DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "150002",
+      "name": "東瀛遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150003",
+      "name": "縱橫遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150005",
+      "name": "想旅遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150006",
+      "name": "永安旅遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150007",
+      "name": "新怡旅遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150008",
+      "name": "新華旅遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150009",
+      "name": "美味假期",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150010",
+      "name": "美食之旅",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150011",
+      "name": "關鍵旅遊",
+      "sortOrder": "0"
+    },
+    {
+      "id": "150001",
+      "name": "捷旅",
+      "sortOrder": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tsortOrder\n150002\t東瀛遊\t0\n150003\t縱橫遊\t0\n150005\t想旅遊\t0\n150006\t永安旅遊\t0\n150007\t新怡旅遊\t0\n150008\t新華旅遊\t0\n150009\t美味假期\t0\n150010\t美食之旅\t0\n150011\t關鍵旅遊\t0\n150001\t捷旅\t0\n",
+  "stderr": "",
+  "execution_time_ms": 1515
+}

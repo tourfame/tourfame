@@ -510,11 +510,18 @@ export default function Admin() {
   });
 
   const swapAgencySortOrderMutation = trpc.tours.swapAgencySortOrder.useMutation({
-    onSuccess: () => {
+    onMutate: (variables) => {
+      console.log('[SwapSort] Starting mutation with:', variables);
+      toast.loading('正在調整排序...', { id: 'swap-sort' });
+    },
+    onSuccess: (data) => {
+      console.log('[SwapSort] Success:', data);
+      toast.success('排序已更新', { id: 'swap-sort' });
       refetchAgencies();
     },
     onError: (error: any) => {
-      toast.error(`排序失敗: ${error.message}`);
+      console.error('[SwapSort] Error:', error);
+      toast.error(`排序失敗: ${error.message}`, { id: 'swap-sort' });
     },
   });
 
@@ -1536,10 +1543,13 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           onClick={() => {
+                            console.log('[MoveUp] Button clicked for agency:', agency.id, agency.name);
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
+                            console.log('[MoveUp] Current index:', currentIndex);
                             if (currentIndex > 0) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const prevAgency = sortedAgencies[currentIndex - 1];
+                              console.log('[MoveUp] Swapping:', currentAgency.id, '<->', prevAgency.id);
                               
                               // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
                               swapAgencySortOrderMutation.mutate({
@@ -1548,7 +1558,7 @@ export default function Admin() {
                               });
                             }
                           }}
-                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === 0}
+                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === 0 || swapAgencySortOrderMutation.isPending}
                         >
                           <ArrowUp className="h-4 w-4" />
                         </Button>
@@ -1556,10 +1566,13 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           onClick={() => {
+                            console.log('[MoveDown] Button clicked for agency:', agency.id, agency.name);
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
+                            console.log('[MoveDown] Current index:', currentIndex);
                             if (currentIndex < sortedAgencies.length - 1) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const nextAgency = sortedAgencies[currentIndex + 1];
+                              console.log('[MoveDown] Swapping:', currentAgency.id, '<->', nextAgency.id);
                               
                               // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
                               swapAgencySortOrderMutation.mutate({
@@ -1568,7 +1581,7 @@ export default function Admin() {
                               });
                             }
                           }}
-                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === sortedAgencies.length - 1}
+                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === sortedAgencies.length - 1 || swapAgencySortOrderMutation.isPending}
                         >
                           <ArrowDown className="h-4 w-4" />
                         </Button>
