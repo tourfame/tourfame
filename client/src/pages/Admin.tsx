@@ -1860,6 +1860,10 @@ export default function Admin() {
                                   src={scrapedTourEdits[index]?.imagePreview || tour.imageUrl} 
                                   alt="預覽" 
                                   className="w-32 h-32 object-cover rounded" 
+                                  onError={(e) => {
+                                    // 如果圖片加載失敗，隱藏圖片
+                                    (e.target as HTMLImageElement).style.display = 'none';
+                                  }}
                                 />
                               </div>
                             )}
