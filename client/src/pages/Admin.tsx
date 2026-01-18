@@ -579,13 +579,22 @@ export default function Admin() {
   };
 
   const handleScrapedAgencyChange = (index: number, agencyId: string) => {
+    const selectedAgency = agencies?.find(a => a.id === parseInt(agencyId));
     setScrapedTourEdits(prev => ({
       ...prev,
       [index]: {
         ...prev[index],
         agencyId: parseInt(agencyId),
+        whatsapp: selectedAgency?.whatsapp || '',
+        phone: selectedAgency?.phone || '',
       }
     }));
+    
+    // 同時更新 DOM 中的輸入框值
+    const whatsappInput = document.getElementById(`scraped-whatsapp-${index}`) as HTMLInputElement;
+    const phoneInput = document.getElementById(`scraped-phone-${index}`) as HTMLInputElement;
+    if (whatsappInput) whatsappInput.value = selectedAgency?.whatsapp || '';
+    if (phoneInput) phoneInput.value = selectedAgency?.phone || '';
   };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
