@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, name FROM agencies LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, name FROM agencies LIMIT 5;",
+  "rows": [
+    {
+      "id": "150001",
+      "name": "捷旅"
+    },
+    {
+      "id": "150002",
+      "name": "東瀛遊"
+    },
+    {
+      "id": "150003",
+      "name": "縱橫遊"
+    },
+    {
+      "id": "150005",
+      "name": "想旅遊"
+    },
+    {
+      "id": "150006",
+      "name": "永安旅遊"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\n150001\t捷旅\n150002\t東瀛遊\n150003\t縱橫遊\n150005\t想旅遊\n150006\t永安旅遊\n",
+  "stderr": "",
+  "execution_time_ms": 1499
+}

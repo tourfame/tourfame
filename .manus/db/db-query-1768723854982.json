@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO tours (title, destination, days, nights, price, originalPrice, departureDate, returnDate, itinerary, agencyId, affiliateLink, createdAt, updatedAt) VALUES\n('日本東京富士山5天4夜', '日本東京', 5, 4, '5999', '6999', '2026-03-01', '2026-03-05', '第一天：香港→東京\\n第二天：富士山一日遊\\n第三天：東京市區觀光', 150001, '', NOW(), NOW()),\n('歐洲法國巴黎7天6夜', '法國巴黎', 7, 6, '15999', '17999', '2026-04-01', '2026-04-07', '第一天：香港→巴黎\\n第二天：艾菲爾鐵塔\\n第三天：羅浮宮', 150001, '', NOW(), NOW()),\n('泰國曼谷芭提雅5天4夜', '泰國曼谷', 5, 4, '3999', '4999', '2026-03-15', '2026-03-19', '第一天：香港→曼谷\\n第二天：大皇宮\\n第三天：芭提雅海灘', 150001, '', NOW(), NOW()),\n('中國廣東惠州3天2夜', '廣東惠州', 3, 2, '1999', '2499', '2026-02-20', '2026-02-22', '第一天：香港→惠州\\n第二天：西湖遊覽\\n第三天：返回香港', 150001, '', NOW(), NOW());",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute INSERT INTO tours (title, destination, days, nights, price, originalPrice, departureDate, returnDate, itinerary, agencyId, affiliateLink, createdAt, updatedAt) VALUES\n('日本東京富士山5天4夜', '日本東京', 5, 4, '5999', '6999', '2026-03-01', '2026-03-05', '第一天：香港→東京\\n第二天：富士山一日遊\\n第三天：東京市區觀光', 150001, '', NOW(), NOW()),\n('歐洲法國巴黎7天6夜', '法國巴黎', 7, 6, '15999', '17999', '2026-04-01', '2026-04-07', '第一天：香港→巴黎\\n第二天：艾菲爾鐵塔\\n第三天：羅浮宮', 150001, '', NOW(), NOW()),\n('泰國曼谷芭提雅5天4夜', '泰國曼谷', 5, 4, '3999', '4999', '2026-03-15', '2026-03-19', '第一天：香港→曼谷\\n第二天：大皇宮\\n第三天：芭提雅海灘', 150001, '', NOW(), NOW()),\n('中國廣東惠州3天2夜', '廣東惠州', 3, 2, '1999', '2499', '2026-02-20', '2026-02-22', '第一天：香港→惠州\\n第二天：西湖遊覽\\n第三天：返回香港', 150001, '', NOW(), NOW());",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1571
+}

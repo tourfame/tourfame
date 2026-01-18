@@ -1,0 +1,17 @@
+{
+  "query": "SELECT id, title, destination, price, agencyId FROM tours WHERE title LIKE '%測試手動輸入%' OR title LIKE '%測試%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination, price, agencyId FROM tours WHERE title LIKE '%測試手動輸入%' OR title LIKE '%測試%';",
+  "rows": [
+    {
+      "id": "480002",
+      "title": "測試手動輸入功能",
+      "destination": "日本",
+      "price": "8999.00",
+      "agencyId": "150029"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tprice\tagencyId\n480002\t測試手動輸入功能\t日本\t8999.00\t150029\n",
+  "stderr": "",
+  "execution_time_ms": 1554
+}

@@ -81,6 +81,37 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
     });
   };
 
+  // 根據目的地智能匹配圖片
+  const getImageUrl = (destination: string, imageUrl?: string | null) => {
+    // 如果已有圖片 URL，直接使用
+    if (imageUrl) return imageUrl;
+
+    const dest = destination.toLowerCase();
+
+    // 日本
+    if (dest.includes('日本') || dest.includes('japan') || dest.includes('東京') || dest.includes('大阪') || dest.includes('京都') || dest.includes('北海道') || dest.includes('沖繩')) {
+      return '/tour-images/japan.png';
+    }
+
+    // 歐洲
+    if (dest.includes('歐洲') || dest.includes('法國') || dest.includes('英國') || dest.includes('意大利') || dest.includes('澳洲') || dest.includes('長線') || dest.includes('europe') || dest.includes('france') || dest.includes('uk') || dest.includes('italy') || dest.includes('australia')) {
+      return '/tour-images/europe.png';
+    }
+
+    // 亞洲其他國家
+    if (dest.includes('泰國') || dest.includes('韓國') || dest.includes('印尼') || dest.includes('馬來西亞') || dest.includes('越南') || dest.includes('新加坡') || dest.includes('亞洲') || dest.includes('台灣') || dest.includes('菲律賓') || dest.includes('thailand') || dest.includes('korea') || dest.includes('indonesia') || dest.includes('malaysia') || dest.includes('vietnam') || dest.includes('singapore') || dest.includes('taiwan') || dest.includes('philippines')) {
+      return '/tour-images/asia.png';
+    }
+
+    // 中國
+    if (dest.includes('中國') || dest.includes('廣東') || dest.includes('china') || dest.includes('guangdong') || dest.includes('北京') || dest.includes('上海') || dest.includes('西安') || dest.includes('成都') || dest.includes('雲南') || dest.includes('四川') || dest.includes('貴州') || dest.includes('哈爾濱') || dest.includes('長白山') || dest.includes('吉林') || dest.includes('大連') || dest.includes('青島') || dest.includes('山東') || dest.includes('惠州')) {
+      return '/tour-images/china.png';
+    }
+
+    // 默認圖片
+    return '/tour-background.jpg';
+  };
+
   const getCategoryLabel = (category: string | null) => {
     if (!category) return null;
     const labels: Record<string, string> = {
@@ -112,9 +143,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
         <div
           className="w-full h-full bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
           style={{
-            backgroundImage: tour.imageUrl 
-              ? `url('${tour.imageUrl}')`
-              : `url('/tour-background.jpg')`,
+            backgroundImage: `url('${getImageUrl(tour.destination, tour.imageUrl)}')`,
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />

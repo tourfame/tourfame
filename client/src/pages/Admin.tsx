@@ -888,6 +888,16 @@ export default function Admin() {
           >
             管理會員
           </button>
+          <button
+            onClick={() => setActiveTab("images")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "images"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            旅行團圖片
+          </button>
 
         </div>
 
@@ -1582,6 +1592,68 @@ export default function Admin() {
             </CardHeader>
             <CardContent>
               <UsersManagement />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tour Images Tab */}
+        {activeTab === "images" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>旅行團圖片管理</CardTitle>
+              <CardDescription>管理旅行團分類圖片，系統會根據目的地自動匹配對應圖片</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Japan */}
+                  <div className="border border-border rounded-lg p-4">
+                    <div className="aspect-video bg-cover bg-center rounded-md mb-3" style={{ backgroundImage: "url('/tour-images/japan.png')" }} />
+                    <h3 className="font-semibold mb-2">日本</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      匹配關鍵字：日本、東京、大阪、京都、北海道、沖繩
+                    </p>
+                    <Badge variant="secondary">/tour-images/japan.png</Badge>
+                  </div>
+
+                  {/* Europe */}
+                  <div className="border border-border rounded-lg p-4">
+                    <div className="aspect-video bg-cover bg-center rounded-md mb-3" style={{ backgroundImage: "url('/tour-images/europe.png')" }} />
+                    <h3 className="font-semibold mb-2">歐洲/澳洲/長線</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      匹配關鍵字：歐洲、法國、英國、意大利、澳洲、長線
+                    </p>
+                    <Badge variant="secondary">/tour-images/europe.png</Badge>
+                  </div>
+
+                  {/* Asia */}
+                  <div className="border border-border rounded-lg p-4">
+                    <div className="aspect-video bg-cover bg-center rounded-md mb-3" style={{ backgroundImage: "url('/tour-images/asia.png')" }} />
+                    <h3 className="font-semibold mb-2">亞洲其他國家</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      匹配關鍵字：泰國、韓國、印尼、馬來西亞、越南、新加坡、台灣、菲律賓
+                    </p>
+                    <Badge variant="secondary">/tour-images/asia.png</Badge>
+                  </div>
+
+                  {/* China */}
+                  <div className="border border-border rounded-lg p-4">
+                    <div className="aspect-video bg-cover bg-center rounded-md mb-3" style={{ backgroundImage: "url('/tour-images/china.png')" }} />
+                    <h3 className="font-semibold mb-2">中國/廣東</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      匹配關鍵字：中國、廣東、北京、上海、西安、成都、惠州、哈爾濱、青島
+                    </p>
+                    <Badge variant="secondary">/tour-images/china.png</Badge>
+                  </div>
+                </div>
+
+                <div className="bg-muted p-4 rounded-lg">
+                  <h4 className="font-semibold mb-2">如何使用</h4>
+                  <p className="text-sm text-muted-foreground">
+                    系統會根據旅行團的目的地欄位自動匹配對應的圖片。例如，目的地為「日本東京」的旅行團會顯示日本圖片，目的地為「泰國曼谷」的旅行團會顯示亞洲圖片。如果需要更換圖片，請將新圖片上傳到 <code>client/public/tour-images/</code> 目錄並保持相同的檔名。
+                  </p>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
