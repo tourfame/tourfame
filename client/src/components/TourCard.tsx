@@ -237,7 +237,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
 
         {/* Disclaimer */}
         <p className="text-xs text-muted-foreground mb-3 italic">
-          所有旅行團行程及收費以旅行社為準
+          免責聲明：旅行社WhatsApp、電話、旅行團行程、收費等資訊以旅行社官網為準，詳情請往官網查詢
         </p>
 
         {/* Price and CTA */}
