@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 
@@ -1598,17 +1598,55 @@ export default function Admin() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor={`whatsapp-${agency.id}`}>WhatsApp號碼</Label>
-                        <Input
-                          id={`whatsapp-${agency.id}`}
-                          defaultValue={agency.whatsapp || ""}
-                        />
+                        <div className="flex gap-2">
+                          <Input
+                            id={`whatsapp-${agency.id}`}
+                            defaultValue={agency.whatsapp || ""}
+                            className="flex-1"
+                          />
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            onClick={() => {
+                              const whatsapp = (document.getElementById(`whatsapp-${agency.id}`) as HTMLInputElement)?.value;
+                              if (whatsapp) {
+                                window.open(`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`, '_blank');
+                              } else {
+                                toast.error('請先輸入 WhatsApp 號碼');
+                              }
+                            }}
+                            title="測試 WhatsApp"
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                       <div>
                         <Label htmlFor={`phone-${agency.id}`}>電話號碼</Label>
-                        <Input
-                          id={`phone-${agency.id}`}
-                          defaultValue={agency.phone || ""}
-                        />
+                        <div className="flex gap-2">
+                          <Input
+                            id={`phone-${agency.id}`}
+                            defaultValue={agency.phone || ""}
+                            className="flex-1"
+                          />
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            onClick={() => {
+                              const phone = (document.getElementById(`phone-${agency.id}`) as HTMLInputElement)?.value;
+                              if (phone) {
+                                window.open(`tel:${phone.replace(/[^0-9+]/g, '')}`, '_self');
+                              } else {
+                                toast.error('請先輸入電話號碼');
+                              }
+                            }}
+                            title="測試撥打電話"
+                          >
+                            <Phone className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                     <div className="flex gap-2">
