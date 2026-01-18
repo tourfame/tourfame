@@ -638,6 +638,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           imageUrl: tour.imageUrl || null,
           sourceUrl: sourceUrl, // Add sourceUrl from scrape job
           status: "active",
+          isPublished: true, // Set isPublished to true so tours appear in frontend
         }));
 
         await bulkInsertTours(toursData);

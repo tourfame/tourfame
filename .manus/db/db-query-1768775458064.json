@@ -1,0 +1,18 @@
+{
+  "query": "SELECT id, title, destination, isPublished, status, createdAt FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination, isPublished, status, createdAt FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "570001",
+      "title": "廚王奇哥秀技",
+      "destination": "廣東省內",
+      "isPublished": "1",
+      "status": "active",
+      "createdAt": "2026-01-18 22:11:51"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tisPublished\tstatus\tcreatedAt\n570001\t廚王奇哥秀技\t廣東省內\t1\tactive\t2026-01-18 22:11:51\n",
+  "stderr": "",
+  "execution_time_ms": 1525
+}
