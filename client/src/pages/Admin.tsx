@@ -386,19 +386,6 @@ export default function Admin() {
     },
   });
 
-  // TODO: 修復 extractAndUpdateContact API 類型問題
-  // const extractContactMutation = trpc.admin.extractAndUpdateContact.useMutation({
-  //   onSuccess: (data: any) => {
-  //     if (data.updated) {
-  //       toast.success("已更新旅行社聯絡方式");
-  //       refetchAgencies();
-  //     }
-  //   },
-  //   onError: (error: any) => {
-  //     console.error("提取聯絡方式失敗:", error);
-  //   },
-  // });
-
   const executeMutation = trpc.admin.executeScrape.useMutation({
     onSuccess: async (data: any) => {
       // 顯示詳細的成功訊息
@@ -410,18 +397,6 @@ export default function Admin() {
       setScrapedTours(data.tours);
       setShowImportDialog(true);
       refetchJobs();
-      
-      // 自動提取聯絡方式
-      if (data.htmlContent && selectedJobId) {
-        // TODO: 修復 extractContactMutation
-        // const job = jobs?.find(j => j.id === selectedJobId);
-        // if (job?.agencyId) {
-        //   extractContactMutation.mutate({
-        //     content: data.htmlContent,
-        //     agencyId: job.agencyId,
-        //   });
-        // }
-      }
     },
     onError: (error: any) => {
       toast.error(`爬取失敗: ${error.message}`);
