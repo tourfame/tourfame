@@ -314,6 +314,7 @@ export default function Admin() {
     }
   }, [deletedTourIndices]);
   const [agencyEdits, setAgencyEdits] = useState<Record<number, { whatsapp: string; phone: string }>>({});
+  const [savingAgencyId, setSavingAgencyId] = useState<number | null>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
   // State for scraped tour edits (agency, category, image)
@@ -496,11 +497,13 @@ export default function Admin() {
   const updateAgencyMutation = trpc.tours.updateAgency.useMutation({
     onSuccess: () => {
       toast.success("旅行社資訊已保存");
+      setSavingAgencyId(null);
       // 刷新旅行社列表
       refetchAgencies();
     },
     onError: (error: any) => {
       toast.error(`保存失敗: ${error.message}`);
+      setSavingAgencyId(null);
       console.error("Update agency error:", error);
     },
   });
@@ -1614,15 +1617,16 @@ export default function Admin() {
                         onClick={() => {
                           const whatsapp = (document.getElementById(`whatsapp-${agency.id}`) as HTMLInputElement)?.value;
                           const phone = (document.getElementById(`phone-${agency.id}`) as HTMLInputElement)?.value;
+                          setSavingAgencyId(agency.id);
                           updateAgencyMutation.mutate({
                             agencyId: agency.id,
                             whatsapp: whatsapp || undefined,
                             phone: phone || undefined,
                           });
                         }}
-                        disabled={updateAgencyMutation.isPending}
+                        disabled={savingAgencyId === agency.id}
                       >
-                        {updateAgencyMutation.isPending ? "保存中..." : "保存"}
+                        {savingAgencyId === agency.id ? "保存中..." : "保存"}
                       </Button>
                       <Button 
                         size="sm"
