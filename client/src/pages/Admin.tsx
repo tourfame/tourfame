@@ -2211,7 +2211,8 @@ export default function Admin() {
                               variant="default"
                               onClick={async () => {
                                 const edits = scrapedTourEdits[index] || {};
-                                const agencyId = edits.agencyId;
+                                const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                                const agencyId = edits.agencyId || selectedJob?.agencyId;
                                 
                                 if (!agencyId) {
                                   toast.error("請先選擇旅行社");
@@ -2239,17 +2240,20 @@ export default function Admin() {
                                   isPublished: true,
                                 };
                                 
-                                try {
-                                  importMutation.mutate({
-                                    jobId: tourToImport.scrapeJobId!,
-                                    tours: [tourToImport] as any[],
-                                  });
-                                  // 導入成功後從列表中移除
-                                  setScrapedTours(prev => prev.filter((_, i) => i !== index));
-                                  setEditingScrapedIndex(null);
-                                } catch (error: any) {
-                                  toast.error(`導入失敗: ${error.message}`);
-                                }
+                                importMutation.mutate({
+                                  jobId: tourToImport.scrapeJobId!,
+                                  tours: [tourToImport] as any[],
+                                }, {
+                                  onSuccess: () => {
+                                    // 導入成功後從列表中移除
+                                    setScrapedTours(prev => prev.filter((_, i) => i !== index));
+                                    setEditingScrapedIndex(null);
+                                    toast.success("已成功導入旅行團");
+                                  },
+                                  onError: (error: any) => {
+                                    toast.error(`導入失敗: ${error.message}`);
+                                  }
+                                });
                               }}
                               className="ml-auto"
                               disabled={importMutation.isPending}
@@ -2279,7 +2283,8 @@ export default function Admin() {
                           variant="default"
                           onClick={async () => {
                             const edits = scrapedTourEdits[index] || {};
-                            const agencyId = edits.agencyId;
+                            const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                            const agencyId = edits.agencyId || selectedJob?.agencyId;
                             
                             if (!agencyId) {
                               toast.error("請先選擇旅行社");
@@ -2307,16 +2312,19 @@ export default function Admin() {
                               isPublished: true,
                             };
                             
-                            try {
-                              importMutation.mutate({
-                                jobId: tourToImport.scrapeJobId!,
-                                tours: [tourToImport] as any[],
-                              });
-                              // 導入成功後從列表中移除
-                              setScrapedTours(prev => prev.filter((_, i) => i !== index));
-                            } catch (error: any) {
-                              toast.error(`導入失敗: ${error.message}`);
-                            }
+                            importMutation.mutate({
+                              jobId: tourToImport.scrapeJobId!,
+                              tours: [tourToImport] as any[],
+                            }, {
+                              onSuccess: () => {
+                                // 導入成功後從列表中移除
+                                setScrapedTours(prev => prev.filter((_, i) => i !== index));
+                                toast.success("已成功導入旅行團");
+                              },
+                              onError: (error: any) => {
+                                toast.error(`導入失敗: ${error.message}`);
+                              }
+                            });
                           }}
                           title="確認導入此旅行團"
                           disabled={importMutation.isPending}
