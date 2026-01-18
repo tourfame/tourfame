@@ -9,16 +9,157 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Upload, Edit, Trash2 } from "lucide-react";
 
+// 單個分類卡片組件，每個卡片有自己的文件輸入框
+function CategoryCard({ 
+  category, 
+  onEditKeywords, 
+  onDelete, 
+  onImageUploaded,
+  isDeleting 
+}: { 
+  category: any; 
+  onEditKeywords: (category: any) => void;
+  onDelete: (id: number) => void;
+  onImageUploaded: () => void;
+  isDeleting: boolean;
+}) {
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const updateImageMutation = trpc.admin.updateImageFile.useMutation({
+    onSuccess: () => {
+      toast.success("圖片已更換");
+      setUploadingImage(false);
+      onImageUploaded();
+    },
+    onError: (error) => {
+      toast.error(`上傳失敗：${error.message}`);
+      setUploadingImage(false);
+    },
+  });
+
+  const handleUploadImage = async (file: File) => {
+    setUploadingImage(true);
+    
+    try {
+      // Create FormData for file upload
+      const formData = new FormData();
+      formData.append("file", file);
+
+      // Upload to server
+      const response = await fetch("/api/upload-image", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("上傳失敗");
+      }
+
+      const { imageUrl } = await response.json();
+
+      // Update category with new image URL - 使用當前分類的 ID
+      updateImageMutation.mutate({
+        id: category.id,
+        imageUrl,
+      });
+    } catch (error: any) {
+      toast.error(`上傳失敗：${error.message}`);
+      setUploadingImage(false);
+    }
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith("image/")) {
+        toast.error("請選擇圖片文件");
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("圖片大小不能超過 5MB");
+        return;
+      }
+
+      handleUploadImage(file);
+    }
+    // 重置 input 以允許重複選擇同一文件
+    event.target.value = '';
+  };
+
+  return (
+    <div className="border border-border rounded-lg p-4">
+      <div 
+        className="aspect-video bg-cover bg-center rounded-md mb-3" 
+        style={{ backgroundImage: `url('${category.imageUrl}')` }} 
+      />
+      <h3 className="font-semibold mb-2">{category.name}</h3>
+      <p className="text-sm text-muted-foreground mb-3">
+        匹配關鍵字：{category.keywords.split(',').join('、')}
+      </p>
+      <div className="flex gap-2 mb-3">
+        <Badge variant="secondary">{category.imageUrl}</Badge>
+      </div>
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onEditKeywords(category)}
+          className="flex-1"
+        >
+          <Edit className="h-4 w-4 mr-1" />
+          編輯關鍵字
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploadingImage}
+          className="flex-1"
+        >
+          {uploadingImage ? (
+            <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+          ) : (
+            <Upload className="h-4 w-4 mr-1" />
+          )}
+          更換圖片
+        </Button>
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={() => {
+            if (confirm(`確定要刪除圖片分類「${category.name}」嗎？此操作無法復原。`)) {
+              onDelete(category.id);
+            }
+          }}
+          disabled={isDeleting}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+        {/* 每個卡片有自己獨立的文件輸入框 */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function ImageCategoriesTab() {
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [newKeywords, setNewKeywords] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryKeywords, setNewCategoryKeywords] = useState("");
   const [newCategoryImage, setNewCategoryImage] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const createFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: categories, refetch } = trpc.admin.getImageCategories.useQuery();
@@ -30,18 +171,6 @@ export default function ImageCategoriesTab() {
     },
     onError: (error) => {
       toast.error(`更新失敗：${error.message}`);
-    },
-  });
-
-  const updateImageMutation = trpc.admin.updateImageFile.useMutation({
-    onSuccess: () => {
-      toast.success("圖片已更換");
-      setUploadingImage(false);
-      refetch();
-    },
-    onError: (error) => {
-      toast.error(`上傳失敗：${error.message}`);
-      setUploadingImage(false);
     },
   });
 
@@ -81,37 +210,6 @@ export default function ImageCategoriesTab() {
       id: editingCategory.id,
       keywords: newKeywords,
     });
-  };
-
-  const handleUploadImage = async (categoryId: number, file: File) => {
-    setUploadingImage(true);
-    
-    try {
-      // Create FormData for file upload
-      const formData = new FormData();
-      formData.append("file", file);
-
-      // Upload to server (you'll need to implement this endpoint)
-      const response = await fetch("/api/upload-image", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error("上傳失敗");
-      }
-
-      const { imageUrl } = await response.json();
-
-      // Update category with new image URL
-      updateImageMutation.mutate({
-        id: categoryId,
-        imageUrl,
-      });
-    } catch (error: any) {
-      toast.error(`上傳失敗：${error.message}`);
-      setUploadingImage(false);
-    }
   };
 
   const handleCreateCategory = async () => {
@@ -155,25 +253,6 @@ export default function ImageCategoriesTab() {
     }
   };
 
-  const handleFileChange = (categoryId: number, event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      // Validate file type
-      if (!file.type.startsWith("image/")) {
-        toast.error("請選擇圖片文件");
-        return;
-      }
-
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("圖片大小不能超過 5MB");
-        return;
-      }
-
-      handleUploadImage(categoryId, file);
-    }
-  };
-
   if (!categories) {
     return (
       <Card>
@@ -202,67 +281,16 @@ export default function ImageCategoriesTab() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {categories.map((category) => (
-                <div key={category.id} className="border border-border rounded-lg p-4">
-                  <div 
-                    className="aspect-video bg-cover bg-center rounded-md mb-3" 
-                    style={{ backgroundImage: `url('${category.imageUrl}')` }} 
-                  />
-                  <h3 className="font-semibold mb-2">{category.name}</h3>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    匹配關鍵字：{category.keywords.split(',').join('、')}
-                  </p>
-                  <div className="flex gap-2 mb-3">
-                    <Badge variant="secondary">{category.imageUrl}</Badge>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleEditKeywords(category)}
-                      className="flex-1"
-                    >
-                      <Edit className="h-4 w-4 mr-1" />
-                      編輯關鍵字
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadingImage}
-                      className="flex-1"
-                    >
-                      {uploadingImage ? (
-                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                      ) : (
-                        <Upload className="h-4 w-4 mr-1" />
-                      )}
-                      更換圖片
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => {
-                        if (confirm(`確定要刪除圖片分類「${category.name}」嗎？此操作無法復原。`)) {
-                          deleteCategoryMutation.mutate({ id: category.id });
-                        }
-                      }}
-                      disabled={deleteCategoryMutation.isPending}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleFileChange(category.id, e)}
-                    />
-                  </div>
-                </div>
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  onEditKeywords={handleEditKeywords}
+                  onDelete={(id) => deleteCategoryMutation.mutate({ id })}
+                  onImageUploaded={refetch}
+                  isDeleting={deleteCategoryMutation.isPending}
+                />
               ))}
             </div>
-
-
           </div>
         </CardContent>
       </Card>

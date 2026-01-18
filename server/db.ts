@@ -427,7 +427,8 @@ export async function getAllAgencies() {
   const db = await getDb();
   if (!db) return [];
 
-  return await db.select().from(agencies).orderBy(agencies.name);
+  // 按 sortOrder 降序排列（高的在前），然後按 id 降序（新的在前）
+  return await db.select().from(agencies).orderBy(desc(agencies.sortOrder), desc(agencies.id));
 }
 
 export async function getAgencyById(agencyId: number) {

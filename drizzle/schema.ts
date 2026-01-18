@@ -34,6 +34,7 @@ export const agencies = mysqlTable("agencies", {
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: int("reviewCount").default(0).notNull(),
   affiliateUrl: text("affiliateUrl"),
+  sortOrder: int("sortOrder").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
