@@ -451,7 +451,18 @@ export async function updateAgency(agencyId: number, data: { whatsapp?: string; 
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  await db.update(agencies).set(data).where(eq(agencies.id, agencyId));
+  // Filter out undefined values to prevent empty SET clause
+  const updateData: Record<string, any> = {};
+  if (data.whatsapp !== undefined) updateData.whatsapp = data.whatsapp;
+  if (data.phone !== undefined) updateData.phone = data.phone;
+  if (data.sortOrder !== undefined) updateData.sortOrder = data.sortOrder;
+
+  // Only update if there's something to update
+  if (Object.keys(updateData).length === 0) {
+    return; // Nothing to update
+  }
+
+  await db.update(agencies).set(updateData).where(eq(agencies.id, agencyId));
 }
 
 export async function createAgency(data: { name: string; whatsapp?: string; phone?: string }) {

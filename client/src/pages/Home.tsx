@@ -101,7 +101,7 @@ export default function Home() {
         {/* Hero Section */}
         <HeroSection />
 
-        {/* Tabs Section: 為你推薦 & 我的收藏 */}
+        {/* Tabs Section: 精選旅行團 & 我的收藏 */}
         <section className="py-16 bg-gradient-to-b from-white to-secondary/20">
           <div className="container">
             <Tabs defaultValue="recommendations" className="w-full">
@@ -110,7 +110,7 @@ export default function Home() {
                   value="recommendations" 
                   className="rounded-xl text-base font-semibold data-[state=active]:bg-primary data-[state=active]:text-white transition-all"
                 >
-                  為你推薦
+                  精選旅行團
                 </TabsTrigger>
                 <TabsTrigger 
                   value="favorites" 
@@ -120,11 +120,11 @@ export default function Home() {
                 </TabsTrigger>
               </TabsList>
               
-              {/* 為你推薦 Tab */}
+              {/* 精選旅行團 Tab */}
               <TabsContent value="recommendations" className="mt-0">
                 <div className="bg-white rounded-2xl shadow-sm border border-border p-8 mb-6">
                   <p className="text-sm text-muted-foreground mb-6">
-                    為你推薦了 {displayFeaturedTours?.length || 0} 個旅行團
+                    精選了 {displayFeaturedTours?.length || 0} 個優質旅行團
                   </p>
                 {isLoading ? (
                   <div className="flex justify-center items-center py-24">
@@ -135,7 +135,7 @@ export default function Home() {
                     <div className="flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-6">
                       <Heart className="h-10 w-10 text-primary" strokeWidth={1.5} />
                     </div>
-                    <p className="text-foreground text-xl font-semibold mb-2">暫無推薦旅行團</p>
+                    <p className="text-foreground text-xl font-semibold mb-2">暫無精選旅行團</p>
                     <p className="text-muted-foreground text-base mb-6">請從管理後台導入旅行團數據</p>
                   </div>
                 ) : (
