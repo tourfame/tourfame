@@ -105,43 +105,6 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
     return labels[category] || category;
   };
 
-  // 根據 destination 匹配圖片
-  const getImageUrl = () => {
-    if (tour.imageUrl) return tour.imageUrl;
-    
-    const destination = tour.destination || '';
-    
-    // 日本
-    if (destination.includes('日本')) {
-      return '/tour-images/japan.png';
-    }
-    // 歐洲國家
-    if (destination.includes('澳洲') || destination.includes('意大利') || 
-        destination.includes('法國') || destination.includes('英國')) {
-      return '/tour-images/europe.jpeg';
-    }
-    // 東南亞和亞洲國家
-    if (destination.includes('泰國') || destination.includes('韓國') || 
-        destination.includes('印尼') || destination.includes('馬來西亞') || 
-        destination.includes('越南') || destination.includes('新加坡') || 
-        destination.includes('台灣') || destination.includes('菲律賓')) {
-      return '/tour-images/asia.jpeg';
-    }
-    // 中國長線（東北、山東等）
-    if (destination.includes('東北') || destination.includes('哈爾濱') || 
-        destination.includes('山東') || destination.includes('青島') || 
-        destination.includes('雪鄉') || destination.includes('長白山')) {
-      return '/tour-images/china-long.png';
-    }
-    // 廣東省
-    if (destination.includes('廣東') || destination.includes('惠州')) {
-      return '/tour-images/guangdong.png';
-    }
-    
-    // 預設圖片
-    return '/tour-background.jpg';
-  };
-
   return (
     <Card className="overflow-hidden card-hover group">
       <div className="relative h-48 overflow-hidden">
@@ -149,7 +112,9 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
         <div
           className="w-full h-full bg-cover bg-center transition-transform duration-300 group-hover:scale-110"
           style={{
-            backgroundImage: `url('${getImageUrl()}')`,
+            backgroundImage: tour.imageUrl 
+              ? `url('${tour.imageUrl}')`
+              : `url('/tour-background.jpg')`,
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />

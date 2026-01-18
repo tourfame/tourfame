@@ -12,7 +12,6 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
-import TourImagesManagement from "@/pages/TourImagesManagement";
 
 // Users Management Component - Now imported from separate file
 
@@ -277,7 +276,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "tourImages" | "agencies" | "users">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [taskQueue, setTaskQueue] = useState<number[]>([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
@@ -285,7 +284,6 @@ export default function Admin() {
   const [selectedError, setSelectedError] = useState<{ jobId: number; message: string } | null>(null);
   const [showManualInputDialog, setShowManualInputDialog] = useState(false);
   const [manualInputAgencyId, setManualInputAgencyId] = useState<number | null>(null);
-  const [manualTourType, setManualTourType] = useState<"pure_play" | "luxury" | "cruise" | "budget" | "family">("pure_play");
   
   // Load deleted tour indices from localStorage
   const [deletedTourIndices, setDeletedTourIndices] = useState<Map<number, Set<number>>>(() => {
@@ -381,6 +379,17 @@ export default function Admin() {
     },
   });
 
+  const createManualTourMutation = trpc.admin.createManualTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團創建成功");
+      setShowManualInputDialog(false);
+      refetchJobs();
+    },
+    onError: (error: any) => {
+      toast.error(`創建失敗: ${error.message}`);
+    },
+  });
+
   // TODO: 修復 extractAndUpdateContact API 類型問題
   // const extractContactMutation = trpc.admin.extractAndUpdateContact.useMutation({
   //   onSuccess: (data: any) => {
@@ -433,17 +442,6 @@ export default function Admin() {
     },
     onError: (error: any) => {
       toast.error(`導入失敗: ${error.message}`);
-    },
-  });
-
-  const createManualTourMutation = trpc.admin.createManualTour.useMutation({
-    onSuccess: () => {
-      toast.success("旅行團創建成功");
-      setShowManualInputDialog(false);
-      refetchJobs();
-    },
-    onError: (error: any) => {
-      toast.error(`創建失敗: ${error.message}`);
     },
   });
 
@@ -675,36 +673,43 @@ export default function Admin() {
   };
 
   const handleManualInputSubmit = () => {
-    // 獲取表單數據
+    console.log("[Manual Input] Submit button clicked");
+    
+    if (!manualInputAgencyId) {
+      toast.error("請選擇旅行社");
+      return;
+    }
+
     const title = (document.getElementById("manual-title") as HTMLInputElement)?.value;
     const destination = (document.getElementById("manual-destination") as HTMLInputElement)?.value;
     const days = parseInt((document.getElementById("manual-days") as HTMLInputElement)?.value);
     const nights = parseInt((document.getElementById("manual-nights") as HTMLInputElement)?.value);
     const price = parseFloat((document.getElementById("manual-price") as HTMLInputElement)?.value);
     const originalPrice = parseFloat((document.getElementById("manual-original-price") as HTMLInputElement)?.value);
-    const tourType = manualTourType;
     const departureDate = (document.getElementById("manual-departure-date") as HTMLInputElement)?.value;
     const returnDate = (document.getElementById("manual-return-date") as HTMLInputElement)?.value;
-    const itinerary = (document.getElementById("manual-itinerary") as HTMLTextAreaElement)?.value;
     const highlights = (document.getElementById("manual-highlights") as HTMLTextAreaElement)?.value;
-    const availableSeats = parseInt((document.getElementById("manual-available-seats") as HTMLInputElement)?.value) || 0;
-    const minGroupSize = parseInt((document.getElementById("manual-min-group-size") as HTMLInputElement)?.value) || 1;
-    const affiliateLink = (document.getElementById("manual-affiliate-link") as HTMLInputElement)?.value;
-    const imageUrl = (document.getElementById("manual-image-url") as HTMLInputElement)?.value;
-    const isNoShopping = (document.getElementById("manual-no-shopping") as HTMLInputElement)?.checked;
+    const itinerary = (document.getElementById("manual-itinerary") as HTMLTextAreaElement)?.value;
+    const includes = (document.getElementById("manual-includes") as HTMLTextAreaElement)?.value;
+    const excludes = (document.getElementById("manual-excludes") as HTMLTextAreaElement)?.value;
+    const remarks = (document.getElementById("manual-remarks") as HTMLTextAreaElement)?.value;
 
-    // 驗證必填欄位
-    if (!title || !destination || !days || !nights || !price || !departureDate || !returnDate || !itinerary || !affiliateLink) {
-      toast.error("請填寫所有必填欄位（標記 * 的欄位）");
+    console.log("[Manual Input] Form values:", {
+      title,
+      destination,
+      days,
+      nights,
+      price,
+      originalPrice,
+    });
+
+    if (!title || !destination || isNaN(days) || isNaN(nights) || isNaN(price)) {
+      toast.error("請填寫所有必填欄位，並確保數字格式正確");
+      console.error("[Manual Input] Validation failed", { title, destination, days, nights, price });
       return;
     }
 
-    if (!manualInputAgencyId) {
-      toast.error("請選擇旅行社");
-      return;
-    }
-
-    // 提交數據
+    console.log("[Manual Input] Calling mutation...");
     createManualTourMutation.mutate({
       agencyId: manualInputAgencyId,
       title,
@@ -712,17 +717,14 @@ export default function Admin() {
       days,
       nights,
       price,
-      originalPrice: originalPrice || undefined,
-      tourType,
-      departureDate,
-      returnDate,
-      itinerary,
+      originalPrice: isNaN(originalPrice) ? undefined : originalPrice,
+      departureDate: departureDate || undefined,
+      returnDate: returnDate || undefined,
       highlights: highlights || undefined,
-      availableSeats,
-      minGroupSize,
-      affiliateLink,
-      imageUrl: imageUrl || undefined,
-      isNoShopping,
+      itinerary: itinerary || undefined,
+      includes: includes || undefined,
+      excludes: excludes || undefined,
+      remarks: remarks || undefined,
     });
   };
   
@@ -865,16 +867,6 @@ export default function Admin() {
             }`}
           >
             新增爬蟲任務
-          </button>
-          <button
-            onClick={() => setActiveTab("tourImages")}
-            className={`px-4 py-2 font-medium transition-colors ${
-              activeTab === "tourImages"
-                ? "text-primary border-b-2 border-primary"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            旅行團圖片
           </button>
           <button
             onClick={() => setActiveTab("agencies")}
@@ -1515,11 +1507,6 @@ export default function Admin() {
           </>
         )}
 
-        {/* Tour Images Tab */}
-        {activeTab === "tourImages" && (
-          <TourImagesManagement />
-        )}
-
         {/* Agencies Tab */}
         {activeTab === "agencies" && (
           <Card>
@@ -2158,133 +2145,108 @@ export default function Admin() {
 
       {/* 手動輸入旅行團對話框 */}
       <Dialog open={showManualInputDialog} onOpenChange={setShowManualInputDialog}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>手動輸入旅行團資料</DialogTitle>
             <DialogDescription>
-              填寫以下資料以創建新的旅行團
+              為 {agencies?.find(a => a.id === manualInputAgencyId)?.name || '旅行社'} 手動輸入旅行團資訊
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {/* 基本資訊 */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="manual-title">旅行團標題 *</Label>
-                <Input id="manual-title" placeholder="例如：日本東京5天4夜自由行" />
+                <Input id="manual-title" placeholder="例：日本東京5天6夜" />
               </div>
               <div>
                 <Label htmlFor="manual-destination">目的地 *</Label>
-                <Input id="manual-destination" placeholder="例如：日本東京" />
+                <Input id="manual-destination" placeholder="例：日本東京" />
               </div>
             </div>
-
-            {/* 天數和價格 */}
             <div className="grid grid-cols-4 gap-4">
               <div>
                 <Label htmlFor="manual-days">天數 *</Label>
-                <Input id="manual-days" type="number" min="1" placeholder="5" />
+                <Input id="manual-days" type="number" defaultValue={5} />
               </div>
               <div>
                 <Label htmlFor="manual-nights">夜數 *</Label>
-                <Input id="manual-nights" type="number" min="0" placeholder="4" />
+                <Input id="manual-nights" type="number" defaultValue={4} />
               </div>
               <div>
                 <Label htmlFor="manual-price">價格 (HKD) *</Label>
-                <Input id="manual-price" type="number" min="0" step="0.01" placeholder="8999" />
+                <Input id="manual-price" type="number" placeholder="8888" />
               </div>
               <div>
                 <Label htmlFor="manual-original-price">原價 (HKD)</Label>
-                <Input id="manual-original-price" type="number" min="0" step="0.01" placeholder="9999" />
+                <Input id="manual-original-price" type="number" placeholder="9999" />
               </div>
             </div>
-
-            {/* 旅行團類型 */}
-            <div>
-              <Label htmlFor="manual-tour-type">旅行團類型 *</Label>
-              <Select value={manualTourType} onValueChange={(value: any) => setManualTourType(value)}>
-                <SelectTrigger id="manual-tour-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pure_play">純玩</SelectItem>
-                  <SelectItem value="luxury">豪華</SelectItem>
-                  <SelectItem value="cruise">郵輪</SelectItem>
-                  <SelectItem value="budget">經濟</SelectItem>
-                  <SelectItem value="family">家庭</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* 日期 */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="manual-departure-date">出發日期 *</Label>
+                <Label htmlFor="manual-departure-date">出發日期</Label>
                 <Input id="manual-departure-date" type="date" />
               </div>
               <div>
-                <Label htmlFor="manual-return-date">回程日期 *</Label>
+                <Label htmlFor="manual-return-date">回程日期</Label>
                 <Input id="manual-return-date" type="date" />
               </div>
             </div>
-
-            {/* 行程詳情 */}
-            <div>
-              <Label htmlFor="manual-itinerary">詳細行程 *</Label>
-              <textarea
-                id="manual-itinerary"
-                className="w-full min-h-[120px] p-3 border rounded-md"
-                placeholder="第一天：香港 → 東京\n第二天：東京市區觀光\n..."
-              />
-            </div>
-
             <div>
               <Label htmlFor="manual-highlights">行程亮點</Label>
               <textarea
                 id="manual-highlights"
-                className="w-full min-h-[80px] p-3 border rounded-md"
-                placeholder="• 參觀東京晴空塔\n• 品嚐地道日本料理\n..."
+                className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
+                placeholder="例：東京鐵塔、淺草寺、富士山五合目..."
               />
             </div>
-
-            {/* 其他資訊 */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="manual-available-seats">可用座位數</Label>
-                <Input id="manual-available-seats" type="number" min="0" placeholder="20" defaultValue="0" />
-              </div>
-              <div>
-                <Label htmlFor="manual-min-group-size">最少成團人數</Label>
-                <Input id="manual-min-group-size" type="number" min="1" placeholder="10" defaultValue="1" />
-              </div>
-            </div>
-
             <div>
-              <Label htmlFor="manual-affiliate-link">預訂連結 *</Label>
-              <Input id="manual-affiliate-link" type="url" placeholder="https://example.com/booking" />
-            </div>
-
-            <div>
-              <Label htmlFor="manual-image-url">圖片網址</Label>
-              <Input id="manual-image-url" type="url" placeholder="https://example.com/image.jpg" />
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <input
-                id="manual-no-shopping"
-                type="checkbox"
-                className="h-4 w-4"
+              <Label htmlFor="manual-itinerary">詳細行程</Label>
+              <textarea
+                id="manual-itinerary"
+                className="w-full min-h-[120px] px-3 py-2 text-sm border rounded-md"
+                placeholder="第一天：...
+第二天：..."
               />
-              <Label htmlFor="manual-no-shopping" className="cursor-pointer">無購物行程</Label>
             </div>
-
-            <div className="flex justify-end gap-2 pt-4">
-              <Button variant="outline" onClick={() => setShowManualInputDialog(false)}>
-                取消
-              </Button>
-              <Button onClick={handleManualInputSubmit}>
-                創建旅行團
-              </Button>
+            <div>
+              <Label htmlFor="manual-includes">費用包括</Label>
+              <textarea
+                id="manual-includes"
+                className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
+                placeholder="例：機票、酒店住宿、早餐..."
+              />
             </div>
+            <div>
+              <Label htmlFor="manual-excludes">費用不包括</Label>
+              <textarea
+                id="manual-excludes"
+                className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
+                placeholder="例：簽證費、旅遊保險、個人消費..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="manual-remarks">備註</Label>
+              <textarea
+                id="manual-remarks"
+                className="w-full min-h-[80px] px-3 py-2 text-sm border rounded-md"
+                placeholder="其他重要信息..."
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" onClick={() => setShowManualInputDialog(false)}>
+              取消
+            </Button>
+            <Button onClick={handleManualInputSubmit} disabled={createManualTourMutation.isPending}>
+              {createManualTourMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  創建中...
+                </>
+              ) : (
+                "創建旅行團"
+              )}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

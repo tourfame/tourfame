@@ -1,0 +1,54 @@
+{
+  "query": "SELECT id, title, destination, days, nights, price, originalPrice, agencyId, createdAt FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination, days, nights, price, originalPrice, agencyId, createdAt FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "480002",
+      "title": "測試手動輸入功能",
+      "destination": "日本",
+      "days": "5",
+      "nights": "4",
+      "price": "8999.00",
+      "originalPrice": "NULL",
+      "agencyId": "150029",
+      "createdAt": "2026-01-18 03:13:19"
+    },
+    {
+      "id": "480001",
+      "title": "逃離喧囂·療愈之旅",
+      "destination": "廣東惠州",
+      "days": "1",
+      "nights": "0",
+      "price": "399.00",
+      "originalPrice": "NULL",
+      "agencyId": "150005",
+      "createdAt": "2026-01-18 02:12:47"
+    },
+    {
+      "id": "450003",
+      "title": "冰雪世界『東北夢幻雪鄉』長白山風景區 鏡泊湖冬捕、吉林奇觀【霧凇樹掛】8天純玩團",
+      "destination": "中國東北 (哈爾濱, 雪鄉, 長白山, 吉林, 大連)",
+      "days": "8",
+      "nights": "7",
+      "price": "10699.00",
+      "originalPrice": "NULL",
+      "agencyId": "150006",
+      "createdAt": "2026-01-16 11:19:09"
+    },
+    {
+      "id": "450002",
+      "title": "【5鑽】【皇牌】山東‧青島、泰安、濟南、東營6天純玩之旅 黃河口生態旅遊區(十萬鳥浪回巢、近距離觀看餵飼珍稀雀鳥)、五嶽之首泰山、濟南大明湖畫舫、泉水下午茶、凱賓斯基酒店53層雲端早餐、雲上海天觀光廳",
+      "destination": "青島, 山東, 中國",
+      "days": "6",
+      "nights": "5",
+      "price": "7589.00",
+      "originalPrice": "NULL",
+      "agencyId": "150006",
+      "createdAt": "2026-01-16 10:10:51"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tdays\tnights\tprice\toriginalPrice\tagencyId\tcreatedAt\n480002\t測試手動輸入功能\t日本\t5\t4\t8999.00\tNULL\t150029\t2026-01-18 03:13:19\n480001\t逃離喧囂·療愈之旅\t廣東惠州\t1\t0\t399.00\tNULL\t150005\t2026-01-18 02:12:47\n450003\t冰雪世界『東北夢幻雪鄉』長白山風景區 鏡泊湖冬捕、吉林奇觀【霧凇樹掛】8天純玩團\t中國東北 (哈爾濱, 雪鄉, 長白山, 吉林, 大連)\t8\t7\t10699.00\tNULL\t150006\t2026-01-16 11:19:09\n450002\t【5鑽】【皇牌】山東‧青島、泰安、濟南、東營6天純玩之旅 黃河口生態旅遊區(十萬鳥浪回巢、近距離觀看餵飼珍稀雀鳥)、五嶽之首泰山、濟南大明湖畫舫、泉水下午茶、凱賓斯基酒店53層雲端早餐、雲上海天觀光廳\t青島, 山東, 中國\t6\t5\t7589.00\tNULL\t150006\t2026-01-16 10:10:51\n",
+  "stderr": "",
+  "execution_time_ms": 1582
+}

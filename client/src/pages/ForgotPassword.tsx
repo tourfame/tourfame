@@ -60,11 +60,11 @@ export default function ForgotPassword() {
                   <Input
                     id="email"
                     type="text"
-                    inputMode="email"
-                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"
+                    placeholder="example@email.com"
+                    required
                   />
                 </div>
               </div>

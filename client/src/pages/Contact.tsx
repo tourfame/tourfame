@@ -138,6 +138,7 @@ export default function Contact() {
                           id="email"
                           name="email"
                           type="email"
+                          placeholder="example@email.com"
                           value={formData.email}
                           onChange={handleChange}
                           required
