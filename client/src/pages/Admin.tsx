@@ -1538,11 +1538,19 @@ export default function Admin() {
                           onClick={() => {
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
                             if (currentIndex > 0) {
+                              const currentAgency = sortedAgencies[currentIndex];
                               const prevAgency = sortedAgencies[currentIndex - 1];
-                              const newSortOrder = ((prevAgency as any).sortOrder ?? 0) + 1;
+                              const currentSortOrder = (currentAgency as any).sortOrder ?? 0;
+                              const prevSortOrder = (prevAgency as any).sortOrder ?? 0;
+                              
+                              // 交換兩個項目的 sortOrder
                               updateAgencySortOrderMutation.mutate({
-                                agencyId: agency.id,
-                                sortOrder: newSortOrder,
+                                agencyId: currentAgency.id,
+                                sortOrder: prevSortOrder,
+                              });
+                              updateAgencySortOrderMutation.mutate({
+                                agencyId: prevAgency.id,
+                                sortOrder: currentSortOrder,
                               });
                             }
                           }}
@@ -1556,11 +1564,19 @@ export default function Admin() {
                           onClick={() => {
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
                             if (currentIndex < sortedAgencies.length - 1) {
+                              const currentAgency = sortedAgencies[currentIndex];
                               const nextAgency = sortedAgencies[currentIndex + 1];
-                              const newSortOrder = ((nextAgency as any).sortOrder ?? 0) - 1;
+                              const currentSortOrder = (currentAgency as any).sortOrder ?? 0;
+                              const nextSortOrder = (nextAgency as any).sortOrder ?? 0;
+                              
+                              // 交換兩個項目的 sortOrder
                               updateAgencySortOrderMutation.mutate({
-                                agencyId: agency.id,
-                                sortOrder: newSortOrder,
+                                agencyId: currentAgency.id,
+                                sortOrder: nextSortOrder,
+                              });
+                              updateAgencySortOrderMutation.mutate({
+                                agencyId: nextAgency.id,
+                                sortOrder: currentSortOrder,
                               });
                             }
                           }}
