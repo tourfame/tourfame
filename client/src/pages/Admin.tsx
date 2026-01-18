@@ -318,6 +318,11 @@ export default function Admin() {
   const [editingJob, setEditingJob] = useState<any>(null);
   // State for scraped tour edits (agency, category, image)
   const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string }>>({});
+  // State for create agency dialog
+  const [showCreateAgencyDialog, setShowCreateAgencyDialog] = useState(false);
+  const [newAgencyName, setNewAgencyName] = useState("");
+  const [newAgencyWhatsapp, setNewAgencyWhatsapp] = useState("");
+  const [newAgencyPhone, setNewAgencyPhone] = useState("");
 
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies, refetch: refetchAgencies } = trpc.tours.getAgencies.useQuery();
@@ -508,6 +513,20 @@ export default function Admin() {
     onError: (error: any) => {
       toast.error(`保存失敗: ${error.message}`);
       console.error("Update agency error:", error);
+    },
+  });
+
+  const createAgencyMutation = trpc.tours.createAgency.useMutation({
+    onSuccess: () => {
+      toast.success("旅行社已新增");
+      setShowCreateAgencyDialog(false);
+      setNewAgencyName("");
+      setNewAgencyWhatsapp("");
+      setNewAgencyPhone("");
+      refetchAgencies();
+    },
+    onError: (error) => {
+      toast.error(`新增失敗：${error.message}`);
     },
   });
 
@@ -1521,9 +1540,14 @@ export default function Admin() {
         {/* Agencies Tab */}
         {activeTab === "agencies" && (
           <Card>
-            <CardHeader>
-              <CardTitle>旅行社管理</CardTitle>
-              <CardDescription>編輯旅行社WhatsApp和電話號碼</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>旅行社管理</CardTitle>
+                <CardDescription>編輯旅行社WhatsApp和電話號碼</CardDescription>
+              </div>
+              <Button onClick={() => setShowCreateAgencyDialog(true)}>
+                新增旅行社
+              </Button>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
@@ -1583,6 +1607,66 @@ export default function Admin() {
             </CardContent>
           </Card>
         )}
+
+        {/* Create Agency Dialog */}
+        <Dialog open={showCreateAgencyDialog} onOpenChange={setShowCreateAgencyDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>新增旅行社</DialogTitle>
+              <DialogDescription>輸入旅行社名稱和聯絡資訊</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="new-agency-name">旅行社名稱 *</Label>
+                <Input
+                  id="new-agency-name"
+                  value={newAgencyName}
+                  onChange={(e) => setNewAgencyName(e.target.value)}
+                  placeholder="例如：捷旅"
+                />
+              </div>
+              <div>
+                <Label htmlFor="new-agency-whatsapp">WhatsApp號碼</Label>
+                <Input
+                  id="new-agency-whatsapp"
+                  value={newAgencyWhatsapp}
+                  onChange={(e) => setNewAgencyWhatsapp(e.target.value)}
+                  placeholder="例如：98765432"
+                />
+              </div>
+              <div>
+                <Label htmlFor="new-agency-phone">電話號碼</Label>
+                <Input
+                  id="new-agency-phone"
+                  value={newAgencyPhone}
+                  onChange={(e) => setNewAgencyPhone(e.target.value)}
+                  placeholder="例如：3180 9966"
+                />
+              </div>
+              <div className="flex justify-start gap-2">
+                <Button variant="outline" onClick={() => setShowCreateAgencyDialog(false)}>
+                  取消
+                </Button>
+                <Button
+                  onClick={() => {
+                    if (!newAgencyName.trim()) {
+                      toast.error("請輸入旅行社名稱");
+                      return;
+                    }
+                    createAgencyMutation.mutate({
+                      name: newAgencyName.trim(),
+                      whatsapp: newAgencyWhatsapp.trim() || undefined,
+                      phone: newAgencyPhone.trim() || undefined,
+                    });
+                  }}
+                  disabled={createAgencyMutation.isPending}
+                >
+                  {createAgencyMutation.isPending ? "新增中..." : "確認新增"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Users Tab */}
         {activeTab === "users" && (

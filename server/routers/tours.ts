@@ -108,6 +108,28 @@ export const toursRouter = router({
       return { success: true };
     }),
 
+  // Create agency
+  createAgency: publicProcedure
+    .input(
+      z.object({
+        name: z.string().min(1, "旅行社名稱不能為空"),
+        phone: z.string().optional(),
+        whatsapp: z.string().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { createAgency } = await import("../db");
+      const newAgency = await createAgency({
+        name: input.name,
+        phone: input.phone,
+        whatsapp: input.whatsapp,
+      });
+      return newAgency;
+    }),
+
   // Delete agency
   deleteAgency: publicProcedure
     .input(

@@ -1078,3 +1078,35 @@
 - [x] 測試郵件發送功能（成功！Message ID: 6845ee74-107e-f8ee-57ed-072bea3c99b5@gmail.com）
 - [x] 確認郵件發送正常，問題可能是 Gmail 過濾或延遲送達
 - [ ] 保存檢查點
+
+## 修復圖片分類新增 bug 和添加旅行社功能 (2026-01-18)
+
+### Bug 修復
+- [ ] 修復「db.insert(...).values(...).returning is not a function」錯誤（MySQL 不支持 .returning()）
+
+### UI 調整
+- [ ] 將「取消」和「確認新增」按鈕向左移
+
+### 新功能
+- [ ] 添加「新增旅行社」功能
+
+### 完成
+- [ ] 測試功能
+- [ ] 保存檢查點
+
+## 修復圖片分類新增 bug 和添加旅行社功能 (2026-01-18)
+
+### Bug 修復
+- [x] 修復「db.insert(...).values(...).returning is not a function」錯誤（移除 .returning()，改用查詢方式獲取新記錄）
+
+### UI 調整
+- [x] 將「取消」和「確認新增」按鈕向左移（justify-start）
+
+### 新功能
+- [x] 在 db.ts 添加 createAgency 函數
+- [x] 在 tours router 添加 createAgency API
+- [x] 在「旅行社管理」標籤頁添加「新增旅行社」按鈕和對話框
+
+### 完成
+- [ ] 測試功能
+- [ ] 保存檢查點

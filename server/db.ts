@@ -454,6 +454,27 @@ export async function updateAgency(agencyId: number, data: { whatsapp?: string; 
   await db.update(agencies).set(data).where(eq(agencies.id, agencyId));
 }
 
+export async function createAgency(data: { name: string; whatsapp?: string; phone?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Check if agency with same name already exists
+  const existing = await db.select().from(agencies).where(eq(agencies.name, data.name)).limit(1);
+  if (existing.length > 0) {
+    throw new Error(`旅行社「${data.name}」已存在`);
+  }
+
+  await db.insert(agencies).values({
+    name: data.name,
+    whatsapp: data.whatsapp || null,
+    phone: data.phone || null,
+  });
+
+  // Get the newly created agency
+  const [newAgency] = await db.select().from(agencies).where(eq(agencies.name, data.name)).limit(1);
+  return newAgency;
+}
+
 export async function deleteAgency(agencyId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -1365,7 +1386,7 @@ export async function createImageCategory(data: {
   
   const nextSortOrder = (maxSortOrder[0]?.max || 0) + 1;
 
-  const [newCategory] = await db
+  await db
     .insert(tourImageCategories)
     .values({
       name: data.name,
@@ -1374,8 +1395,15 @@ export async function createImageCategory(data: {
       sortOrder: nextSortOrder,
       createdAt: new Date(),
       updatedAt: new Date(),
-    })
-    .returning();
+    });
+  
+  // MySQL doesn't support .returning(), so we query the newly inserted record
+  const [newCategory] = await db
+    .select()
+    .from(tourImageCategories)
+    .where(eq(tourImageCategories.name, data.name))
+    .orderBy(desc(tourImageCategories.id))
+    .limit(1);
   
   return newCategory;
 }
