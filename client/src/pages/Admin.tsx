@@ -509,7 +509,7 @@ export default function Admin() {
     },
   });
 
-  const updateAgencySortOrderMutation = trpc.tours.updateAgencySortOrder.useMutation({
+  const swapAgencySortOrderMutation = trpc.tours.swapAgencySortOrder.useMutation({
     onSuccess: () => {
       refetchAgencies();
     },
@@ -1540,17 +1540,11 @@ export default function Admin() {
                             if (currentIndex > 0) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const prevAgency = sortedAgencies[currentIndex - 1];
-                              const currentSortOrder = (currentAgency as any).sortOrder ?? 0;
-                              const prevSortOrder = (prevAgency as any).sortOrder ?? 0;
                               
-                              // 交換兩個項目的 sortOrder
-                              updateAgencySortOrderMutation.mutate({
-                                agencyId: currentAgency.id,
-                                sortOrder: prevSortOrder,
-                              });
-                              updateAgencySortOrderMutation.mutate({
-                                agencyId: prevAgency.id,
-                                sortOrder: currentSortOrder,
+                              // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
+                              swapAgencySortOrderMutation.mutate({
+                                agencyId1: currentAgency.id,
+                                agencyId2: prevAgency.id,
                               });
                             }
                           }}
@@ -1566,17 +1560,11 @@ export default function Admin() {
                             if (currentIndex < sortedAgencies.length - 1) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const nextAgency = sortedAgencies[currentIndex + 1];
-                              const currentSortOrder = (currentAgency as any).sortOrder ?? 0;
-                              const nextSortOrder = (nextAgency as any).sortOrder ?? 0;
                               
-                              // 交換兩個項目的 sortOrder
-                              updateAgencySortOrderMutation.mutate({
-                                agencyId: currentAgency.id,
-                                sortOrder: nextSortOrder,
-                              });
-                              updateAgencySortOrderMutation.mutate({
-                                agencyId: nextAgency.id,
-                                sortOrder: currentSortOrder,
+                              // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
+                              swapAgencySortOrderMutation.mutate({
+                                agencyId1: currentAgency.id,
+                                agencyId2: nextAgency.id,
                               });
                             }
                           }}

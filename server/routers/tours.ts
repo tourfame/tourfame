@@ -165,6 +165,23 @@ export const toursRouter = router({
       return { success: true };
     }),
 
+  // Swap sort order of two agencies
+  swapAgencySortOrder: publicProcedure
+    .input(
+      z.object({
+        agencyId1: z.number(),
+        agencyId2: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { swapAgencySortOrder } = await import("../db");
+      await swapAgencySortOrder(input.agencyId1, input.agencyId2);
+      return { success: true };
+    }),
+
   // Create rating
   createRating: publicProcedure
     .input(

@@ -466,6 +466,26 @@ export async function updateAgency(agencyId: number, data: { whatsapp?: string; 
   await db.update(agencies).set(updateData).where(eq(agencies.id, agencyId));
 }
 
+export async function swapAgencySortOrder(agencyId1: number, agencyId2: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // 獲取兩個旅行社的當前 sortOrder
+  const agency1 = await db.select().from(agencies).where(eq(agencies.id, agencyId1)).limit(1);
+  const agency2 = await db.select().from(agencies).where(eq(agencies.id, agencyId2)).limit(1);
+
+  if (agency1.length === 0 || agency2.length === 0) {
+    throw new Error("旅行社不存在");
+  }
+
+  const sortOrder1 = (agency1[0] as any).sortOrder ?? 0;
+  const sortOrder2 = (agency2[0] as any).sortOrder ?? 0;
+
+  // 交換 sortOrder
+  await db.update(agencies).set({ sortOrder: sortOrder2 }).where(eq(agencies.id, agencyId1));
+  await db.update(agencies).set({ sortOrder: sortOrder1 }).where(eq(agencies.id, agencyId2));
+}
+
 export async function createAgency(data: { name: string; whatsapp?: string; phone?: string }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
