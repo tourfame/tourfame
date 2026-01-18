@@ -1242,3 +1242,15 @@
 - [x] 整合 Recommendations.tsx 的邏輯到 Home.tsx
 - [x] 保持「我的收藏」 Tab
 - [x] 測試並保存檢查點
+
+## 修復首頁 React 錯誤 (2026-01-19)
+
+### 問題
+- [x] 首頁出現 "An unexpected error occurred" 錯誤
+- [x] React 渲染錯誤
+
+### 解決方案
+- [x] 檢查錯誤日誌
+- [x] 定位問題代碼（未使用的 useState 導入）
+- [x] 修復錯誤
+- [x] 測試並驗證
