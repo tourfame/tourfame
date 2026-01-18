@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone, Eye, EyeOff } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 
@@ -24,6 +24,16 @@ function ToursManagement() {
   const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
 
   const { data: tours, refetch: refetchTours } = trpc.admin.getAllTours.useQuery({ limit: 50 });
+
+  const togglePublishMutation = trpc.tours.togglePublish.useMutation({
+    onSuccess: () => {
+      toast.success("已更新發佈狀態");
+      refetchTours();
+    },
+    onError: (error) => {
+      toast.error(error.message || "更新發佈狀態失敗");
+    },
+  });
 
   const updateTourMutation = trpc.admin.updateTour.useMutation({
     onSuccess: () => {
@@ -110,6 +120,7 @@ function ToursManagement() {
                   <TableHead>天數</TableHead>
                   <TableHead>價格</TableHead>
                   <TableHead>出發日期</TableHead>
+                  <TableHead>狀態</TableHead>
                   <TableHead>操作</TableHead>
                 </TableRow>
               </TableHeader>
@@ -124,7 +135,21 @@ function ToursManagement() {
                     <TableCell>HK${tour.price}</TableCell>
                     <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>
                     <TableCell>
+                      <Badge variant={tour.isPublished ? "default" : "secondary"}>
+                        {tour.isPublished ? "已發佈" : "未發佈"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant={tour.isPublished ? "outline" : "default"}
+                          onClick={() => togglePublishMutation.mutate({ tourId: tour.id, isPublished: !tour.isPublished })}
+                          disabled={togglePublishMutation.isPending}
+                          title={tour.isPublished ? "取消發佈" : "發佈"}
+                        >
+                          {tour.isPublished ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
@@ -318,7 +343,7 @@ export default function Admin() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
   // State for scraped tour edits (agency, category, image)
-  const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string }>>({});
+  const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string; isPublished?: boolean }>>({});
   // State for create agency dialog
   const [showCreateAgencyDialog, setShowCreateAgencyDialog] = useState(false);
   const [newAgencyName, setNewAgencyName] = useState("");
@@ -795,6 +820,7 @@ export default function Admin() {
         tourType: tour.tourType || "pure_play" as const,
         imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
         scrapeJobId: tour.scrapeJobId || selectedJobId, // 使用旅行團已有的 scrapeJobId，或者使用 selectedJobId
+        isPublished: edits.isPublished !== false, // 預設為發佈
       };
     });
 
@@ -2159,6 +2185,27 @@ export default function Admin() {
                             >
                               取消
                             </Button>
+                            <Button
+                              size="sm"
+                              variant={scrapedTourEdits[index]?.isPublished !== false ? "default" : "secondary"}
+                              onClick={() => {
+                                setScrapedTourEdits(prev => ({
+                                  ...prev,
+                                  [index]: {
+                                    ...prev[index],
+                                    isPublished: prev[index]?.isPublished === false ? true : false,
+                                  }
+                                }));
+                                toast.success(scrapedTourEdits[index]?.isPublished === false ? "已設定為發佈" : "已設定為不發佈");
+                              }}
+                              className="ml-auto"
+                            >
+                              {scrapedTourEdits[index]?.isPublished !== false ? (
+                                <><Eye className="h-4 w-4 mr-1" /> 發佈</>
+                              ) : (
+                                <><EyeOff className="h-4 w-4 mr-1" /> 不發佈</>
+                              )}
+                            </Button>
                           </div>
                         </div>
                       ) : (
@@ -2177,6 +2224,23 @@ export default function Admin() {
                     </div>
                     {editingScrapedIndex !== index && (
                       <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant={scrapedTourEdits[index]?.isPublished !== false ? "default" : "outline"}
+                          onClick={() => {
+                            setScrapedTourEdits(prev => ({
+                              ...prev,
+                              [index]: {
+                                ...prev[index],
+                                isPublished: prev[index]?.isPublished === false ? true : false,
+                              }
+                            }));
+                            toast.success(scrapedTourEdits[index]?.isPublished === false ? "已設定為發佈" : "已設定為不發佈");
+                          }}
+                          title={scrapedTourEdits[index]?.isPublished !== false ? "點擊取消發佈" : "點擊發佈"}
+                        >
+                          {scrapedTourEdits[index]?.isPublished !== false ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                        </Button>
                         <Button
                           size="sm"
                           variant="outline"

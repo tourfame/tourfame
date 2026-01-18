@@ -182,6 +182,23 @@ export const toursRouter = router({
       return { success: true };
     }),
 
+  // Toggle tour publish status
+  togglePublish: publicProcedure
+    .input(
+      z.object({
+        tourId: z.number(),
+        isPublished: z.boolean(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { toggleTourPublish } = await import("../db");
+      await toggleTourPublish(input.tourId, input.isPublished);
+      return { success: true };
+    }),
+
   // Create rating
   createRating: publicProcedure
     .input(

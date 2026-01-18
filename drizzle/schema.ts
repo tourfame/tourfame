@@ -77,6 +77,7 @@ export const tours = mysqlTable("tours", {
   imageUrl: text("imageUrl"),
   sourceUrl: text("sourceUrl"),
   status: mysqlEnum("status", ["active", "sold_out", "cancelled", "draft"]).default("active").notNull(),
+  isPublished: boolean("isPublished").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({

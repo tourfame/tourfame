@@ -183,7 +183,7 @@ export async function getFeaturedTours(limit: number = 5) {
     })
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
-    .where(eq(tours.status, "active"));
+    .where(and(eq(tours.status, "active"), eq(tours.isPublished, true)));
 
   // If there are fewer tours than requested, return all
   if (allTours.length <= limit) {
@@ -239,7 +239,7 @@ export async function getNoShoppingTours(limit: number = 10) {
   return await db
     .select()
     .from(tours)
-    .where(and(eq(tours.isNoShopping, true), eq(tours.status, "active")))
+    .where(and(eq(tours.isNoShopping, true), eq(tours.status, "active"), eq(tours.isPublished, true)))
     .orderBy(desc(tours.rating))
     .limit(limit);
 }
@@ -278,7 +278,10 @@ export async function searchTours(params: {
   if (!db) return { tours: [], total: 0 };
 
   // Build WHERE conditions
-  const conditions: any[] = [eq(tours.status, "active")];
+  const conditions: any[] = [
+    eq(tours.status, "active"),
+    eq(tours.isPublished, true),
+  ];
 
   // Keyword search across multiple fields
   if (params.keyword && params.keyword.trim()) {
@@ -715,6 +718,7 @@ export async function getAllTours(params?: {
       createdAt: tours.createdAt,
       agencyId: tours.agencyId,
       agencyName: agencies.name,
+      isPublished: tours.isPublished,
     })
     .from(tours)
     .leftJoin(agencies, eq(tours.agencyId, agencies.id))
@@ -764,6 +768,13 @@ export async function deleteTour(tourId: number) {
   if (!db) throw new Error("Database not available");
 
   await db.delete(tours).where(eq(tours.id, tourId));
+}
+
+export async function toggleTourPublish(tourId: number, isPublished: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(tours).set({ isPublished }).where(eq(tours.id, tourId));
 }
 
 // ==================== Tour Ratings & Comments ====================
