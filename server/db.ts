@@ -1303,3 +1303,34 @@ export async function removeDuplicateTours(): Promise<number> {
     throw error;
   }
 }
+
+// ==================== Tour Image Categories ====================
+
+export async function getAllImageCategories() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const { tourImageCategories } = await import("../drizzle/schema");
+  const result = await db.select().from(tourImageCategories).orderBy(tourImageCategories.sortOrder);
+  return result;
+}
+
+export async function updateImageCategoryKeywords(id: number, keywords: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { tourImageCategories } = await import("../drizzle/schema");
+  await db.update(tourImageCategories)
+    .set({ keywords, updatedAt: new Date() })
+    .where(eq(tourImageCategories.id, id));
+}
+
+export async function updateImageCategoryImage(id: number, imageUrl: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { tourImageCategories } = await import("../drizzle/schema");
+  await db.update(tourImageCategories)
+    .set({ imageUrl, updatedAt: new Date() })
+    .where(eq(tourImageCategories.id, id));
+}

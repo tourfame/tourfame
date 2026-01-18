@@ -999,9 +999,10 @@
 ## 添加旅行團圖片管理功能 (2026-01-18)
 
 ### 需求
-- [ ] 設計圖片管理功能（更換圖片、編輯匹配關鍵字）
-- [ ] 創建數據庫表存儲圖片配置（分類、關鍵字、圖片 URL）
-- [ ] 實現後端 API：上傳圖片、更新關鍵字、查詢配置
-- [ ] 實現前端介面：每個圖片卡片添加「更換圖片」和「編輯關鍵字」按鈕
+- [x] 設計圖片管理功能（更換圖片、編輯匹配關鍵字）
+- [x] 創建數據庫表存儲圖片配置（tour_image_categories）
+- [x] 實現後端 API：getImageCategories, updateImageKeywords, updateImageFile
+- [x] 實現前端介面：ImageCategoriesTab 組件，支持編輯關鍵字和上傳圖片
+- [x] 實現圖片上傳 API endpoint (/api/upload-image)
 - [ ] 測試功能
 - [ ] 保存檢查點

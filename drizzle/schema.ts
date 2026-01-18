@@ -359,3 +359,19 @@ export const tourComments = mysqlTable("tour_comments", {
 
 export type TourComment = typeof tourComments.$inferSelect;
 export type InsertTourComment = typeof tourComments.$inferInsert;
+
+/**
+ * 旅行團圖片分類表 - 管理圖片和匹配關鍵字
+ */
+export const tourImageCategories = mysqlTable("tour_image_categories", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(), // 分類名稱（如「日本」、「歐洲/澳洲/長線」）
+  imageUrl: text("imageUrl").notNull(), // 圖片 URL（S3 或本地路徑）
+  keywords: text("keywords").notNull(), // 匹配關鍵字，逗號分隔（如「日本,東京,大阪」）
+  sortOrder: int("sortOrder").default(0).notNull(), // 排序順序
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TourImageCategory = typeof tourImageCategories.$inferSelect;
+export type InsertTourImageCategory = typeof tourImageCategories.$inferInsert;

@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO tour_image_categories (name, imageUrl, keywords, sortOrder) VALUES\n('日本', '/tour-images/japan.png', '日本,東京,大阪,京都,北海道,沖繩', 1),\n('歐洲/澳洲/長線', '/tour-images/europe.png', '歐洲,法國,英國,意大利,澳洲,長線', 2),\n('亞洲其他國家', '/tour-images/asia.png', '泰國,韓國,印尼,馬來西亞,越南,新加坡,台灣,菲律賓', 3),\n('中國/廣東', '/tour-images/china.png', '中國,廣東,北京,上海,西安,成都,惠州,哈爾濱,青島', 4);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute INSERT INTO tour_image_categories (name, imageUrl, keywords, sortOrder) VALUES\n('日本', '/tour-images/japan.png', '日本,東京,大阪,京都,北海道,沖繩', 1),\n('歐洲/澳洲/長線', '/tour-images/europe.png', '歐洲,法國,英國,意大利,澳洲,長線', 2),\n('亞洲其他國家', '/tour-images/asia.png', '泰國,韓國,印尼,馬來西亞,越南,新加坡,台灣,菲律賓', 3),\n('中國/廣東', '/tour-images/china.png', '中國,廣東,北京,上海,西安,成都,惠州,哈爾濱,青島', 4);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1526
+}

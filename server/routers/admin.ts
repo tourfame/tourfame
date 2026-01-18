@@ -1245,6 +1245,47 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
     };
   }),
 
+  // Get all image categories
+  getImageCategories: adminProcedure.query(async () => {
+    const { getAllImageCategories } = await import("../db");
+    const categories = await getAllImageCategories();
+    return categories;
+  }),
+
+  // Update image category keywords
+  updateImageKeywords: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        keywords: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { updateImageCategoryKeywords } = await import("../db");
+      await updateImageCategoryKeywords(input.id, input.keywords);
+      return {
+        success: true,
+        message: "關鍵字已更新",
+      };
+    }),
+
+  // Update image category image (upload new image)
+  updateImageFile: adminProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        imageUrl: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { updateImageCategoryImage } = await import("../db");
+      await updateImageCategoryImage(input.id, input.imageUrl);
+      return {
+        success: true,
+        message: "圖片已更換",
+      };
+    }),
+
   // Create manual tour
   createManualTour: adminProcedure
     .input(
