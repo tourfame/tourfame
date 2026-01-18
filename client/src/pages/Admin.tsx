@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone, Eye, EyeOff } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone, Eye, EyeOff, Check } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 
@@ -343,7 +343,7 @@ export default function Admin() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingJob, setEditingJob] = useState<any>(null);
   // State for scraped tour edits (agency, category, image)
-  const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string; isPublished?: boolean }>>({});
+  const [scrapedTourEdits, setScrapedTourEdits] = useState<Record<number, { agencyId?: number; category?: string; imageFile?: File; imagePreview?: string; isPublished?: boolean; title?: string; destination?: string; price?: number; days?: number; nights?: number; highlights?: string; whatsapp?: string; phone?: string }>>({});
   // State for create agency dialog
   const [showCreateAgencyDialog, setShowCreateAgencyDialog] = useState(false);
   const [newAgencyName, setNewAgencyName] = useState("");
@@ -2155,6 +2155,7 @@ export default function Admin() {
                                   }
                                 }
 
+                                // 更新本地 scrapedTours 狀態
                                 const updatedTours = [...scrapedTours];
                                 updatedTours[index] = {
                                   ...tour,
@@ -2172,8 +2173,28 @@ export default function Admin() {
                                   imageUrl,
                                 };
                                 setScrapedTours(updatedTours);
+                                
+                                // 同時更新 scrapedTourEdits 狀態，以便「確認導入」按鈕使用
+                                setScrapedTourEdits(prev => ({
+                                  ...prev,
+                                  [index]: {
+                                    ...prev[index],
+                                    title,
+                                    destination,
+                                    price,
+                                    days,
+                                    nights,
+                                    highlights,
+                                    whatsapp,
+                                    phone,
+                                    agencyId: edits.agencyId || selectedJob?.agencyId || undefined,
+                                    category: edits.category || selectedJob?.category || undefined,
+                                    imagePreview: imageUrl || undefined,
+                                  }
+                                }));
+                                
                                 setEditingScrapedIndex(null);
-                                toast.success("已更新旅行團資訊");
+                                toast.success("已保存編輯（尚未導入數據庫）");
                               }}
                             >
                               保存
@@ -2187,24 +2208,53 @@ export default function Admin() {
                             </Button>
                             <Button
                               size="sm"
-                              variant={scrapedTourEdits[index]?.isPublished !== false ? "default" : "secondary"}
-                              onClick={() => {
-                                setScrapedTourEdits(prev => ({
-                                  ...prev,
-                                  [index]: {
-                                    ...prev[index],
-                                    isPublished: prev[index]?.isPublished === false ? true : false,
-                                  }
-                                }));
-                                toast.success(scrapedTourEdits[index]?.isPublished === false ? "已設定為發佈" : "已設定為不發佈");
+                              variant="default"
+                              onClick={async () => {
+                                const edits = scrapedTourEdits[index] || {};
+                                const agencyId = edits.agencyId;
+                                
+                                if (!agencyId) {
+                                  toast.error("請先選擇旅行社");
+                                  return;
+                                }
+                                
+                                const agency = agencies?.find(a => a.id === agencyId);
+                                const fallbackImageUrl = agency?.logoUrl || null;
+                                
+                                const tourToImport = {
+                                  ...tour,
+                                  title: edits.title || tour.title,
+                                  destination: edits.destination || tour.destination,
+                                  price: edits.price !== undefined ? edits.price : tour.price,
+                                  days: edits.days !== undefined ? edits.days : tour.days,
+                                  nights: edits.nights !== undefined ? edits.nights : tour.nights,
+                                  highlights: edits.highlights || tour.highlights,
+                                  whatsapp: edits.whatsapp || tour.whatsapp,
+                                  phone: edits.phone || tour.phone,
+                                  agencyId,
+                                  category: edits.category,
+                                  tourType: tour.tourType || "pure_play" as const,
+                                  imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+                                  scrapeJobId: tour.scrapeJobId || selectedJobId,
+                                  isPublished: true,
+                                };
+                                
+                                try {
+                                  importMutation.mutate({
+                                    jobId: tourToImport.scrapeJobId!,
+                                    tours: [tourToImport] as any[],
+                                  });
+                                  // 導入成功後從列表中移除
+                                  setScrapedTours(prev => prev.filter((_, i) => i !== index));
+                                  setEditingScrapedIndex(null);
+                                } catch (error: any) {
+                                  toast.error(`導入失敗: ${error.message}`);
+                                }
                               }}
                               className="ml-auto"
+                              disabled={importMutation.isPending}
                             >
-                              {scrapedTourEdits[index]?.isPublished !== false ? (
-                                <><Eye className="h-4 w-4 mr-1" /> 發佈</>
-                              ) : (
-                                <><EyeOff className="h-4 w-4 mr-1" /> 不發佈</>
-                              )}
+                              <Check className="h-4 w-4 mr-1" /> 確認導入
                             </Button>
                           </div>
                         </div>
@@ -2226,20 +2276,52 @@ export default function Admin() {
                       <div className="flex gap-2">
                         <Button
                           size="sm"
-                          variant={scrapedTourEdits[index]?.isPublished !== false ? "default" : "outline"}
-                          onClick={() => {
-                            setScrapedTourEdits(prev => ({
-                              ...prev,
-                              [index]: {
-                                ...prev[index],
-                                isPublished: prev[index]?.isPublished === false ? true : false,
-                              }
-                            }));
-                            toast.success(scrapedTourEdits[index]?.isPublished === false ? "已設定為發佈" : "已設定為不發佈");
+                          variant="default"
+                          onClick={async () => {
+                            const edits = scrapedTourEdits[index] || {};
+                            const agencyId = edits.agencyId;
+                            
+                            if (!agencyId) {
+                              toast.error("請先選擇旅行社");
+                              return;
+                            }
+                            
+                            const agency = agencies?.find(a => a.id === agencyId);
+                            const fallbackImageUrl = agency?.logoUrl || null;
+                            
+                            const tourToImport = {
+                              ...tour,
+                              title: edits.title || tour.title,
+                              destination: edits.destination || tour.destination,
+                              price: edits.price !== undefined ? edits.price : tour.price,
+                              days: edits.days !== undefined ? edits.days : tour.days,
+                              nights: edits.nights !== undefined ? edits.nights : tour.nights,
+                              highlights: edits.highlights || tour.highlights,
+                              whatsapp: edits.whatsapp || tour.whatsapp,
+                              phone: edits.phone || tour.phone,
+                              agencyId,
+                              category: edits.category,
+                              tourType: tour.tourType || "pure_play" as const,
+                              imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+                              scrapeJobId: tour.scrapeJobId || selectedJobId,
+                              isPublished: true,
+                            };
+                            
+                            try {
+                              importMutation.mutate({
+                                jobId: tourToImport.scrapeJobId!,
+                                tours: [tourToImport] as any[],
+                              });
+                              // 導入成功後從列表中移除
+                              setScrapedTours(prev => prev.filter((_, i) => i !== index));
+                            } catch (error: any) {
+                              toast.error(`導入失敗: ${error.message}`);
+                            }
                           }}
-                          title={scrapedTourEdits[index]?.isPublished !== false ? "點擊取消發佈" : "點擊發佈"}
+                          title="確認導入此旅行團"
+                          disabled={importMutation.isPending}
                         >
-                          {scrapedTourEdits[index]?.isPublished !== false ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                          <Check className="h-4 w-4" />
                         </Button>
                         <Button
                           size="sm"
