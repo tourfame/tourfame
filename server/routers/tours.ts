@@ -146,6 +146,25 @@ export const toursRouter = router({
       return { success: true };
     }),
 
+  // Update agency sort order
+  updateAgencySortOrder: publicProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+        sortOrder: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user || ctx.user.role !== "admin") {
+        throw new Error("沒有權限");
+      }
+      const { updateAgency } = await import("../db");
+      await updateAgency(input.agencyId, {
+        sortOrder: input.sortOrder,
+      });
+      return { success: true };
+    }),
+
   // Create rating
   createRating: publicProcedure
     .input(

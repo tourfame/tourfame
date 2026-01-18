@@ -447,7 +447,7 @@ export async function updateAgencyLogo(agencyId: number, logoUrl: string) {
   await db.execute(sql`UPDATE agencies SET logoUrl = ${logoUrl} WHERE id = ${agencyId}`);
 }
 
-export async function updateAgency(agencyId: number, data: { whatsapp?: string; phone?: string }) {
+export async function updateAgency(agencyId: number, data: { whatsapp?: string; phone?: string; sortOrder?: number }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 

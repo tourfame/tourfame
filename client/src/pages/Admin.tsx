@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw } from "lucide-react";
+import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 
@@ -327,27 +327,16 @@ export default function Admin() {
   const { data: jobs, refetch: refetchJobs } = trpc.admin.getScrapeJobs.useQuery();
   const { data: agencies, refetch: refetchAgencies } = trpc.tours.getAgencies.useQuery();
 
-  // Sort agencies: "其他" last, 2-char names first, then by length
+  // Sort agencies: by sortOrder (higher first), then by id (newer first)
   const sortedAgencies = agencies ? [...agencies].sort((a, b) => {
-    // "其他" always at the end
-    if (a.name === '其他') return 1;
-    if (b.name === '其他') return -1;
+    const aSortOrder = (a as any).sortOrder ?? 0;
+    const bSortOrder = (b as any).sortOrder ?? 0;
     
-    const aLen = a.name.length;
-    const bLen = b.name.length;
+    // Higher sortOrder comes first
+    if (aSortOrder !== bSortOrder) return bSortOrder - aSortOrder;
     
-    // 2-character names first
-    const aIsTwo = aLen === 2;
-    const bIsTwo = bLen === 2;
-    
-    if (aIsTwo && !bIsTwo) return -1;
-    if (!aIsTwo && bIsTwo) return 1;
-    
-    // If both are 2-char or both are not 2-char, sort by length
-    if (aLen !== bLen) return aLen - bLen;
-    
-    // Same length, sort alphabetically
-    return a.name.localeCompare(b.name, 'zh-HK');
+    // If sortOrder is the same, newer (higher id) comes first
+    return b.id - a.id;
   }) : [];
 
   const scrapeUrlMutation = trpc.admin.scrapeUrl.useMutation({
@@ -539,6 +528,15 @@ export default function Admin() {
     onError: (error: any) => {
       toast.error(`刪除失敗: ${error.message}`);
       console.error("Delete agency error:", error);
+    },
+  });
+
+  const updateAgencySortOrderMutation = trpc.tours.updateAgencySortOrder.useMutation({
+    onSuccess: () => {
+      refetchAgencies();
+    },
+    onError: (error: any) => {
+      toast.error(`排序失敗: ${error.message}`);
     },
   });
 
@@ -1555,6 +1553,44 @@ export default function Admin() {
                   <div key={agency.id} className="p-4 border border-border rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-lg">{agency.name}</h3>
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
+                            if (currentIndex > 0) {
+                              const prevAgency = sortedAgencies[currentIndex - 1];
+                              const newSortOrder = ((prevAgency as any).sortOrder ?? 0) + 1;
+                              updateAgencySortOrderMutation.mutate({
+                                agencyId: agency.id,
+                                sortOrder: newSortOrder,
+                              });
+                            }
+                          }}
+                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === 0}
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
+                            if (currentIndex < sortedAgencies.length - 1) {
+                              const nextAgency = sortedAgencies[currentIndex + 1];
+                              const newSortOrder = ((nextAgency as any).sortOrder ?? 0) - 1;
+                              updateAgencySortOrderMutation.mutate({
+                                agencyId: agency.id,
+                                sortOrder: newSortOrder,
+                              });
+                            }
+                          }}
+                          disabled={sortedAgencies.findIndex(a => a.id === agency.id) === sortedAgencies.length - 1}
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
