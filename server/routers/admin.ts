@@ -566,6 +566,76 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       }
     }),
 
+  // Create a manual tour (without scraping)
+  createManualTour: adminProcedure
+    .input(
+      z.object({
+        agencyId: z.number(),
+        title: z.string(),
+        destination: z.string(),
+        days: z.number(),
+        nights: z.number(),
+        price: z.number(),
+        originalPrice: z.number().optional(),
+        tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]),
+        departureDate: z.string(),
+        returnDate: z.string(),
+        itinerary: z.string(),
+        highlights: z.string().optional(),
+        availableSeats: z.number().optional(),
+        minGroupSize: z.number().optional(),
+        affiliateLink: z.string(),
+        imageUrl: z.string().optional(),
+        isNoShopping: z.boolean().optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const { bulkInsertTours } = await import("../db");
+        
+        const tourData = {
+          agencyId: input.agencyId,
+          scrapeJobId: null,
+          title: input.title,
+          destination: input.destination,
+          days: input.days,
+          nights: input.nights,
+          tourType: input.tourType,
+          price: input.price.toString(),
+          originalPrice: input.originalPrice?.toString(),
+          currency: "HKD",
+          departureDate: new Date(input.departureDate),
+          returnDate: new Date(input.returnDate),
+          availableSeats: input.availableSeats || 0,
+          minGroupSize: input.minGroupSize || 1,
+          itinerary: input.itinerary,
+          highlights: input.highlights || "",
+          inclusions: "",
+          exclusions: "",
+          hotels: "",
+          meals: "",
+          affiliateLink: input.affiliateLink,
+          imageUrl: input.imageUrl || null,
+          sourceUrl: null,
+          isNoShopping: input.isNoShopping || false,
+          status: "active" as const,
+        };
+
+        await bulkInsertTours([tourData]);
+
+        return {
+          success: true,
+          message: "旅行團創建成功",
+        };
+      } catch (error: any) {
+        console.error("[createManualTour] Error:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `創建失敗: ${error.message}`,
+        });
+      }
+    }),
+
   // Import scraped tours to database
   importTours: adminProcedure
     .input(

@@ -283,6 +283,9 @@ export default function Admin() {
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [selectedError, setSelectedError] = useState<{ jobId: number; message: string } | null>(null);
+  const [showManualInputDialog, setShowManualInputDialog] = useState(false);
+  const [manualInputAgencyId, setManualInputAgencyId] = useState<number | null>(null);
+  const [manualTourType, setManualTourType] = useState<"pure_play" | "luxury" | "cruise" | "budget" | "family">("pure_play");
   
   // Load deleted tour indices from localStorage
   const [deletedTourIndices, setDeletedTourIndices] = useState<Map<number, Set<number>>>(() => {
@@ -430,6 +433,17 @@ export default function Admin() {
     },
     onError: (error: any) => {
       toast.error(`導入失敗: ${error.message}`);
+    },
+  });
+
+  const createManualTourMutation = trpc.admin.createManualTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團創建成功");
+      setShowManualInputDialog(false);
+      refetchJobs();
+    },
+    onError: (error: any) => {
+      toast.error(`創建失敗: ${error.message}`);
     },
   });
 
@@ -658,6 +672,58 @@ export default function Admin() {
   const handleExecute = (jobId: number) => {
     // 將任務加入佇列
     setTaskQueue(prev => [...prev, jobId]);
+  };
+
+  const handleManualInputSubmit = () => {
+    // 獲取表單數據
+    const title = (document.getElementById("manual-title") as HTMLInputElement)?.value;
+    const destination = (document.getElementById("manual-destination") as HTMLInputElement)?.value;
+    const days = parseInt((document.getElementById("manual-days") as HTMLInputElement)?.value);
+    const nights = parseInt((document.getElementById("manual-nights") as HTMLInputElement)?.value);
+    const price = parseFloat((document.getElementById("manual-price") as HTMLInputElement)?.value);
+    const originalPrice = parseFloat((document.getElementById("manual-original-price") as HTMLInputElement)?.value);
+    const tourType = manualTourType;
+    const departureDate = (document.getElementById("manual-departure-date") as HTMLInputElement)?.value;
+    const returnDate = (document.getElementById("manual-return-date") as HTMLInputElement)?.value;
+    const itinerary = (document.getElementById("manual-itinerary") as HTMLTextAreaElement)?.value;
+    const highlights = (document.getElementById("manual-highlights") as HTMLTextAreaElement)?.value;
+    const availableSeats = parseInt((document.getElementById("manual-available-seats") as HTMLInputElement)?.value) || 0;
+    const minGroupSize = parseInt((document.getElementById("manual-min-group-size") as HTMLInputElement)?.value) || 1;
+    const affiliateLink = (document.getElementById("manual-affiliate-link") as HTMLInputElement)?.value;
+    const imageUrl = (document.getElementById("manual-image-url") as HTMLInputElement)?.value;
+    const isNoShopping = (document.getElementById("manual-no-shopping") as HTMLInputElement)?.checked;
+
+    // 驗證必填欄位
+    if (!title || !destination || !days || !nights || !price || !departureDate || !returnDate || !itinerary || !affiliateLink) {
+      toast.error("請填寫所有必填欄位（標記 * 的欄位）");
+      return;
+    }
+
+    if (!manualInputAgencyId) {
+      toast.error("請選擇旅行社");
+      return;
+    }
+
+    // 提交數據
+    createManualTourMutation.mutate({
+      agencyId: manualInputAgencyId,
+      title,
+      destination,
+      days,
+      nights,
+      price,
+      originalPrice: originalPrice || undefined,
+      tourType,
+      departureDate,
+      returnDate,
+      itinerary,
+      highlights: highlights || undefined,
+      availableSeats,
+      minGroupSize,
+      affiliateLink,
+      imageUrl: imageUrl || undefined,
+      isNoShopping,
+    });
   };
   
   // 處理任務佇列
@@ -1327,18 +1393,30 @@ export default function Admin() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {job.status === "pending" && (
-                            <Button
-                              size="sm"
-                              onClick={() => handleExecute(job.id)}
-                              disabled={executeMutation.isPending && selectedJobId === job.id}
-                            >
-                              {executeMutation.isPending &&
-                              selectedJobId === job.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                "執行"
-                              )}
-                            </Button>
+                            <>
+                              <Button
+                                size="sm"
+                                onClick={() => handleExecute(job.id)}
+                                disabled={executeMutation.isPending && selectedJobId === job.id}
+                              >
+                                {executeMutation.isPending &&
+                                selectedJobId === job.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  "執行"
+                                )}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setManualInputAgencyId(job.agencyId);
+                                  setShowManualInputDialog(true);
+                                }}
+                              >
+                                人手
+                              </Button>
+                            </>
                           )}
                           {job.status === "failed" && (
                             <>
@@ -2072,6 +2150,139 @@ export default function Admin() {
                 }
               }}>
                 重試此任務
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 手動輸入旅行團對話框 */}
+      <Dialog open={showManualInputDialog} onOpenChange={setShowManualInputDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>手動輸入旅行團資料</DialogTitle>
+            <DialogDescription>
+              填寫以下資料以創建新的旅行團
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* 基本資訊 */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="manual-title">旅行團標題 *</Label>
+                <Input id="manual-title" placeholder="例如：日本東京5天4夜自由行" />
+              </div>
+              <div>
+                <Label htmlFor="manual-destination">目的地 *</Label>
+                <Input id="manual-destination" placeholder="例如：日本東京" />
+              </div>
+            </div>
+
+            {/* 天數和價格 */}
+            <div className="grid grid-cols-4 gap-4">
+              <div>
+                <Label htmlFor="manual-days">天數 *</Label>
+                <Input id="manual-days" type="number" min="1" placeholder="5" />
+              </div>
+              <div>
+                <Label htmlFor="manual-nights">夜數 *</Label>
+                <Input id="manual-nights" type="number" min="0" placeholder="4" />
+              </div>
+              <div>
+                <Label htmlFor="manual-price">價格 (HKD) *</Label>
+                <Input id="manual-price" type="number" min="0" step="0.01" placeholder="8999" />
+              </div>
+              <div>
+                <Label htmlFor="manual-original-price">原價 (HKD)</Label>
+                <Input id="manual-original-price" type="number" min="0" step="0.01" placeholder="9999" />
+              </div>
+            </div>
+
+            {/* 旅行團類型 */}
+            <div>
+              <Label htmlFor="manual-tour-type">旅行團類型 *</Label>
+              <Select value={manualTourType} onValueChange={(value: any) => setManualTourType(value)}>
+                <SelectTrigger id="manual-tour-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pure_play">純玩</SelectItem>
+                  <SelectItem value="luxury">豪華</SelectItem>
+                  <SelectItem value="cruise">郵輪</SelectItem>
+                  <SelectItem value="budget">經濟</SelectItem>
+                  <SelectItem value="family">家庭</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 日期 */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="manual-departure-date">出發日期 *</Label>
+                <Input id="manual-departure-date" type="date" />
+              </div>
+              <div>
+                <Label htmlFor="manual-return-date">回程日期 *</Label>
+                <Input id="manual-return-date" type="date" />
+              </div>
+            </div>
+
+            {/* 行程詳情 */}
+            <div>
+              <Label htmlFor="manual-itinerary">詳細行程 *</Label>
+              <textarea
+                id="manual-itinerary"
+                className="w-full min-h-[120px] p-3 border rounded-md"
+                placeholder="第一天：香港 → 東京\n第二天：東京市區觀光\n..."
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="manual-highlights">行程亮點</Label>
+              <textarea
+                id="manual-highlights"
+                className="w-full min-h-[80px] p-3 border rounded-md"
+                placeholder="• 參觀東京晴空塔\n• 品嚐地道日本料理\n..."
+              />
+            </div>
+
+            {/* 其他資訊 */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="manual-available-seats">可用座位數</Label>
+                <Input id="manual-available-seats" type="number" min="0" placeholder="20" defaultValue="0" />
+              </div>
+              <div>
+                <Label htmlFor="manual-min-group-size">最少成團人數</Label>
+                <Input id="manual-min-group-size" type="number" min="1" placeholder="10" defaultValue="1" />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="manual-affiliate-link">預訂連結 *</Label>
+              <Input id="manual-affiliate-link" type="url" placeholder="https://example.com/booking" />
+            </div>
+
+            <div>
+              <Label htmlFor="manual-image-url">圖片網址</Label>
+              <Input id="manual-image-url" type="url" placeholder="https://example.com/image.jpg" />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <input
+                id="manual-no-shopping"
+                type="checkbox"
+                className="h-4 w-4"
+              />
+              <Label htmlFor="manual-no-shopping" className="cursor-pointer">無購物行程</Label>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setShowManualInputDialog(false)}>
+                取消
+              </Button>
+              <Button onClick={handleManualInputSubmit}>
+                創建旅行團
               </Button>
             </div>
           </div>
