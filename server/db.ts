@@ -56,6 +56,19 @@ export async function getUserByEmail(email: string) {
   return result[0] || null;
 }
 
+export async function getUserByName(name: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.name, name))
+    .limit(1);
+
+  return result[0] || null;
+}
+
 export async function getUserById(id: number) {
   const db = await getDb();
   if (!db) return null;

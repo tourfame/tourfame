@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import {
   createUser,
   getUserByEmail,
+  getUserByName,
   getUserById,
   verifyPassword,
   updateUserLastSignIn,
@@ -46,13 +47,24 @@ export const authRouter = router({
       // Normalize email to lowercase
       const normalizedEmail = input.email.toLowerCase();
       
-      // Check if user already exists
+      // Check if email already exists
       const existingUser = await getUserByEmail(normalizedEmail);
       if (existingUser) {
         throw new TRPCError({
           code: "CONFLICT",
           message: "此電郵已被註冊",
         });
+      }
+
+      // Check if username already exists (if provided)
+      if (input.name) {
+        const existingUserByName = await getUserByName(input.name);
+        if (existingUserByName) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "此用戶名稱已被使用，請選擇其他名稱",
+          });
+        }
       }
 
       // Create user
