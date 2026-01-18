@@ -955,3 +955,21 @@
 - [x] 搜尋所有電郵輸入框的 placeholder
 - [x] 移除 placeholder 屬性
 - [x] 保存檢查點
+
+
+## 修復登入頁面錯誤訊息 (2026-01-18)
+- [ ] 查找「The string did not match the expected pattern」錯誤來源
+- [ ] 將錯誤訊息改為中文
+- [ ] 調查登入失敗原因
+- [ ] 測試登入功能
+- [ ] 保存檢查點
+
+
+## 徹底修復登入頁面驗證錯誤 (2026-01-18)
+- [x] 檢查 Login.tsx 的表單驗證配置
+- [x] 移除所有可能觸發瀏覽器原生驗證的屬性
+- [x] 確保電郵輸入框使用 type="text" 而不是 type="email"
+- [x] 添加 inputMode="email" 以保持鍵盤體驗
+- [x] 修復 Login.tsx、Register.tsx、ForgotPassword.tsx
+- [ ] 測試登入功能（清除緩存後）
+- [ ] 保存檢查點
