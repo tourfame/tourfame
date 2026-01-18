@@ -1460,3 +1460,21 @@
 - [x] 修復問題：在導入邏輯中添加 isPublished: true
 - [x] 更新數據庫中已存在的旅行團的 isPublished 狀態
 - [ ] 測試並保存檢查點
+
+## 修復導入失敗的 imageUrl 類型錯誤（用戶回報 2025-01-19）
+
+### 問題
+- [x] 導入失敗："Invalid input: expected string, received null" for imageUrl
+- [x] imageUrl 欄位期望是字串，但收到了 null
+
+### 修復步驟
+- [x] 檢查後端 importTours mutation 的 imageUrl 欄位驗證
+- [x] 修改前端，將 null 轉換為 undefined，確保符合後端驗證
+- [ ] 測試導入功能
+
+## 刪除卡片外的「確認導入」按鈕（用戶需求 2025-01-19）
+
+### 需求
+- [x] 檢查代碼，確認卡片外只有「編輯」和「刪除」按鈕
+- [x] 確認沒有綠色勾勾按鈕（「確認導入」按鈕只在編輯表單內）
+- [ ] 保存檢查點

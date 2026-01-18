@@ -811,14 +811,14 @@ export default function Admin() {
       }
       
       const agency = agencies?.find(a => a.id === agencyId);
-      const fallbackImageUrl = agency?.logoUrl || null;
+      const fallbackImageUrl = agency?.logoUrl || undefined;
       
       return {
         ...tour,
         agencyId,
         category: edits.category,
         tourType: tour.tourType || "pure_play" as const,
-        imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+        imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl || undefined,
         scrapeJobId: tour.scrapeJobId || selectedJobId, // 使用旅行團已有的 scrapeJobId，或者使用 selectedJobId
         isPublished: edits.isPublished !== false, // 預設為發佈
       };
@@ -2134,7 +2134,7 @@ export default function Admin() {
                                 }
                                 
                                 const agency = agencies?.find(a => a.id === agencyId);
-                                const fallbackImageUrl = agency?.logoUrl || null;
+                                const fallbackImageUrl = agency?.logoUrl || undefined;
                                 
                                 const tourToImport = {
                                   ...tour,
@@ -2149,7 +2149,7 @@ export default function Admin() {
                                   agencyId,
                                   category: edits.category,
                                   tourType: tour.tourType || "pure_play" as const,
-                                  imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
+                                  imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl || undefined,
                                   scrapeJobId: tour.scrapeJobId || selectedJobId,
                                   isPublished: true,
                                 };
@@ -2192,59 +2192,6 @@ export default function Admin() {
                     </div>
                     {editingScrapedIndex !== index && (
                       <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="default"
-                          onClick={async () => {
-                            const edits = scrapedTourEdits[index] || {};
-                            const selectedJob = jobs?.find(j => j.id === selectedJobId);
-                            const agencyId = edits.agencyId || selectedJob?.agencyId;
-                            
-                            if (!agencyId) {
-                              toast.error("請先選擇旅行社");
-                              return;
-                            }
-                            
-                            const agency = agencies?.find(a => a.id === agencyId);
-                            const fallbackImageUrl = agency?.logoUrl || null;
-                            
-                            const tourToImport = {
-                              ...tour,
-                              title: edits.title || tour.title,
-                              destination: edits.destination || tour.destination,
-                              price: edits.price !== undefined ? edits.price : tour.price,
-                              days: edits.days !== undefined ? edits.days : tour.days,
-                              nights: edits.nights !== undefined ? edits.nights : tour.nights,
-                              highlights: edits.highlights || tour.highlights,
-                              whatsapp: edits.whatsapp || tour.whatsapp,
-                              phone: edits.phone || tour.phone,
-                              agencyId,
-                              category: edits.category,
-                              tourType: tour.tourType || "pure_play" as const,
-                              imageUrl: edits.imagePreview || tour.imageUrl || fallbackImageUrl,
-                              scrapeJobId: tour.scrapeJobId || selectedJobId,
-                              isPublished: true,
-                            };
-                            
-                            importMutation.mutate({
-                              jobId: tourToImport.scrapeJobId!,
-                              tours: [tourToImport] as any[],
-                            }, {
-                              onSuccess: () => {
-                                // 導入成功後從列表中移除
-                                setScrapedTours(prev => prev.filter((_, i) => i !== index));
-                                toast.success("已成功導入旅行團");
-                              },
-                              onError: (error: any) => {
-                                toast.error(`導入失敗: ${error.message}`);
-                              }
-                            });
-                          }}
-                          title="確認導入此旅行團"
-                          disabled={importMutation.isPending}
-                        >
-                          <Check className="h-4 w-4" />
-                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
