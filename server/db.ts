@@ -1334,3 +1334,35 @@ export async function updateImageCategoryImage(id: number, imageUrl: string) {
     .set({ imageUrl, updatedAt: new Date() })
     .where(eq(tourImageCategories.id, id));
 }
+
+export async function createImageCategory(data: {
+  name: string;
+  keywords: string;
+  imageUrl: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { tourImageCategories } = await import("../drizzle/schema");
+  
+  // Get the highest sort order
+  const maxSortOrder = await db
+    .select({ max: sql<number>`MAX(${tourImageCategories.sortOrder})` })
+    .from(tourImageCategories);
+  
+  const nextSortOrder = (maxSortOrder[0]?.max || 0) + 1;
+
+  const [newCategory] = await db
+    .insert(tourImageCategories)
+    .values({
+      name: data.name,
+      keywords: data.keywords,
+      imageUrl: data.imageUrl,
+      sortOrder: nextSortOrder,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning();
+  
+  return newCategory;
+}

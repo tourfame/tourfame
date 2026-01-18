@@ -12,9 +12,14 @@ import { Loader2, Upload, Edit } from "lucide-react";
 export default function ImageCategoriesTab() {
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [newKeywords, setNewKeywords] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryKeywords, setNewCategoryKeywords] = useState("");
+  const [newCategoryImage, setNewCategoryImage] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const createFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: categories, refetch } = trpc.admin.getImageCategories.useQuery();
   const updateKeywordsMutation = trpc.admin.updateImageKeywords.useMutation({
@@ -37,6 +42,20 @@ export default function ImageCategoriesTab() {
     onError: (error) => {
       toast.error(`上傳失敗：${error.message}`);
       setUploadingImage(false);
+    },
+  });
+
+  const createCategoryMutation = trpc.admin.createImageCategory.useMutation({
+    onSuccess: () => {
+      toast.success("圖片分類已新增");
+      setShowCreateDialog(false);
+      setNewCategoryName("");
+      setNewCategoryKeywords("");
+      setNewCategoryImage(null);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`新增失敗：${error.message}`);
     },
   });
 
@@ -85,6 +104,47 @@ export default function ImageCategoriesTab() {
     }
   };
 
+  const handleCreateCategory = async () => {
+    if (!newCategoryName.trim()) {
+      toast.error("請輸入分類名稱");
+      return;
+    }
+    if (!newCategoryKeywords.trim()) {
+      toast.error("請輸入匹配關鍵字");
+      return;
+    }
+    if (!newCategoryImage) {
+      toast.error("請上傳圖片");
+      return;
+    }
+
+    try {
+      // Upload image first
+      const formData = new FormData();
+      formData.append("file", newCategoryImage);
+
+      const response = await fetch("/api/upload-image", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("圖片上傳失敗");
+      }
+
+      const { imageUrl } = await response.json();
+
+      // Create category with uploaded image URL
+      createCategoryMutation.mutate({
+        name: newCategoryName,
+        keywords: newCategoryKeywords,
+        imageUrl,
+      });
+    } catch (error: any) {
+      toast.error(`新增失敗：${error.message}`);
+    }
+  };
+
   const handleFileChange = (categoryId: number, event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -118,8 +178,15 @@ export default function ImageCategoriesTab() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>旅行團圖片管理</CardTitle>
-          <CardDescription>管理旅行團分類圖片，系統會根據目的地自動匹配對應圖片</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>旅行團圖片管理</CardTitle>
+              <CardDescription>管理旅行團分類圖片，系統會根據目的地自動匹配對應圖片</CardDescription>
+            </div>
+            <Button onClick={() => setShowCreateDialog(true)}>
+              新增分類
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
@@ -182,6 +249,87 @@ export default function ImageCategoriesTab() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Create Category Dialog */}
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>新增圖片分類</DialogTitle>
+            <DialogDescription>輸入分類名稱、匹配關鍵字並上傳圖片</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="category-name">分類名稱</Label>
+              <Input
+                id="category-name"
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                placeholder="例如：美國、東南亞"
+              />
+            </div>
+            <div>
+              <Label htmlFor="category-keywords">匹配關鍵字</Label>
+              <Input
+                id="category-keywords"
+                value={newCategoryKeywords}
+                onChange={(e) => setNewCategoryKeywords(e.target.value)}
+                placeholder="以逗號分隔，例如：美國,紐約,洛杉磯,旅金山"
+              />
+            </div>
+            <div>
+              <Label htmlFor="category-image">分類圖片</Label>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => createFileInputRef.current?.click()}
+                  className="flex-1"
+                >
+                  {newCategoryImage ? newCategoryImage.name : "選擇圖片"}
+                </Button>
+                <input
+                  ref={createFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      if (!file.type.startsWith("image/")) {
+                        toast.error("請選擇圖片文件");
+                        return;
+                      }
+                      if (file.size > 5 * 1024 * 1024) {
+                        toast.error("圖片大小不能超過 5MB");
+                        return;
+                      }
+                      setNewCategoryImage(file);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                取消
+              </Button>
+              <Button 
+                onClick={handleCreateCategory}
+                disabled={createCategoryMutation.isPending}
+              >
+                {createCategoryMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    新增中...
+                  </>
+                ) : (
+                  "確認新增"
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Edit Keywords Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>

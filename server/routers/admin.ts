@@ -7,6 +7,10 @@ import {
   getAllScrapeJobs,
   updateScrapeJob,
   bulkInsertTours,
+  getAllImageCategories,
+  updateImageCategoryKeywords,
+  updateImageCategoryImage,
+  createImageCategory,
 } from "../db";
 import { invokeLLM } from "../_core/llm";
 import { getDb } from "../db";
@@ -1247,7 +1251,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
 
   // Get all image categories
   getImageCategories: adminProcedure.query(async () => {
-    const { getAllImageCategories } = await import("../db");
     const categories = await getAllImageCategories();
     return categories;
   }),
@@ -1261,7 +1264,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       })
     )
     .mutation(async ({ input }) => {
-      const { updateImageCategoryKeywords } = await import("../db");
       await updateImageCategoryKeywords(input.id, input.keywords);
       return {
         success: true,
@@ -1278,11 +1280,28 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       })
     )
     .mutation(async ({ input }) => {
-      const { updateImageCategoryImage } = await import("../db");
       await updateImageCategoryImage(input.id, input.imageUrl);
       return {
         success: true,
         message: "圖片已更換",
+      };
+    }),
+
+  // Create new image category
+  createImageCategory: adminProcedure
+    .input(
+      z.object({
+        name: z.string(),
+        keywords: z.string(),
+        imageUrl: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const newCategory = await createImageCategory(input);
+      return {
+        success: true,
+        category: newCategory,
+        message: "圖片分類已新增",
       };
     }),
 
