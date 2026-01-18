@@ -276,7 +276,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users" | "images">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [taskQueue, setTaskQueue] = useState<number[]>([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
