@@ -14,6 +14,9 @@ import { useLocation } from "wouter";
 export default function Tours() {
   const [location, setLocation] = useLocation();
   
+  // Fetch featured tour ads
+  const { data: featuredTourAds } = trpc.tours.getFeaturedTourAds.useQuery({ limit: 3 });
+  
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
   const [searchQuery, setSearchQuery] = useState("");
@@ -200,11 +203,29 @@ export default function Tours() {
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               ) : data && data.tours.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {data.tours.map((tour) => (
-                    <TourCard key={tour.id} tour={tour as any} />
-                  ))}
-                </div>
+                <>
+                  {/* Featured Tour Ads */}
+                  {featuredTourAds && featuredTourAds.length > 0 && (
+                    <div className="mb-8">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-semibold">推薦旅行團</h3>
+                        <span className="text-xs text-muted-foreground">廣告</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 p-4 bg-primary/5 rounded-lg border-2 border-primary/20">
+                        {featuredTourAds.map((item: any) => (
+                          <TourCard key={item.tour.id} tour={item.tour as any} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Regular Tours */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {data.tours.map((tour) => (
+                      <TourCard key={tour.id} tour={tour as any} />
+                    ))}
+                  </div>
+                </>
               ) : (
                 <div className="text-center py-20">
                   <p className="text-muted-foreground mb-4">

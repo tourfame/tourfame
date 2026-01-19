@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone, Eye, EyeOff, Check } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
+import AdsManagement from "@/components/AdsManagement";
 
 // Users Management Component - Now imported from separate file
 
@@ -302,7 +303,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users" | "images">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users" | "images" | "ads">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [taskQueue, setTaskQueue] = useState<number[]>([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
@@ -935,6 +936,17 @@ export default function Admin() {
             }`}
           >
             旅行團圖片
+          </button>
+
+          <button
+            onClick={() => setActiveTab("ads")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "ads"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            廣告管理
           </button>
 
         </div>
@@ -1795,6 +1807,19 @@ export default function Admin() {
         {/* Tour Images Tab */}
         {activeTab === "images" && (
           <ImageCategoriesTab />
+        )}
+
+        {/* Ads Management Tab */}
+        {activeTab === "ads" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>廣告管理</CardTitle>
+              <CardDescription>創建和管理旅行團和旅行社的推薦廣告</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AdsManagement />
+            </CardContent>
+          </Card>
         )}
 
       {/* Edit Job Dialog */}

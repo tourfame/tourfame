@@ -16,6 +16,7 @@ import { trpc } from "@/lib/trpc";
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { data: featuredAgencies } = trpc.tours.getFeaturedAgencyAds.useQuery({ limit: 6 });
 
 
   return (
@@ -28,6 +29,42 @@ export default function Home() {
 
 
 
+
+        {/* Featured Agencies Section */}
+        {featuredAgencies && featuredAgencies.length > 0 && (
+          <section className="py-16 bg-background">
+            <div className="container">
+              <h2 className="text-3xl font-bold text-center mb-12">精選旅行社</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                {featuredAgencies.map((item: any) => (
+                  <div
+                    key={item.agency.id}
+                    className="flex flex-col items-center p-4 rounded-lg border bg-card hover:shadow-lg transition-shadow cursor-pointer"
+                    onClick={() => {
+                      setLocation(`/tours?agency=${item.agency.id}`);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    {item.agency.logoUrl ? (
+                      <img
+                        src={item.agency.logoUrl}
+                        alt={item.agency.name}
+                        className="w-16 h-16 object-contain mb-2"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                        <span className="text-2xl font-bold text-primary">
+                          {item.agency.name.charAt(0)}
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-sm font-medium text-center">{item.agency.name}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Features Section - Moved before CTA */}
         <section className="py-16 bg-secondary/30">
