@@ -134,6 +134,13 @@
       "when": 1768813742234,
       "tag": "0019_familiar_marvel_zombies",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1768840785080,
+      "tag": "0020_optimal_colonel_america",
+      "breakpoints": true
     }
   ]
 }

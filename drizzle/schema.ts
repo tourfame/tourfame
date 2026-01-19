@@ -393,6 +393,8 @@ export const advertisements = mysqlTable("advertisements", {
   budget: decimal("budget", { precision: 10, scale: 2 }), // 預算
   costPerClick: decimal("costPerClick", { precision: 10, scale: 2 }), // 每次點擊成本
   costPerImpression: decimal("costPerImpression", { precision: 10, scale: 2 }), // 每千次曝光成本
+  imageUrl: text("imageUrl"), // 廣告圖片 URL
+  linkUrl: text("linkUrl"), // 跳轉鏈結 URL
   status: mysqlEnum("status", ["active", "paused", "ended"]).default("active").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

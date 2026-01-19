@@ -1464,6 +1464,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         placement: z.enum(["home_featured", "search_top", "sidebar"]),
         durationDays: z.number().default(30), // 廣告持續天數
         priority: z.number().default(0),
+        imageUrl: z.string().optional(), // 廣告圖片 URL
+        linkUrl: z.string().optional(), // 跳轉鏈結 URL
       })
     )
     .mutation(async ({ input }) => {
@@ -1481,6 +1483,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         startDate,
         endDate,
         priority: input.priority,
+        imageUrl: input.imageUrl,
+        linkUrl: input.linkUrl,
       });
 
       return { success: true, message: "廣告已創建" };

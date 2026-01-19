@@ -12,7 +12,6 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2, Play, RefreshCw, ArrowUp, ArrowDown, MessageCircle, Phone, Eye, EyeOff, Check } from "lucide-react";
 import UsersManagement from "@/components/UsersManagement";
-import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 import AdsManagement from "@/components/AdsManagement";
 import { ImageTracking } from "@/components/ImageTracking";
 
@@ -1448,7 +1447,7 @@ export default function Admin() {
                 </span>
               </div>
             )}
-            {!jobs || jobs.length === 0 ? (
+            {!jobs || jobs?.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">
                 還沒有任何爬蟲任務
               </p>
@@ -1459,9 +1458,9 @@ export default function Admin() {
                     <TableHead className="w-12">
                       <input
                         type="checkbox"
-                        checked={jobs.filter((job) => categoryFilter === null || job.category === categoryFilter).length > 0 && jobs.filter((job) => categoryFilter === null || job.category === categoryFilter).every((job) => selectedJobIds.has(job.id))}
+                        checked={(jobs?.filter((job) => categoryFilter === null || job.category === categoryFilter).length ?? 0) > 0 && (jobs?.filter((job) => categoryFilter === null || job.category === categoryFilter).every((job) => selectedJobIds.has(job.id)) ?? false)}
                         onChange={(e) => {
-                          const filteredJobs = jobs.filter((job) => categoryFilter === null || job.category === categoryFilter);
+                          const filteredJobs = jobs?.filter((job) => categoryFilter === null || job.category === categoryFilter) || [];
                           if (e.target.checked) {
                             setSelectedJobIds(new Set(filteredJobs.map((job) => job.id)));
                           } else {
@@ -1483,7 +1482,7 @@ export default function Admin() {
                 </TableHeader>
                 <TableBody>
                   {jobs
-                    .filter((job) => categoryFilter === null || job.category === categoryFilter)
+                    ?.filter((job) => categoryFilter === null || job.category === categoryFilter)
                     .filter((job) => statusFilter === null || job.status === statusFilter)
                     .map((job) => (
                     <TableRow key={job.id}>

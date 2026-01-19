@@ -12,6 +12,8 @@ export default function AdsManagement() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [placement, setPlacement] = useState<"home_featured" | "search_top">("search_top");
   const [durationDays, setDurationDays] = useState<string>("30");
+  const [imageUrl, setImageUrl] = useState<string>("");
+  const [linkUrl, setLinkUrl] = useState<string>("");
 
   const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 100 });
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -21,6 +23,8 @@ export default function AdsManagement() {
     onSuccess: () => {
       toast.success("廣告已創建");
       setSelectedId("");
+      setImageUrl("");
+      setLinkUrl("");
       refetchAds();
     },
     onError: (error) => {
@@ -69,12 +73,40 @@ export default function AdsManagement() {
       placement,
       durationDays: duration,
       priority: 0,
+      imageUrl: imageUrl || undefined,
+      linkUrl: linkUrl || undefined,
     });
   };
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4">
+        <div className="grid gap-2">
+          <Label>上傳圖片 URL</Label>
+          <Input
+            type="text"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="輸入圖片 URL（可選）"
+          />
+          <p className="text-xs text-muted-foreground">
+            如果不填寫，將使用旅行團或旅行社的預設圖片
+          </p>
+        </div>
+
+        <div className="grid gap-2">
+          <Label>跳轉鏈結 URL</Label>
+          <Input
+            type="text"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="輸入跳轉鏈結 URL（可選）"
+          />
+          <p className="text-xs text-muted-foreground">
+            如果不填寫，將跳轉到旅行團或旅行社的詳情頁面
+          </p>
+        </div>
+
         <div className="grid gap-2">
           <Label>廣告類型</Label>
           <Select value={adType} onValueChange={(v: any) => { setAdType(v); setSelectedId(""); }}>

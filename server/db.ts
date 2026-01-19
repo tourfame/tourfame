@@ -1495,6 +1495,8 @@ export async function createAdvertisement(data: {
   startDate: Date;
   endDate: Date;
   priority?: number;
+  imageUrl?: string;
+  linkUrl?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -1507,6 +1509,8 @@ export async function createAdvertisement(data: {
     startDate: data.startDate,
     endDate: data.endDate,
     priority: data.priority || 0,
+    imageUrl: data.imageUrl || null,
+    linkUrl: data.linkUrl || null,
     status: "active",
   });
 
