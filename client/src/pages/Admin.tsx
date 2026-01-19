@@ -133,7 +133,7 @@ function ToursManagement() {
                     <TableCell className="max-w-xs truncate">{tour.title}</TableCell>
                     <TableCell>{tour.destination}</TableCell>
                     <TableCell>{tour.agencyName}</TableCell>
-                    <TableCell>{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? `${tour.days || 0}日${tour.nights || 0}夜` : '-'}</TableCell>
+                    <TableCell>{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? `${tour.days || '-'}日${tour.nights || '-'}夜` : '-'}</TableCell>
                     <TableCell>HK${tour.price}</TableCell>
                     <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>
                     <TableCell>
@@ -714,6 +714,7 @@ export default function Admin() {
   const [extractedAgencyName, setExtractedAgencyName] = useState<string>("");
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
   const [editingExtractedIndex, setEditingExtractedIndex] = useState<number | null>(null);
+  const [importingTourIndex, setImportingTourIndex] = useState<number | null>(null);
 
   const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
     onSuccess: (data: any) => {
@@ -1592,17 +1593,19 @@ export default function Admin() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <a
-                          href={job.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-primary hover:underline"
-                        >
-                          <span className="max-w-[300px] truncate">
-                            {job.url}
-                          </span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
+                        {job.url.startsWith('text://') ? (
+                          <span className="text-muted-foreground text-sm">文字輸入</span>
+                        ) : (
+                          <a
+                            href={job.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-primary hover:underline"
+                          >
+                            查看 PDF
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
                       </TableCell>
                       <TableCell>{getStatusBadge(job.status, job.errorMessage)}</TableCell>
                       <TableCell>{job.toursFound}</TableCell>
@@ -2284,7 +2287,7 @@ export default function Admin() {
                         <>
                           <CardTitle>{tour.title}</CardTitle>
                           <CardDescription>
-                            {tour.destination}{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? ` · ${tour.days || 0}日${tour.nights || 0}夜` : ''} · 
+                            {tour.destination}{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? ` · ${tour.days > 0 ? tour.days : '-'}日${tour.nights > 0 ? tour.nights : '-'}夜` : ''} · 
                             {tour.price && tour.price > 0 ? (
                               <span>HK${tour.price}</span>
                             ) : (
@@ -2601,6 +2604,7 @@ export default function Admin() {
                           variant="outline"
                           onClick={async () => {
                             try {
+                              setImportingTourIndex(index);
                               toast.info("正在導入旅行團...");
                               await importToursMutation.mutateAsync({ 
                                 tours: [tour],
@@ -2610,11 +2614,13 @@ export default function Admin() {
                               setExtractedTours(prev => prev.filter((_, i) => i !== index));
                             } catch (error) {
                               // 錯誤已由 mutation 處理
+                            } finally {
+                              setImportingTourIndex(null);
                             }
                           }}
-                          disabled={importToursMutation.isPending}
+                          disabled={importingTourIndex !== null}
                         >
-                          {importToursMutation.isPending ? (
+                          {importingTourIndex === index ? (
                             <>
                               <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                               導入中...
