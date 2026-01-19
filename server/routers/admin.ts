@@ -1519,9 +1519,12 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
   getActiveAdvertisements: adminProcedure
     .query(async () => {
       const { getActiveAdvertisements, getAdStatistics } = await import("../db");
-      const ads = await getActiveAdvertisements("home_top", 100);
+      // 獲取所有四個位置的廣告
+      const homeAds = await getActiveAdvertisements("home_top", 100);
+      const recommendationsAds = await getActiveAdvertisements("recommendations_top", 100);
+      const favoritesAds = await getActiveAdvertisements("favorites_top", 100);
       const searchAds = await getActiveAdvertisements("search_top", 100);
-      const allAds = [...ads, ...searchAds];
+      const allAds = [...homeAds, ...recommendationsAds, ...favoritesAds, ...searchAds];
       
       // 獲取每個廣告的統計數據
       const adsWithStats = await Promise.all(

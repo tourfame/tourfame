@@ -17,6 +17,7 @@ export default function AdsManagement() {
   const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
   const [durationDays, setDurationDays] = useState<number>(7);
   const [isUploading, setIsUploading] = useState(false);
+  const [filterPlacement, setFilterPlacement] = useState<string>("all");
 
   const { data: ads, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
 
@@ -294,6 +295,46 @@ export default function AdsManagement() {
       <Card>
         <CardContent className="pt-6">
           <h3 className="text-lg font-semibold mb-4">已創建的廣告</h3>
+          
+          {/* 位置標籤篩選 */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            <Button
+              variant={filterPlacement === "all" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterPlacement("all")}
+            >
+              全部
+            </Button>
+            <Button
+              variant={filterPlacement === "home_top" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterPlacement("home_top")}
+            >
+              首頁頂部
+            </Button>
+            <Button
+              variant={filterPlacement === "recommendations_top" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterPlacement("recommendations_top")}
+            >
+              為你推薦頂部
+            </Button>
+            <Button
+              variant={filterPlacement === "favorites_top" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterPlacement("favorites_top")}
+            >
+              我的收藏頂部
+            </Button>
+            <Button
+              variant={filterPlacement === "search_top" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilterPlacement("search_top")}
+            >
+              搜尋結果頂部
+            </Button>
+          </div>
+          
           {ads && ads.length > 0 ? (
             <Table>
               <TableHeader>
@@ -308,7 +349,9 @@ export default function AdsManagement() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {ads.map((ad: any) => (
+                {ads
+                  .filter((ad: any) => filterPlacement === "all" || ad.placement === filterPlacement)
+                  .map((ad: any) => (
                   <TableRow key={ad.id}>
                     <TableCell>
                       <img

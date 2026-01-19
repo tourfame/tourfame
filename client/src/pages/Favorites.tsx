@@ -18,18 +18,23 @@ export default function Favorites() {
   );
   
   // Fetch popup ads
-  const { data: favoriteAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "favorites_top" });
+  const { data: favoriteAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "favorites_top", limit: 10 });
+  
+  // 同一位置多個廣告時隨機選擇一個顯示
+  const randomAd = favoriteAds && favoriteAds.length > 0 
+    ? favoriteAds[Math.floor(Math.random() * favoriteAds.length)] 
+    : null;
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      {/* 彈出式廣告 */}
-      {favoriteAds && favoriteAds.length > 0 && (
+      {/* 彈出式廣告 - 同一位置多個廣告時隨機顯示 */}
+      {randomAd && (
         <PopupAd
-          imageUrl={favoriteAds[0].imageUrl || ""}
-          linkUrl={favoriteAds[0].linkUrl || ""}
-          adId={favoriteAds[0].id}
+          imageUrl={randomAd.imageUrl || ""}
+          linkUrl={randomAd.linkUrl || ""}
+          adId={randomAd.id}
           placement="favorites_top"
         />
       )}

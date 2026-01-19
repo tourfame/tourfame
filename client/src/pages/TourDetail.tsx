@@ -476,7 +476,8 @@ export default function TourDetail() {
                       <Button onClick={() => {
                         if (!user) {
                           // Redirect to login with return path
-                          window.location.href = getLoginUrl(`/tour/${tourId}#reviews`);
+                          const returnTo = encodeURIComponent(`/tour/${tourId}#reviews`);
+                          window.location.href = `/login?returnTo=${returnTo}`;
                           return;
                         }
                         setShowReviewForm(true);

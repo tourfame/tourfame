@@ -17,7 +17,12 @@ export default function Tours() {
   
   // Fetch featured tour ads
   const { data: featuredTourAds } = trpc.tours.getFeaturedTourAds.useQuery({ limit: 3 });
-  const { data: searchAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "search_top" });
+  const { data: searchAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "search_top", limit: 10 });
+  
+  // 同一位置多個廣告時隨機選擇一個顯示
+  const randomAd = searchAds && searchAds.length > 0 
+    ? searchAds[Math.floor(Math.random() * searchAds.length)] 
+    : null;
   const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
 
   const handleTourAdClick = (adId: number) => {
@@ -70,12 +75,12 @@ export default function Tours() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      {/* 彈出式廣告 */}
-      {searchAds && searchAds.length > 0 && (
+      {/* 彈出式廣告 - 同一位置多個廣告時隨機顯示 */}
+      {randomAd && (
         <PopupAd
-          imageUrl={searchAds[0].imageUrl || ""}
-          linkUrl={searchAds[0].linkUrl || ""}
-          adId={searchAds[0].id}
+          imageUrl={randomAd.imageUrl || ""}
+          linkUrl={randomAd.linkUrl || ""}
+          adId={randomAd.id}
           placement="search_top"
         />
       )}

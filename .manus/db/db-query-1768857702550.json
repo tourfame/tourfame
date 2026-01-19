@@ -1,0 +1,25 @@
+{
+  "query": "SELECT id, title, destination FROM tours LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination FROM tours LIMIT 5;",
+  "rows": [
+    {
+      "id": "660005",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "destination": "瑞士"
+    },
+    {
+      "id": "660006",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "destination": "希臘（愛琴海小島）"
+    },
+    {
+      "id": "660007",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "destination": "埃及"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\n660005\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\t瑞士\n660006\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\t希臘（愛琴海小島）\n660007\t埃及 探索法老迷城．尼羅河兩岸文明\t埃及\n",
+  "stderr": "",
+  "execution_time_ms": 1557
+}

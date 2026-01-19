@@ -18,18 +18,23 @@ export default function Recommendations() {
   );
   
   // Fetch popup ads
-  const { data: recommendationAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "recommendations_top" });
+  const { data: recommendationAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "recommendations_top", limit: 10 });
+  
+  // 同一位置多個廣告時隨機選擇一個顯示
+  const randomAd = recommendationAds && recommendationAds.length > 0 
+    ? recommendationAds[Math.floor(Math.random() * recommendationAds.length)] 
+    : null;
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      {/* 彈出式廣告 */}
-      {recommendationAds && recommendationAds.length > 0 && (
+      {/* 彈出式廣告 - 同一位置多個廣告時隨機顯示 */}
+      {randomAd && (
         <PopupAd
-          imageUrl={recommendationAds[0].imageUrl || ""}
-          linkUrl={recommendationAds[0].linkUrl || ""}
-          adId={recommendationAds[0].id}
+          imageUrl={randomAd.imageUrl || ""}
+          linkUrl={randomAd.linkUrl || ""}
+          adId={randomAd.id}
           placement="recommendations_top"
         />
       )}

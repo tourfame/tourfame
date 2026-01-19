@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,27 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [returnPath, setReturnPath] = useState<string | null>(null);
+
+  // 從 URL 參數中獲取返回路徑
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnTo = urlParams.get("returnTo");
+    if (returnTo) {
+      setReturnPath(returnTo);
+    }
+  }, []);
 
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: () => {
       toast.success("登入成功！");
-      setLocation("/");
-      window.location.reload(); // Reload to update auth state
+      // 如果有返回路徑，跳轉到該路徑；否則跳轉到首頁
+      if (returnPath) {
+        window.location.href = returnPath;
+      } else {
+        setLocation("/");
+        window.location.reload(); // Reload to update auth state
+      }
     },
     onError: (error) => {
       toast.error(error.message || "登入失敗");

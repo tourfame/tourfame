@@ -18,8 +18,13 @@ import PopupAd from "@/components/PopupAd";
 export default function Home() {
   const [, setLocation] = useLocation();
   const { data: featuredAgencies } = trpc.tours.getFeaturedAgencyAds.useQuery({ limit: 6 });
-  const { data: homeAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "home_top" });
+  const { data: homeAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "home_top", limit: 10 });
   const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
+  
+  // 同一位置多個廣告時隨機選擇一個顯示
+  const randomAd = homeAds && homeAds.length > 0 
+    ? homeAds[Math.floor(Math.random() * homeAds.length)] 
+    : null;
 
   const handleAgencyAdClick = (adId: number) => {
     trackAdClickMutation.mutate({ advertisementId: adId });
@@ -30,12 +35,12 @@ export default function Home() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      {/* 彈出式廣告 */}
-      {homeAds && homeAds.length > 0 && (
+      {/* 彈出式廣告 - 同一位置多個廣告時隨機顯示 */}
+      {randomAd && (
         <PopupAd
-          imageUrl={homeAds[0].imageUrl || ""}
-          linkUrl={homeAds[0].linkUrl || ""}
-          adId={homeAds[0].id}
+          imageUrl={randomAd.imageUrl || ""}
+          linkUrl={randomAd.linkUrl || ""}
+          adId={randomAd.id}
           placement="home_top"
         />
       )}
