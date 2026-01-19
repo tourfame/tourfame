@@ -1704,5 +1704,62 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
       }
     }),
+
+  /**
+   * 上傳廣告圖片（壓縮到 100KB）
+   */
+  uploadAdImage: adminProcedure
+    .input(
+      z.object({
+        imageData: z.string(), // base64 encoded image
+        mimeType: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const { storagePut } = await import("../storage");
+        const sharp = (await import("sharp")).default;
+        
+        // Convert base64 to buffer
+        const base64Data = input.imageData.replace(/^data:image\/\w+;base64,/, "");
+        const buffer = Buffer.from(base64Data, "base64");
+        
+        // Compress image to approximately 100KB
+        // Start with quality 80 and adjust if needed
+        let compressedBuffer = await sharp(buffer)
+          .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 80, progressive: true })
+          .toBuffer();
+        
+        // If still larger than 100KB, reduce quality further
+        let quality = 80;
+        while (compressedBuffer.length > 100 * 1024 && quality > 20) {
+          quality -= 10;
+          compressedBuffer = await sharp(buffer)
+            .resize(1200, 1200, { fit: 'inside', withoutEnlargement: true })
+            .jpeg({ quality, progressive: true })
+            .toBuffer();
+        }
+        
+        // Generate random suffix for security
+        const randomSuffix = Math.random().toString(36).substring(2, 15);
+        const timestamp = Date.now();
+        const fileKey = `ad-images/${timestamp}-${randomSuffix}.jpg`;
+        
+        // Upload compressed image to S3
+        const { url } = await storagePut(fileKey, compressedBuffer, "image/jpeg");
+        
+        return {
+          success: true,
+          imageUrl: url,
+          fileSize: compressedBuffer.length,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `上傳失敗: ${error.message}`,
+        });
+      }
+    }),
 });
 

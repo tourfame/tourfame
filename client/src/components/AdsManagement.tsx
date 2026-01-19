@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2, Upload, X } from "lucide-react";
 
 export default function AdsManagement() {
   const [adType, setAdType] = useState<"tour" | "agency">("tour");
@@ -14,6 +14,10 @@ export default function AdsManagement() {
   const [durationDays, setDurationDays] = useState<string>("30");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [linkUrl, setLinkUrl] = useState<string>("");
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [imagePreview, setImagePreview] = useState<string>("");
+
+  const uploadImageMutation = trpc.admin.uploadAdImage.useMutation();
 
   const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 100 });
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
@@ -82,15 +86,114 @@ export default function AdsManagement() {
     <div className="space-y-6">
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <Label>上傳圖片 URL</Label>
+          <Label>廣告圖片</Label>
+          
+          {/* 圖片預覽 */}
+          {imagePreview && (
+            <div className="relative w-full h-48 border rounded-lg overflow-hidden">
+              <img
+                src={imagePreview}
+                alt="廣告圖片預覽"
+                className="w-full h-full object-cover"
+              />
+              <Button
+                variant="destructive"
+                size="sm"
+                className="absolute top-2 right-2"
+                onClick={() => {
+                  setImagePreview("");
+                  setImageUrl("");
+                }}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          
+          {/* 上傳按鈕 */}
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              disabled={isUploading}
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = async (e: any) => {
+                  const file = e.target?.files?.[0];
+                  if (!file) return;
+                  
+                  // 檢查文件大小（5MB）
+                  if (file.size > 5 * 1024 * 1024) {
+                    toast.error('圖片大小不能超過 5MB');
+                    return;
+                  }
+                  
+                  setIsUploading(true);
+                  try {
+                    // 讀取文件為 base64
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                      const base64Data = event.target?.result as string;
+                      
+                      // 上傳到服務器
+                      const result = await uploadImageMutation.mutateAsync({
+                        imageData: base64Data,
+                        mimeType: file.type,
+                      });
+                      
+                      setImageUrl(result.imageUrl);
+                      setImagePreview(result.imageUrl);
+                      toast.success(`圖片上傳成功（${(result.fileSize / 1024).toFixed(1)}KB）`);
+                    };
+                    reader.readAsDataURL(file);
+                  } catch (error: any) {
+                    toast.error(`上傳失敗: ${error.message}`);
+                  } finally {
+                    setIsUploading(false);
+                  }
+                };
+                input.click();
+              }}
+            >
+              {isUploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  上傳中...
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-4 w-4" />
+                  上傳圖片
+                </>
+              )}
+            </Button>
+          </div>
+          
+          {/* 或手動輸入 URL */}
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">或</span>
+            </div>
+          </div>
+          
           <Input
             type="text"
             value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
+            onChange={(e) => {
+              setImageUrl(e.target.value);
+              setImagePreview(e.target.value);
+            }}
             placeholder="輸入圖片 URL（可選）"
           />
+          
           <p className="text-xs text-muted-foreground">
-            如果不填寫，將使用旅行團或旅行社的預設圖片
+            支援上傳本地圖片（最大 5MB，自動壓縮到 100KB）或手動輸入圖片 URL
           </p>
         </div>
 
