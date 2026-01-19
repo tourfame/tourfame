@@ -1148,12 +1148,26 @@ export async function bulkDeleteUsers(userIds: number[]) {
   if (!db) throw new Error("Database not available");
   if (userIds.length === 0) return;
   
-  // Process in batches of 50 to avoid SQL parameter limits
-  const batchSize = 50;
+  console.log(`[bulkDeleteUsers] Deleting ${userIds.length} users`);
+  
+  // Process in batches of 20 to avoid SQL parameter limits (reduced from 50)
+  const batchSize = 20;
+  let deletedCount = 0;
+  
   for (let i = 0; i < userIds.length; i += batchSize) {
     const batch = userIds.slice(i, i + batchSize);
-    await db.delete(users).where(inArray(users.id, batch));
+    try {
+      console.log(`[bulkDeleteUsers] Processing batch ${Math.floor(i / batchSize) + 1}, IDs: ${batch.join(', ')}`);
+      await db.delete(users).where(inArray(users.id, batch));
+      deletedCount += batch.length;
+      console.log(`[bulkDeleteUsers] Successfully deleted batch, total: ${deletedCount}/${userIds.length}`);
+    } catch (error: any) {
+      console.error(`[bulkDeleteUsers] Failed to delete batch:`, error);
+      throw new Error(`Failed to delete users in batch ${Math.floor(i / batchSize) + 1}: ${error.message}`);
+    }
   }
+  
+  console.log(`[bulkDeleteUsers] Completed: deleted ${deletedCount} users`);
 }
 
 export async function updateUserStatus(userId: number, status: "active" | "suspended") {
