@@ -171,6 +171,17 @@ export default function Navbar() {
                 我的收藏
               </a>
             </Link>
+            <Link href="/tours">
+              <a
+                className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
+                onClick={(e) => { 
+                  setMobileMenuOpen(false); 
+                  window.scrollTo(0, 0); 
+                }}
+              >
+                搜尋旅行團
+              </a>
+            </Link>
             <div className="pt-6 mt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
