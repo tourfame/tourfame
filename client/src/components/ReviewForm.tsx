@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Star } from "lucide-react";
+import { Star, Upload, X } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -31,6 +31,8 @@ export default function ReviewForm({
   const [hoverRating, setHoverRating] = useState(0);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [travelDate, setTravelDate] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
 
   const createReviewMutation = trpc.tours.createReview.useMutation({
     onSuccess: () => {
@@ -60,6 +62,8 @@ export default function ReviewForm({
       rating,
       title: title.trim() || undefined,
       content: content.trim(),
+      photos: photos.length > 0 ? photos : undefined,
+      travelDate: travelDate || undefined,
     });
   };
 
@@ -67,9 +71,21 @@ export default function ReviewForm({
     setRating(5);
     setTitle("");
     setContent("");
+    setTravelDate("");
+    setPhotos([]);
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
 
+    // TODO: 實現圖片上傳到 S3
+    toast.info("圖片上傳功能開發中");
+  };
+
+  const removePhoto = (index: number) => {
+    setPhotos(photos.filter((_, i) => i !== index));
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -135,7 +151,64 @@ export default function ReviewForm({
             </div>
           </div>
 
+          {/* 旅行日期 */}
+          <div className="space-y-2">
+            <Label htmlFor="travelDate">旅行日期（可選）</Label>
+            <Input
+              id="travelDate"
+              type="date"
+              value={travelDate}
+              onChange={(e) => setTravelDate(e.target.value)}
+            />
+          </div>
 
+          {/* 照片上傳 */}
+          <div className="space-y-2">
+            <Label>上傳照片（可選）</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handlePhotoUpload}
+                className="hidden"
+                id="photo-upload"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => document.getElementById("photo-upload")?.click()}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                選擇照片
+              </Button>
+              <span className="text-xs text-gray-500">
+                最多5張，每張不超過5MB
+              </span>
+            </div>
+
+            {/* 照片預覽 */}
+            {photos.length > 0 && (
+              <div className="grid grid-cols-5 gap-2 mt-2">
+                {photos.map((photo, index) => (
+                  <div key={index} className="relative group">
+                    <img
+                      src={photo}
+                      alt={`照片 ${index + 1}`}
+                      className="w-full h-20 object-cover rounded"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(index)}
+                      className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <DialogFooter>

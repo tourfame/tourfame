@@ -259,14 +259,15 @@ export default function TourDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Content Organization - Reviews Only */}
-              <Tabs defaultValue="reviews" className="w-full">
-                <TabsList className="grid w-full grid-cols-1">
+              {/* Tabs for Content Organization */}
+              <Tabs defaultValue="itinerary" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="itinerary">行程亮點</TabsTrigger>
                   <TabsTrigger value="reviews">好評留言</TabsTrigger>
                 </TabsList>
 
-                {/* Itinerary Content (No Tab, Always Visible) */}
-                <div className="space-y-6 mt-6">
+                {/* Itinerary Tab */}
+                <TabsContent value="itinerary" className="space-y-6 mt-6">
                   {/* Highlights */}
                   <Card>
                     <CardHeader>
@@ -422,7 +423,7 @@ export default function TourDetail() {
                       )}
                     </CardContent>
                   </Card>
-                </div>
+                </TabsContent>
 
                 {/* Reviews Tab */}
                 <TabsContent value="reviews" className="space-y-6 mt-6">
