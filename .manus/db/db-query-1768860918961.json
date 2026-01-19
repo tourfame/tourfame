@@ -1,0 +1,9 @@
+{
+  "query": "-- 先刪除相關聯的資料\nDELETE FROM reviews;\nDELETE FROM price_watches;\nDELETE FROM tour_tags;\nDELETE FROM favorites;\nDELETE FROM tours;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute -- 先刪除相關聯的資料\nDELETE FROM reviews;\nDELETE FROM price_watches;\nDELETE FROM tour_tags;\nDELETE FROM favorites;\nDELETE FROM tours;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2460
+}

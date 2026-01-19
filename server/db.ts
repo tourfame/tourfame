@@ -730,6 +730,7 @@ export async function getAllTours(params?: {
     originalPrice: row.originalPrice ? parseFloat(row.originalPrice.toString()) : null,
     imageUrl: row.imageUrl || null,
     sourceUrl: row.sourceUrl || null,
+    pdfUrl: row.sourceUrl || null, // 添加 pdfUrl 欄位，使用 sourceUrl 作為 PDF 鏈結
     agencyName: row.agencyName || null,
   }));
 }

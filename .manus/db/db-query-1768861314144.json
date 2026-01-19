@@ -1,0 +1,58 @@
+{
+  "query": "SELECT t.id, t.title, t.destination, t.isPublished, t.status, a.name as agencyName \nFROM tours t \nLEFT JOIN agencies a ON t.agencyId = a.id \nLIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT t.id, t.title, t.destination, t.isPublished, t.status, a.name as agencyName \nFROM tours t \nLEFT JOIN agencies a ON t.agencyId = a.id \nLIMIT 10;",
+  "rows": [
+    {
+      "id": "690006",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "destination": "埃及",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    },
+    {
+      "id": "690005",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "destination": "希臘（愛琴海小島）",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    },
+    {
+      "id": "690004",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "destination": "瑞士",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    },
+    {
+      "id": "690003",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "destination": "埃及",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    },
+    {
+      "id": "690002",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "destination": "希臘（愛琴海小島）",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    },
+    {
+      "id": "690001",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "destination": "瑞士",
+      "isPublished": "1",
+      "status": "active",
+      "agencyName": "捷旅"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tisPublished\tstatus\tagencyName\n690006\t埃及 探索法老迷城．尼羅河兩岸文明\t埃及\t1\tactive\t捷旅\n690005\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\t希臘（愛琴海小島）\t1\tactive\t捷旅\n690004\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\t瑞士\t1\tactive\t捷旅\n690003\t埃及 探索法老迷城．尼羅河兩岸文明\t埃及\t1\tactive\t捷旅\n690002\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\t希臘（愛琴海小島）\t1\tactive\t捷旅\n690001\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\t瑞士\t1\tactive\t捷旅\n",
+  "stderr": "",
+  "execution_time_ms": 1520
+}
