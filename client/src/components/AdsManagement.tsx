@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Upload, Trash2, ExternalLink } from "lucide-react";
@@ -15,9 +16,10 @@ export default function AdsManagement() {
   const [imageUrl, setImageUrl] = useState<string>("");
   const [linkUrl, setLinkUrl] = useState<string>("");
   const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
-  const [durationDays, setDurationDays] = useState<number>(7);
+  const [durationDays, setDurationDays] = useState<string>("7");
   const [isUploading, setIsUploading] = useState(false);
   const [filterPlacement, setFilterPlacement] = useState<string>("all");
+  const [selectedAds, setSelectedAds] = useState<Set<number>>(new Set());
 
   const { data: ads, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
 
@@ -99,17 +101,19 @@ export default function AdsManagement() {
       return;
     }
 
+    const days = parseInt(durationDays) || 1;
+
     // 計算結束日期
     const startDate = new Date();
     const endDate = new Date();
-    endDate.setDate(endDate.getDate() + durationDays);
+    endDate.setDate(endDate.getDate() + days);
 
     createAdMutation.mutate({
       type: "tour", // 默認類型
       imageUrl,
       linkUrl,
       placement,
-      durationDays,
+      durationDays: days,
     });
   };
 
@@ -119,13 +123,33 @@ export default function AdsManagement() {
     }
   };
 
+  const handleDeleteSelected = async () => {
+    if (selectedAds.size === 0) {
+      toast.error("請先選擇要刪除的廣告");
+      return;
+    }
+
+    if (!confirm(`確定要刪除選中的 ${selectedAds.size} 個廣告嗎？`)) {
+      return;
+    }
+
+    // 逐個刪除選中的廣告
+    const adsToDelete = Array.from(selectedAds);
+    for (const adId of adsToDelete) {
+      await deleteAdMutation.mutateAsync({ adId });
+    }
+    
+    setSelectedAds(new Set());
+    toast.success(`已刪除 ${selectedAds.size} 個廣告`);
+  };
+
   const handleReset = () => {
     setImageFile(null);
     setImagePreview("");
     setImageUrl("");
     setLinkUrl("");
     setPlacement("home_top");
-    setDurationDays(7);
+    setDurationDays("7");
   };
 
   const getPlacementLabel = (placement: string) => {
@@ -145,6 +169,32 @@ export default function AdsManagement() {
       day: "2-digit",
     });
   };
+
+  // 獲取篩選後的廣告列表
+  const filteredAds = ads?.filter((ad: any) => filterPlacement === "all" || ad.placement === filterPlacement) || [];
+
+  // 處理全選
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedAds(new Set(filteredAds.map((ad: any) => ad.id)));
+    } else {
+      setSelectedAds(new Set());
+    }
+  };
+
+  // 處理單個選擇
+  const handleSelectAd = (adId: number, checked: boolean) => {
+    const newSelected = new Set(selectedAds);
+    if (checked) {
+      newSelected.add(adId);
+    } else {
+      newSelected.delete(adId);
+    }
+    setSelectedAds(newSelected);
+  };
+
+  // 檢查是否全選
+  const isAllSelected = filteredAds.length > 0 && filteredAds.every((ad: any) => selectedAds.has(ad.id));
 
   return (
     <div className="space-y-6">
@@ -250,21 +300,29 @@ export default function AdsManagement() {
               <Label htmlFor="durationDays">持續天數 *</Label>
               <Input
                 id="durationDays"
-                type="number"
-                min={1}
-                max={365}
-                value={durationDays.toString()}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={durationDays}
                 onChange={(e) => {
-                  const val = parseInt(e.target.value);
-                  if (!isNaN(val) && val >= 1 && val <= 365) {
+                  // 允許空字串和數字
+                  const val = e.target.value;
+                  if (val === "" || /^\d+$/.test(val)) {
                     setDurationDays(val);
-                  } else if (e.target.value === "") {
-                    setDurationDays(1);
+                  }
+                }}
+                onBlur={() => {
+                  // 失去焦點時，如果為空或小於1，設為1
+                  const num = parseInt(durationDays);
+                  if (isNaN(num) || num < 1) {
+                    setDurationDays("1");
+                  } else if (num > 365) {
+                    setDurationDays("365");
                   }
                 }}
               />
               <span className="text-xs text-muted-foreground">
-                廣告將從今天開始顯示 {durationDays} 天
+                廣告將從今天開始顯示 {parseInt(durationDays) || 1} 天
               </span>
             </div>
 
@@ -294,7 +352,20 @@ export default function AdsManagement() {
       {/* 廣告列表 */}
       <Card>
         <CardContent className="pt-6">
-          <h3 className="text-lg font-semibold mb-4">已創建的廣告</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold">已創建的廣告</h3>
+            {selectedAds.size > 0 && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleDeleteSelected}
+                disabled={deleteAdMutation.isPending}
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                刪除選中 ({selectedAds.size})
+              </Button>
+            )}
+          </div>
           
           {/* 位置標籤篩選 */}
           <div className="flex flex-wrap gap-2 mb-4">
@@ -335,24 +406,44 @@ export default function AdsManagement() {
             </Button>
           </div>
           
-          {ads && ads.length > 0 ? (
+          {filteredAds.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox
+                      checked={isAllSelected}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </TableHead>
+                  <TableHead className="w-16">操作</TableHead>
                   <TableHead>預覽</TableHead>
                   <TableHead>位置</TableHead>
                   <TableHead>跳轉鏈結</TableHead>
                   <TableHead>開始日期</TableHead>
                   <TableHead>結束日期</TableHead>
                   <TableHead>狀態</TableHead>
-                  <TableHead>操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {ads
-                  .filter((ad: any) => filterPlacement === "all" || ad.placement === filterPlacement)
-                  .map((ad: any) => (
+                {filteredAds.map((ad: any) => (
                   <TableRow key={ad.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedAds.has(ad.id)}
+                        onCheckedChange={(checked) => handleSelectAd(ad.id, checked as boolean)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeleteAd(ad.id)}
+                        disabled={deleteAdMutation.isPending}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                     <TableCell>
                       <img
                         src={ad.imageUrl || ""}
@@ -380,16 +471,6 @@ export default function AdsManagement() {
                       ) : (
                         <span className="text-gray-500">已暫停</span>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDeleteAd(ad.id)}
-                        disabled={deleteAdMutation.isPending}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
