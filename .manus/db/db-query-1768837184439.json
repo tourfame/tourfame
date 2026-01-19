@@ -1,0 +1,31 @@
+{
+  "query": "SELECT id, title, status, isPublished, agencyId FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, status, isPublished, agencyId FROM tours ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "660003",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "status": "active",
+      "isPublished": "0",
+      "agencyId": "330019"
+    },
+    {
+      "id": "660004",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "status": "active",
+      "isPublished": "0",
+      "agencyId": "330019"
+    },
+    {
+      "id": "660002",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "status": "active",
+      "isPublished": "0",
+      "agencyId": "330019"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tstatus\tisPublished\tagencyId\n660003\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\tactive\t0\t330019\n660004\t埃及 探索法老迷城．尼羅河兩岸文明\tactive\t0\t330019\n660002\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\tactive\t0\t330019\n",
+  "stderr": "",
+  "execution_time_ms": 1535
+}

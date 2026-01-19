@@ -27,7 +27,7 @@ export default function Tours() {
   const [searchQuery, setSearchQuery] = useState("");
   const [agencyId, setAgencyId] = useState<string | undefined>(undefined);
   const [priceRange, setPriceRange] = useState([0, 200000]);
-  const [daysRange, setDaysRange] = useState([1, 14]);
+  const [daysRange, setDaysRange] = useState([0, 14]);
   const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
 

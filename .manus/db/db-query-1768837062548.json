@@ -1,0 +1,50 @@
+{
+  "query": "SELECT id, title, destination, price, agencyId, createdAt FROM tours ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, destination, price, agencyId, createdAt FROM tours ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "660003",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "destination": "希臘（愛琴海小島）",
+      "price": "42998.00",
+      "agencyId": "330019",
+      "createdAt": "2026-01-19 15:32:02"
+    },
+    {
+      "id": "660004",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "destination": "埃及",
+      "price": "31998.00",
+      "agencyId": "330019",
+      "createdAt": "2026-01-19 15:32:02"
+    },
+    {
+      "id": "660002",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "destination": "瑞士",
+      "price": "54998.00",
+      "agencyId": "330019",
+      "createdAt": "2026-01-19 15:32:02"
+    },
+    {
+      "id": "660001",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "destination": "瑞士",
+      "price": "53998.00",
+      "agencyId": "330019",
+      "createdAt": "2026-01-19 15:16:04"
+    },
+    {
+      "id": "630038",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "destination": "希臘（愛琴海小島）",
+      "price": "42998.00",
+      "agencyId": "330019",
+      "createdAt": "2026-01-19 13:36:10"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tdestination\tprice\tagencyId\tcreatedAt\n660003\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\t希臘（愛琴海小島）\t42998.00\t330019\t2026-01-19 15:32:02\n660004\t埃及 探索法老迷城．尼羅河兩岸文明\t埃及\t31998.00\t330019\t2026-01-19 15:32:02\n660002\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\t瑞士\t54998.00\t330019\t2026-01-19 15:32:02\n660001\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\t瑞士\t53998.00\t330019\t2026-01-19 15:16:04\n630038\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\t希臘（愛琴海小島）\t42998.00\t330019\t2026-01-19 13:36:10\n",
+  "stderr": "",
+  "execution_time_ms": 1984
+}

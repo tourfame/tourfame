@@ -1,0 +1,34 @@
+{
+  "query": "SELECT id, title, status, isPublished, CAST(status AS CHAR) as status_str, CAST(isPublished AS CHAR) as isPublished_str FROM tours;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, status, isPublished, CAST(status AS CHAR) as status_str, CAST(isPublished AS CHAR) as isPublished_str FROM tours;",
+  "rows": [
+    {
+      "id": "660002",
+      "title": "純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）",
+      "status": "active",
+      "isPublished": "1",
+      "status_str": "active",
+      "isPublished_str": "1"
+    },
+    {
+      "id": "660003",
+      "title": "希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）",
+      "status": "active",
+      "isPublished": "1",
+      "status_str": "active",
+      "isPublished_str": "1"
+    },
+    {
+      "id": "660004",
+      "title": "埃及 探索法老迷城．尼羅河兩岸文明",
+      "status": "active",
+      "isPublished": "1",
+      "status_str": "active",
+      "isPublished_str": "1"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\tstatus\tisPublished\tstatus_str\tisPublished_str\n660002\t純美瑞士‧頭等冰河列車（湖川翠嶺360。全體驗）\tactive\t1\tactive\t1\n660003\t希臘、聖托里尼島、米可諾斯島（天空之城、白屋小島）\tactive\t1\tactive\t1\n660004\t埃及 探索法老迷城．尼羅河兩岸文明\tactive\t1\tactive\t1\n",
+  "stderr": "",
+  "execution_time_ms": 1499
+}

@@ -1680,7 +1680,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           affiliateLink: tour.pdfUrl || "",
           highlights: tour.highlights || null,
           sourceUrl: tour.pdfUrl || null,
-          isPublished: false, // 預設不發佈，等待管理員確認
+          status: "active" as const, // 預設為活躍狀態
+          isPublished: true, // 預設發佈，立即顯示在前端
         }));
         
         await db.insert(toursTable).values(toursToInsert);
