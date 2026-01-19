@@ -2477,30 +2477,15 @@ export default function Admin() {
             {extractedTours.map((tour, index) => (
               <Card key={index} className="relative">
                 <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
-                          {extractedAgencyName}
-                        </span>
-                      </div>
-                      <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
-                      <CardDescription>
-                        {tour.destination && `目的地：${tour.destination}`}
-                      </CardDescription>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => {
-                        setExtractedTours(prev => prev.filter((_, i) => i !== index));
-                        toast.info("已移除該旅行團");
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                      {extractedAgencyName}
+                    </span>
                   </div>
+                  <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
+                  <CardDescription>
+                    {tour.destination && `目的地：${tour.destination}`}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4 text-sm">
@@ -2534,7 +2519,7 @@ export default function Admin() {
                       </div>
                     )}
                   </div>
-                  <div className="flex justify-end mt-4 pt-4 border-t">
+                  <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
                     <Button
                       size="sm"
                       variant="outline"
@@ -2561,6 +2546,18 @@ export default function Admin() {
                       ) : (
                         <>確認導入</>
                       )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => {
+                        setExtractedTours(prev => prev.filter((_, i) => i !== index));
+                        toast.info("已移除該旅行團");
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      刪除
                     </Button>
                   </div>
                 </CardContent>
