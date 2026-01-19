@@ -1,8 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText } from "lucide-react";
-import { MessageCircle } from "lucide-react";
+import { Star, MapPin, Calendar, Users, Heart, Phone, ExternalLink, FileText, ThumbsUp, MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -298,7 +297,49 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
             )}
           </div>
         </div>
-
+        
+        {/* Rating and Comment Buttons - Below WhatsApp buttons */}
+        <div className="flex gap-2 mt-3">
+          <Link href={`/tour/${tour.id}#rating`} className="flex-1">
+            <Button 
+              variant="outline" 
+              className="w-full rounded-full h-10 text-sm"
+            >
+              <ThumbsUp className="h-4 w-4 mr-2" />
+              好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
+            </Button>
+          </Link>
+          <Link href={`/tour/${tour.id}#comments`} className="flex-1">
+            <Button 
+              variant="outline" 
+              className="w-full rounded-full h-10 text-sm"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              留言 {tour.commentCount && tour.commentCount > 0 ? `(${tour.commentCount})` : ''}
+            </Button>
+          </Link>
+        </div>
+        
+        {/* Rating Stars */}
+        {tour.rating && parseFloat(tour.rating) > 0 && (
+          <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-3.5 w-3.5 ${
+                    star <= Math.round(parseFloat(tour.rating || "0"))
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "fill-gray-200 text-gray-200"
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {parseFloat(tour.rating || "0").toFixed(1)} ({tour.reviewCount} 評價)
+            </span>
+          </div>
+        )}
 
       </CardContent>
     </Card>
