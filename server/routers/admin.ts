@@ -125,8 +125,9 @@ export const adminRouter = router({
       try {
         await updateScrapeJob(jobId, { status: "processing" });
         
-        const llmResponse = await invokeLLM({
-          max_tokens: 16000,
+        // 添加超時處理（60 秒）
+        const llmPromise = invokeLLM({
+          max_tokens: 4000,
           messages: [
             {
               role: "system",
@@ -190,6 +191,12 @@ export const adminRouter = router({
             },
           },
         });
+
+        const timeoutPromise = new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('LLM 調用超時（60秒），請縮短文字內容或分批輸入')), 60000);
+        });
+
+        const llmResponse = await Promise.race([llmPromise, timeoutPromise]) as any;
 
         const messageContent = llmResponse.choices[0]?.message?.content;
         const responseContent = typeof messageContent === 'string' ? messageContent : "{}";
@@ -350,7 +357,7 @@ export const adminRouter = router({
         // Use LLM to extract tour information
         
         const llmResponse = await invokeLLM({
-          max_tokens: 16000, // 增加 token 限制以支持更長的回應
+          max_tokens: 4000, // 增加 token 限制以支持更長的回應
           messages: [
             {
               role: "system",
@@ -1165,7 +1172,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         // Use LLM to extract tour information
         
         const llmResponse = await invokeLLM({
-          max_tokens: 16000, // 增加 token 限制以支持更長的回應
+          max_tokens: 4000, // 增加 token 限制以支持更長的回應
           messages: [
             {
               role: "system",
