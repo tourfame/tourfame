@@ -53,17 +53,6 @@ export default function AdsManagement() {
   };
 
   const handleCreateAd = () => {
-    if (!selectedId) {
-      toast.error("請選擇旅行團或旅行社");
-      return;
-    }
-
-    const id = parseInt(selectedId);
-    if (isNaN(id)) {
-      toast.error("無效的 ID");
-      return;
-    }
-
     const duration = parseInt(durationDays);
     if (isNaN(duration) || duration < 1) {
       toast.error("請輸入有效的天數");
@@ -71,9 +60,9 @@ export default function AdsManagement() {
     }
 
     createAdMutation.mutate({
-      type: adType,
-      tourId: adType === "tour" ? id : undefined,
-      agencyId: adType === "agency" ? id : undefined,
+      type: "tour",
+      tourId: undefined,
+      agencyId: undefined,
       placement,
       durationDays: duration,
       priority: 0,
@@ -172,29 +161,7 @@ export default function AdsManagement() {
             </Button>
           </div>
           
-          {/* 或手動輸入 URL */}
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">或</span>
-            </div>
-          </div>
-          
-          <Input
-            type="text"
-            value={imageUrl}
-            onChange={(e) => {
-              setImageUrl(e.target.value);
-              setImagePreview(e.target.value);
-            }}
-            placeholder="輸入圖片 URL（可選）"
-          />
-          
-          <p className="text-xs text-muted-foreground">
-            支援上傳本地圖片（最大 5MB，自動壓縮到 100KB）或手動輸入圖片 URL
-          </p>
+
         </div>
 
         <div className="grid gap-2">
@@ -210,39 +177,7 @@ export default function AdsManagement() {
           </p>
         </div>
 
-        <div className="grid gap-2">
-          <Label>廣告類型</Label>
-          <Select value={adType} onValueChange={(v: any) => { setAdType(v); setSelectedId(""); }}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="tour">旅行團</SelectItem>
-              <SelectItem value="agency">旅行社</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
 
-        <div className="grid gap-2">
-          <Label>{adType === "tour" ? "選擇旅行團" : "選擇旅行社"}</Label>
-          <Select value={selectedId} onValueChange={setSelectedId}>
-            <SelectTrigger>
-              <SelectValue placeholder={adType === "tour" ? "選擇旅行團" : "選擇旅行社"} />
-            </SelectTrigger>
-            <SelectContent>
-              {adType === "tour" && tours?.map((tour: any) => (
-                <SelectItem key={tour.id} value={tour.id.toString()}>
-                  {tour.title} - {tour.destination}
-                </SelectItem>
-              ))}
-              {adType === "agency" && agencies?.map((agency: any) => (
-                <SelectItem key={agency.id} value={agency.id.toString()}>
-                  {agency.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
 
         <div className="grid gap-2">
           <Label>廣告位置</Label>
