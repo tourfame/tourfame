@@ -432,6 +432,50 @@ export default function Admin() {
   const importMutation = trpc.admin.importTours.useMutation({
     onSuccess: (data) => {
       toast.success(`成功導入 ${data.imported} 個旅行團`);
+      
+      // 批量導入時，為每個旅行社生成 vCard
+      const agencyMap = new Map<number, { name: string; whatsapp: string; phone: string }>();
+      
+      scrapedTours.forEach((tour, index) => {
+        const edits = scrapedTourEdits[index] || {};
+        const selectedJob = jobs?.find(j => j.id === selectedJobId);
+        const agencyId = edits.agencyId || selectedJob?.agencyId;
+        
+        if (agencyId) {
+          const agency = agencies?.find(a => a.id === agencyId);
+          if (agency && !agencyMap.has(agencyId)) {
+            agencyMap.set(agencyId, {
+              name: agency.name,
+              whatsapp: edits.whatsapp || tour.whatsapp || agency.whatsapp || '',
+              phone: edits.phone || tour.phone || agency.phone || '',
+            });
+          }
+        }
+      });
+      
+      // 為每個旅行社下載 vCard
+      agencyMap.forEach((agencyInfo) => {
+        const vCardContent = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${agencyInfo.name}`,
+          `ORG:${agencyInfo.name}`,
+          agencyInfo.whatsapp ? `TEL;TYPE=CELL:${agencyInfo.whatsapp}` : '',
+          agencyInfo.phone ? `TEL;TYPE=WORK:${agencyInfo.phone}` : '',
+          'END:VCARD'
+        ].filter(line => line !== '').join('\r\n');
+        
+        const blob = new Blob([vCardContent], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${agencyInfo.name}.vcf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+      
       setShowImportDialog(false);
       setScrapedTours([]);
       setSelectedJobId(null);
@@ -2190,10 +2234,37 @@ export default function Admin() {
                                   tours: [tourToImport] as any[],
                                 }, {
                                   onSuccess: () => {
-                                    // 導入成功後從列表中移除
+                                    // 導入成功後生成並下載 vCard
+                                    const agencyName = agency?.name || '旅行社';
+                                    const whatsapp = tourToImport.whatsapp || '';
+                                    const phone = tourToImport.phone || '';
+                                    
+                                    // 生成 vCard 內容
+                                    const vCardContent = [
+                                      'BEGIN:VCARD',
+                                      'VERSION:3.0',
+                                      `FN:${agencyName}`,
+                                      `ORG:${agencyName}`,
+                                      whatsapp ? `TEL;TYPE=CELL:${whatsapp}` : '',
+                                      phone ? `TEL;TYPE=WORK:${phone}` : '',
+                                      'END:VCARD'
+                                    ].filter(line => line !== '').join('\r\n');
+                                    
+                                    // 創建 Blob 並下載
+                                    const blob = new Blob([vCardContent], { type: 'text/vcard;charset=utf-8' });
+                                    const url = URL.createObjectURL(blob);
+                                    const link = document.createElement('a');
+                                    link.href = url;
+                                    link.download = `${agencyName}.vcf`;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                    URL.revokeObjectURL(url);
+                                    
+                                    // 從列表中移除
                                     setScrapedTours(prev => prev.filter((_, i) => i !== index));
                                     setEditingScrapedIndex(null);
-                                    toast.success("已成功導入旅行團");
+                                    toast.success("已成功導入旅行團並下載資料名片");
                                   },
                                   onError: (error: any) => {
                                     toast.error(`導入失敗: ${error.message}`);
