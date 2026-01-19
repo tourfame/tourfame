@@ -14,9 +14,7 @@ import { removeDuplicateTours } from "../db";
 
 export async function runRemoveDuplicates() {
   try {
-    console.log("[Cron] Starting daily duplicate removal...");
     const deletedCount = await removeDuplicateTours();
-    console.log(`[Cron] Successfully removed ${deletedCount} duplicate tours`);
     return { success: true, deletedCount };
   } catch (error) {
     console.error("[Cron] Error removing duplicates:", error);
@@ -28,7 +26,6 @@ export async function runRemoveDuplicates() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   runRemoveDuplicates()
     .then((result) => {
-      console.log("Result:", result);
       process.exit(0);
     })
     .catch((error) => {

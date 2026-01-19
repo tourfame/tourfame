@@ -1,0 +1,26 @@
+{
+  "query": "SELECT id, email, name, role, status, createdAt FROM users ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, email, name, role, status, createdAt FROM users ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "email": "adhomer88@gmail.com",
+      "name": "管理員",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-01-10 01:14:16"
+    },
+    {
+      "id": "510001",
+      "email": "a@a.com",
+      "name": "肥美",
+      "role": "user",
+      "status": "active",
+      "createdAt": "2026-01-18 17:06:04"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tname\trole\tstatus\tcreatedAt\n1\tadhomer88@gmail.com\t管理員\tadmin\tactive\t2026-01-10 01:14:16\n510001\ta@a.com\t肥美\tuser\tactive\t2026-01-18 17:06:04\n",
+  "stderr": "",
+  "execution_time_ms": 1554
+}

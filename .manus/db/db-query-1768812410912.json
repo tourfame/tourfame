@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, title, imageUrl FROM tours WHERE imageUrl IS NOT NULL AND imageUrl != '' LIMIT 50;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT id, title, imageUrl FROM tours WHERE imageUrl IS NOT NULL AND imageUrl != '' LIMIT 50;",
+  "rows": [
+    {
+      "id": "570002",
+      "title": "【天天出發】蠔氣沖天、暖身豬肚雞任食生蠔、清遠雞宴 入住：江門5星.麗宮國際酒店 純玩2天",
+      "imageUrl": "/public/upload/tours/thumb/500_500_20251107_179769.jpg"
+    },
+    {
+      "id": "570003",
+      "title": "【天天出發】蠔氣沖天、暖身豬肚雞任食生蠔、清遠雞宴 入住：江門5星.麗宮國際酒店 純玩2天",
+      "imageUrl": "/public/upload/tours/thumb/500_500_20251107_179769.jpg"
+    },
+    {
+      "id": "570004",
+      "title": "香港中國旅行社旅遊服務",
+      "imageUrl": "https://ww1.ctshk.com/wp-content/uploads/2016/10/thumb.jpg"
+    },
+    {
+      "id": "570005",
+      "title": "13天摩洛哥深度遊",
+      "imageUrl": "https://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/150021-zpzbcsmpem.jpg"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\ttitle\timageUrl\n570002\t【天天出發】蠔氣沖天、暖身豬肚雞任食生蠔、清遠雞宴 入住：江門5星.麗宮國際酒店 純玩2天\t/public/upload/tours/thumb/500_500_20251107_179769.jpg\n570003\t【天天出發】蠔氣沖天、暖身豬肚雞任食生蠔、清遠雞宴 入住：江門5星.麗宮國際酒店 純玩2天\t/public/upload/tours/thumb/500_500_20251107_179769.jpg\n570004\t香港中國旅行社旅遊服務\thttps://ww1.ctshk.com/wp-content/uploads/2016/10/thumb.jpg\n570005\t13天摩洛哥深度遊\thttps://d2xsxph8kpxj0f.cloudfront.net/310519663255032167/34rGkrqdufx3iaKMjm7fFo/agency-logos/150021-zpzbcsmpem.jpg\n",
+  "stderr": "",
+  "execution_time_ms": 1543
+}

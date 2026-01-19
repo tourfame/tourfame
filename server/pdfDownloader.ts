@@ -23,7 +23,6 @@ export async function downloadAndUploadPDF(
   jobId: number
 ): Promise<PDFDownloadResult> {
   try {
-    console.log(`[PDF Downloader] Downloading PDF from: ${pdfUrl}`);
 
     // Download PDF
     const response = await fetch(pdfUrl, {
@@ -47,17 +46,14 @@ export async function downloadAndUploadPDF(
     const arrayBuffer = await response.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    console.log(`[PDF Downloader] Downloaded ${buffer.length} bytes`);
 
     // Generate S3 key with job ID and timestamp
     const timestamp = Date.now();
     const s3Key = `pdfs/job-${jobId}-${timestamp}.pdf`;
 
     // Upload to S3
-    console.log(`[PDF Downloader] Uploading to S3: ${s3Key}`);
     const uploadResult = await storagePut(s3Key, buffer, "application/pdf");
 
-    console.log(`[PDF Downloader] Upload successful: ${uploadResult.url}`);
 
     return {
       success: true,

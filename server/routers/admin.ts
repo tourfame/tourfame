@@ -179,14 +179,11 @@ export const adminRouter = router({
         
         if (isPDFUrl(job.url)) {
           // Extract text from PDF (no upload at this stage)
-          console.log(`Detected PDF URL: ${job.url}`);
           sourceUrl = job.url; // Save original PDF URL for on-demand upload
           content = await extractTextFromPDF(job.url);
           sourceType = "PDF";
-          console.log(`Extracted text from PDF, length: ${content.length}`);
         } else if (job.url.includes("/tour-line/") || job.url.includes("/tours") || job.url.includes("/list")) {
           // Detected listing page - try deep link scraping first
-          console.log(`Detected listing page: ${job.url}`);
           
           try {
             // Try deep link scraping to get comprehensive content
@@ -194,22 +191,18 @@ export const adminRouter = router({
             const deepScrapeResult = await scrapeListingWithDetails(job.url, 5);
             
             if (deepScrapeResult.detailPages.length > 0) {
-              console.log(`Deep scraped ${deepScrapeResult.detailPages.length} detail pages`);
               content = deepScrapeResult.combinedContent;
               sourceType = "deep_scrape";
             } else {
               // No detail pages found, try PDF discovery
-              console.log("No detail pages found, trying PDF discovery");
               const discoveredPdfs = await discoverPDFsFromListing(job.url, 5);
               
               if (discoveredPdfs && discoveredPdfs.length > 0) {
-                console.log(`Discovered ${discoveredPdfs.length} PDFs from listing page`);
                 const firstPdf = discoveredPdfs[0];
                 if (firstPdf && firstPdf.url) {
                   sourceUrl = firstPdf.url;
                   content = await extractTextFromPDF(firstPdf.url);
                   sourceType = "PDF (discovered)";
-                  console.log(`Extracted text from discovered PDF, length: ${content.length}`);
                 } else {
                   // Fallback to normal scraping
                   const { smartScrape } = await import("../scraper");
@@ -255,13 +248,9 @@ export const adminRouter = router({
           const { html, method } = await smartScrape(job.url);
           content = html;
           sourceType = method;
-          console.log(`Scraped ${job.url} using ${method} method`);
         }
 
         // Use LLM to extract tour information
-        console.log(`[Scraper] Calling LLM to extract tour information from ${sourceType}`);
-        console.log(`[Scraper] Content length: ${content.length} characters`);
-        console.log(`[Scraper] Content preview (first 500 chars): ${content.slice(0, 500)}...`);
         
         const llmResponse = await invokeLLM({
           max_tokens: 16000, // 增加 token 限制以支持更長的回應
@@ -355,7 +344,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         });
 
         // Safely access LLM response with detailed error messages
-        console.log(`[Scraper] LLM response received (choices count: ${llmResponse?.choices?.length || 0})`);
         
         if (!llmResponse || !llmResponse.choices) {
           console.error(`[Scraper] Invalid LLM response:`, llmResponse);
@@ -390,11 +378,9 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         
         if (jsonStartIndex !== -1 && jsonEndIndex !== -1 && jsonEndIndex > jsonStartIndex) {
           jsonContent = llmContent.slice(jsonStartIndex, jsonEndIndex + 1);
-          console.log(`[Scraper] Extracted JSON from position ${jsonStartIndex} to ${jsonEndIndex}`);
         }
         
         // Log only the first 500 chars for debugging
-        console.log(`[Scraper] JSON content (first 500 chars): ${jsonContent.slice(0, 500)}...`);
 
         // Use advanced JSON parsing with fallback strategies
         const { parseJSONWithFallback, validateTourData } = await import('../lib/jsonFixer');
@@ -403,7 +389,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         try {
           // Try standard JSON parse first
           parsedData = JSON.parse(jsonContent);
-          console.log(`[Scraper] Successfully parsed JSON on first attempt`);
         } catch (parseError: any) {
           console.error(`[Scraper] Initial JSON parse failed: ${parseError.message}`);
           console.error(`[Scraper] Error position: ${parseError.message.match(/position (\d+)/)?.[1] || 'unknown'}`);
@@ -411,7 +396,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           console.error(`[Scraper] Problematic JSON (last 1000 chars): ${jsonContent.slice(-1000)}`);
           
           // Try advanced parsing with multiple fallback strategies
-          console.log(`[Scraper] Attempting advanced JSON repair strategies...`);
           parsedData = parseJSONWithFallback(jsonContent);
           
           if (!parsedData) {
@@ -419,12 +403,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             const toursMatch = jsonContent.match(/"tours"\s*:\s*\[([\s\S]*)\]/);
             if (toursMatch) {
               try {
-                console.log(`[Scraper] Attempting to extract tours array...`);
                 const toursArrayContent = '[' + toursMatch[1] + ']';
                 const toursArray = parseJSONWithFallback(toursArrayContent);
                 if (toursArray && Array.isArray(toursArray)) {
                   parsedData = { tours: toursArray };
-                  console.log(`[Scraper] Successfully extracted tours array with ${toursArray.length} items`);
                 }
               } catch (extractError) {
                 console.error(`[Scraper] Failed to extract tours array:`, extractError);
@@ -436,10 +418,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             }
           }
           
-          console.log(`[Scraper] Successfully repaired and parsed JSON`);
         }
         const tours = parsedData?.tours || [];
-        console.log(`[Scraper] Extracted ${tours.length} tours from content`);
         if (tours.length === 0) {
           console.warn(`[Scraper] No tours extracted. LLM response:`, llmContent.slice(0, 500));
         }
@@ -447,12 +427,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         // Download and upload PDF if source is a PDF URL
         let pdfUrl: string | undefined = undefined;
         if (sourceUrl && sourceType.includes("PDF")) {
-          console.log(`[Scraper] Downloading and uploading PDF to S3...`);
           const { downloadAndUploadPDF } = await import("../pdfDownloader");
           const pdfResult = await downloadAndUploadPDF(sourceUrl, input.jobId);
           if (pdfResult.success && pdfResult.s3Url) {
             pdfUrl = pdfResult.s3Url;
-            console.log(`[Scraper] PDF uploaded to S3: ${pdfUrl}`);
           } else {
             console.error(`[Scraper] Failed to upload PDF: ${pdfResult.error}`);
           }
@@ -493,7 +471,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         const shouldRetry = retryCount <= maxRetries && isRetryableError(error.message);
         
         if (shouldRetry) {
-          console.log(`[Scraper] Scheduling retry ${retryCount}/${maxRetries} for job ${input.jobId}`);
           
           // Update job to pending status for retry
           await updateScrapeJob(input.jobId, {
@@ -503,12 +480,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           
           // Schedule retry after a delay (exponential backoff)
           const retryDelay = Math.min(1000 * Math.pow(2, retryCount - 1), 30000); // Max 30 seconds
-          console.log(`[Scraper] Will retry in ${retryDelay}ms`);
           
           // Note: Actual retry will be triggered by the scheduler or manual retry
           // We just mark it as pending here
         } else {
-          console.log(`[Scraper] Job ${input.jobId} failed permanently after ${retryCount - 1} retries`);
           
           // Update job with final error
           await updateScrapeJob(input.jobId, {
@@ -535,7 +510,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         
         const failedJobs = await db.select().from(scrapeJobs).where(eq(scrapeJobs.status, "failed"));
         
-        console.log(`[Batch Retry] Found ${failedJobs.length} failed jobs`);
         
         // Reset failed jobs to pending for retry
         let retriedCount = 0;
@@ -553,7 +527,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           }
         }
         
-        console.log(`[Batch Retry] Reset ${retriedCount} jobs to pending`);
         
         return {
           success: true,
@@ -668,7 +641,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
               // Reconstruct the key from 'scrape-jobs' onwards
               const key = pathParts.slice(scrapeJobsIndex).join('/');
               await storageDelete(key);
-              console.log(`Deleted PDF from S3: ${key}`);
             }
           } catch (deleteError: any) {
             console.error(`Failed to delete PDF from S3: ${deleteError.message}`);
@@ -781,7 +753,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             .toBuffer();
         }
         
-        console.log(`Image compressed: ${buffer.length} bytes -> ${compressedBuffer.length} bytes (quality: ${quality})`);
         
         // Generate random suffix for security
         const randomSuffix = Math.random().toString(36).substring(2, 15);
@@ -841,19 +812,16 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         }
 
         // Download PDF
-        console.log(`Downloading PDF from: ${job.sourceUrl}`);
         const pdfResponse = await fetch(job.sourceUrl);
         if (!pdfResponse.ok) {
           throw new Error(`Failed to download PDF: ${pdfResponse.statusText}`);
         }
         const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
-        console.log(`Downloaded PDF, size: ${pdfBuffer.length} bytes`);
 
         // Upload to S3
         const { storagePut } = await import("../storage");
         const pdfKey = `scrape-jobs/${input.jobId}/${Date.now()}.pdf`;
         const uploadResult = await storagePut(pdfKey, pdfBuffer, "application/pdf");
-        console.log(`Uploaded PDF to S3: ${uploadResult.url}`);
 
         // Update job with PDF URL
         await updateScrapeJob(input.jobId, {
@@ -1048,21 +1016,17 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         
         if (isPDFUrl(input.url)) {
           // Extract text from PDF
-          console.log(`Detected PDF URL: ${input.url}`);
           sourceUrl = input.url;
           content = await extractTextFromPDF(input.url);
           sourceType = "PDF";
-          console.log(`Extracted text from PDF, length: ${content.length}`);
         } else if (input.url.includes("/tour-line/") || input.url.includes("/tours") || input.url.includes("/list")) {
           // Detected listing page
-          console.log(`Detected listing page: ${input.url}`);
           
           try {
             const { scrapeListingWithDetails } = await import("../deepLinkScraper");
             const deepScrapeResult = await scrapeListingWithDetails(input.url, 5);
             
             if (deepScrapeResult.detailPages.length > 0) {
-              console.log(`Deep scraped ${deepScrapeResult.detailPages.length} detail pages`);
               content = deepScrapeResult.combinedContent;
               sourceType = "deep_scrape";
             } else {
@@ -1099,11 +1063,9 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           const { html, method } = await smartScrape(input.url);
           content = html;
           sourceType = method;
-          console.log(`Scraped ${input.url} using ${method} method`);
         }
 
         // Use LLM to extract tour information
-        console.log(`[Direct Scraper] Calling LLM to extract tour information from ${sourceType}`);
         
         const llmResponse = await invokeLLM({
           max_tokens: 16000, // 增加 token 限制以支持更長的回應
@@ -1209,9 +1171,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
             const lastCompleteObjectIndex = llmContent.lastIndexOf('},');
             if (lastCompleteObjectIndex > 0) {
               const truncatedContent = llmContent.slice(0, lastCompleteObjectIndex + 1) + ']}';
-              console.log(`[Direct Scraper] Attempting to parse truncated JSON...`);
               parsedData = JSON.parse(truncatedContent);
-              console.log(`[Direct Scraper] Successfully parsed truncated JSON`);
             } else {
               throw parseError;
             }
@@ -1220,7 +1180,6 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           }
         }
         const tours = parsedData?.tours || [];
-        console.log(`[Direct Scraper] Extracted ${tours.length} tours from content`);
 
         return {
           success: true,

@@ -91,7 +91,6 @@ export async function extractDetailLinks(
     }
   });
 
-  console.log(`[Deep Link Scraper] Extracted ${links.length} detail links`);
   return links.slice(0, maxLinks);
 }
 
@@ -109,7 +108,6 @@ export async function scrapeDetailPages(
 
   for (const link of detailLinks) {
     try {
-      console.log(`[Deep Link Scraper] Scraping detail page: ${link.url}`);
       const { html } = await smartScrape(link.url);
 
       results.push({
@@ -118,7 +116,6 @@ export async function scrapeDetailPages(
         title: link.title,
       });
 
-      console.log(`[Deep Link Scraper] Successfully scraped: ${link.url}`);
 
       // Add delay between requests
       if (results.length < detailLinks.length) {
@@ -147,19 +144,15 @@ export async function scrapeListingWithDetails(
   detailPages: ScrapedTourDetail[];
   combinedContent: string;
 }> {
-  console.log(`[Deep Link Scraper] Starting deep scrape of: ${listingUrl}`);
 
   // Scrape listing page
   const { html: listingHtml } = await smartScrape(listingUrl);
-  console.log(`[Deep Link Scraper] Scraped listing page, length: ${listingHtml.length}`);
 
   // Extract detail links
   const detailLinks = await extractDetailLinks(listingHtml, listingUrl, maxDetailPages);
-  console.log(`[Deep Link Scraper] Found ${detailLinks.length} detail links`);
 
   // Scrape detail pages
   const detailPages = await scrapeDetailPages(detailLinks);
-  console.log(`[Deep Link Scraper] Scraped ${detailPages.length} detail pages`);
 
   // Combine all content
   let combinedContent = `=== LISTING PAGE ===\n${listingHtml}\n\n`;
@@ -167,7 +160,6 @@ export async function scrapeListingWithDetails(
     combinedContent += `=== DETAIL PAGE ${index + 1}: ${page.url} ===\n${page.html}\n\n`;
   });
 
-  console.log(`[Deep Link Scraper] Combined content length: ${combinedContent.length}`);
 
   return {
     listingHtml,

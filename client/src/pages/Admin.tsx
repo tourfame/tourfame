@@ -334,7 +334,6 @@ export default function Admin() {
         toStore[key] = Array.from(value);
       });
       localStorage.setItem('deletedTourIndices', JSON.stringify(toStore));
-      console.log('[DeletedTours] Saved to localStorage:', toStore);
     } catch (error) {
       console.error('[DeletedTours] Failed to save to localStorage:', error);
     }
@@ -581,11 +580,9 @@ export default function Admin() {
 
   const swapAgencySortOrderMutation = trpc.tours.swapAgencySortOrder.useMutation({
     onMutate: (variables) => {
-      console.log('[SwapSort] Starting mutation with:', variables);
       toast.loading('正在調整排序...', { id: 'swap-sort' });
     },
     onSuccess: (data) => {
-      console.log('[SwapSort] Success:', data);
       toast.success('排序已更新', { id: 'swap-sort' });
       refetchAgencies();
     },
@@ -755,7 +752,6 @@ export default function Admin() {
   };
 
   const handleManualInputSubmit = () => {
-    console.log("[Manual Input] Submit button clicked");
     
     if (!manualInputAgencyId) {
       toast.error("請選擇旅行社");
@@ -776,22 +772,12 @@ export default function Admin() {
     const excludes = (document.getElementById("manual-excludes") as HTMLTextAreaElement)?.value;
     const remarks = (document.getElementById("manual-remarks") as HTMLTextAreaElement)?.value;
 
-    console.log("[Manual Input] Form values:", {
-      title,
-      destination,
-      days,
-      nights,
-      price,
-      originalPrice,
-    });
-
     if (!title || !destination || isNaN(days) || isNaN(nights) || isNaN(price)) {
       toast.error("請填寫所有必填欄位，並確保數字格式正確");
       console.error("[Manual Input] Validation failed", { title, destination, days, nights, price });
       return;
     }
 
-    console.log("[Manual Input] Calling mutation...");
     createManualTourMutation.mutate({
       agencyId: manualInputAgencyId,
       title,
@@ -1640,13 +1626,10 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           onClick={() => {
-                            console.log('[MoveUp] Button clicked for agency:', agency.id, agency.name);
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
-                            console.log('[MoveUp] Current index:', currentIndex);
                             if (currentIndex > 0) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const prevAgency = sortedAgencies[currentIndex - 1];
-                              console.log('[MoveUp] Swapping:', currentAgency.id, '<->', prevAgency.id);
                               
                               // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
                               swapAgencySortOrderMutation.mutate({
@@ -1663,13 +1646,10 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           onClick={() => {
-                            console.log('[MoveDown] Button clicked for agency:', agency.id, agency.name);
                             const currentIndex = sortedAgencies.findIndex(a => a.id === agency.id);
-                            console.log('[MoveDown] Current index:', currentIndex);
                             if (currentIndex < sortedAgencies.length - 1) {
                               const currentAgency = sortedAgencies[currentIndex];
                               const nextAgency = sortedAgencies[currentIndex + 1];
-                              console.log('[MoveDown] Swapping:', currentAgency.id, '<->', nextAgency.id);
                               
                               // 使用新的 swap API 一次性交換兩個旅行社的 sortOrder
                               swapAgencySortOrderMutation.mutate({
@@ -2308,8 +2288,6 @@ export default function Admin() {
                             e.preventDefault();
                             e.stopPropagation();
                             
-                            console.log(`[Delete] Deleting tour at index ${index}`);
-                            console.log(`[Delete] Current tours count: ${scrapedTours.length}`);
                             
                             // Track deleted index for this job
                             if (selectedJobId) {
@@ -2329,7 +2307,6 @@ export default function Admin() {
                             }
                             
                             const updatedTours = scrapedTours.filter((_, i) => i !== index);
-                            console.log(`[Delete] Updated tours count: ${updatedTours.length}`);
                             
                             setScrapedTours(updatedTours);
                             

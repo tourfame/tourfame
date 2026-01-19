@@ -17,8 +17,6 @@ export async function convertPdfToImages(
   const tempDir = path.join(os.tmpdir(), `pdf-${Date.now()}`);
   
   try {
-    console.log(`[PDF to Image] Converting PDF from URL: ${pdfUrl}`);
-    console.log(`[PDF to Image] Max pages: ${maxPages}`);
     
     // Create temp directory
     if (!fs.existsSync(tempDir)) {
@@ -37,7 +35,6 @@ export async function convertPdfToImages(
     
     const pdfBuffer = Buffer.from(await response.arrayBuffer());
     fs.writeFileSync(pdfPath, pdfBuffer);
-    console.log(`[PDF to Image] PDF downloaded to: ${pdfPath}`);
     
     // Configure pdf2pic
     const options = {
@@ -56,12 +53,10 @@ export async function convertPdfToImages(
     
     for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
       try {
-        console.log(`[PDF to Image] Converting page ${pageNum}...`);
         
         const result = await converter(pageNum, { responseType: "image" });
         
         if (!result || !result.path) {
-          console.log(`[PDF to Image] Page ${pageNum} does not exist or conversion failed`);
           break; // No more pages
         }
         
@@ -74,7 +69,6 @@ export async function convertPdfToImages(
         const { url } = await storagePut(s3Key, imageBuffer, "image/png");
         
         imageUrls.push(url);
-        console.log(`[PDF to Image] Page ${pageNum} uploaded to S3: ${url}`);
         
       } catch (pageError: any) {
         console.error(`[PDF to Image] Error converting page ${pageNum}:`, pageError.message);
@@ -82,7 +76,6 @@ export async function convertPdfToImages(
       }
     }
     
-    console.log(`[PDF to Image] Conversion complete. Total pages: ${imageUrls.length}`);
     return imageUrls;
     
   } catch (error: any) {
@@ -93,7 +86,6 @@ export async function convertPdfToImages(
     try {
       if (fs.existsSync(tempDir)) {
         fs.rmSync(tempDir, { recursive: true, force: true });
-        console.log(`[PDF to Image] Cleaned up temp directory: ${tempDir}`);
       }
     } catch (cleanupError) {
       console.warn(`[PDF to Image] Failed to clean up temp directory:`, cleanupError);
@@ -108,7 +100,6 @@ export async function convertPdfToImages(
  */
 export async function extractTextFromImages(imageUrls: string[]): Promise<string> {
   try {
-    console.log(`[Image OCR] Extracting text from ${imageUrls.length} images using LLM Vision`);
     
     const { invokeLLM } = await import("../_core/llm");
     
@@ -117,7 +108,6 @@ export async function extractTextFromImages(imageUrls: string[]): Promise<string
     
     for (let i = 0; i < imageUrls.length; i++) {
       const imageUrl = imageUrls[i];
-      console.log(`[Image OCR] Processing image ${i + 1}/${imageUrls.length}: ${imageUrl}`);
       
       const response = await invokeLLM({
         messages: [
@@ -148,12 +138,10 @@ export async function extractTextFromImages(imageUrls: string[]): Promise<string
       const extractedText = typeof messageContent === "string" ? messageContent : "";
       extractedTexts.push(extractedText);
       
-      console.log(`[Image OCR] Extracted ${extractedText.length} characters from image ${i + 1}`);
     }
     
     // Combine all extracted text
     const combinedText = extractedTexts.join("\n\n--- Page Break ---\n\n");
-    console.log(`[Image OCR] Total extracted text length: ${combinedText.length} characters`);
     
     return combinedText;
     

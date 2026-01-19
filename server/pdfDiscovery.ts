@@ -158,7 +158,6 @@ export async function discoverPDFsFromListing(
 
   try {
     // Fetch listing page
-    console.log(`Fetching listing page: ${listingUrl}`);
     const listingResponse = await fetch(listingUrl);
     if (!listingResponse.ok) {
       throw new Error(`Failed to fetch listing page: ${listingResponse.statusText}`);
@@ -171,21 +170,17 @@ export async function discoverPDFsFromListing(
       pdf.source = "listing";
       allPdfLinks.push(pdf);
     });
-    console.log(`Found ${listingPdfs.length} PDFs in listing page`);
 
     // Extract tour detail links
     const tourLinks = await extractTourLinks(listingHtml, listingUrl);
-    console.log(`Found ${tourLinks ? tourLinks.length : 0} tour detail links`);
 
     // Visit each detail page (limit to maxDetailPages)
     if (!tourLinks || tourLinks.length === 0) {
-      console.log("No tour detail links found");
       return allPdfLinks;
     }
     const linksToVisit = tourLinks.slice(0, maxDetailPages);
     for (const tourLink of linksToVisit) {
       try {
-        console.log(`Fetching detail page: ${tourLink}`);
         const detailResponse = await fetch(tourLink);
         if (!detailResponse.ok) {
           console.error(`Failed to fetch detail page: ${detailResponse.statusText}`);
@@ -203,7 +198,6 @@ export async function discoverPDFsFromListing(
             allPdfLinks.push(pdf);
           });
         }
-        console.log(`Found ${detailPdfs.length} PDFs in detail page ${tourLink}`);
 
         // Add delay to avoid overwhelming the server
         await new Promise((resolve) => setTimeout(resolve, 1000));

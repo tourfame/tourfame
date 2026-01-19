@@ -117,7 +117,6 @@ export function parseJSONWithFallback(text: string): any {
     try {
       const result = strategies[i]();
       if (result !== null) {
-        console.log(`[JSON Fixer] Successfully parsed using strategy ${i + 1}`);
         return result;
       }
     } catch (error) {

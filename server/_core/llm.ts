@@ -313,8 +313,6 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  console.log(`[LLM] Calling API: ${resolveApiUrl()}`);
-  console.log(`[LLM] Payload:`, JSON.stringify(payload, null, 2).slice(0, 500) + '...');
   
   const response = await fetch(resolveApiUrl(), {
     method: "POST",
@@ -335,7 +333,5 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   }
 
   const result = (await response.json()) as InvokeResult;
-  console.log(`[LLM] API response status: ${response.status}`);
-  console.log(`[LLM] Response has ${result.choices?.length || 0} choices`);
   return result;
 }

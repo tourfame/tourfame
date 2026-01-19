@@ -53,12 +53,7 @@ export default function Tours() {
     limit: 100,
   });
 
-  // Debug logging
-  useEffect(() => {
-    console.log('Tours data:', data);
-    console.log('Is loading:', isLoading);
-    console.log('Search query:', searchQuery);
-  }, [data, isLoading, searchQuery]);
+
 
   const clearFilters = () => {
     setSearchQuery("");

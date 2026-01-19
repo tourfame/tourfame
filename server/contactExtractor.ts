@@ -58,7 +58,6 @@ export async function extractContactInfo(textContent: string): Promise<{
 
     const content = response.choices[0].message.content;
     const result = JSON.parse(typeof content === 'string' ? content : "{}");
-    console.log("[Contact Extractor] Extracted:", result);
     
     return {
       whatsapp: result.whatsapp || null,

@@ -19,15 +19,11 @@ export async function scrapeWithBrowser(url: string): Promise<string> {
       "/home/ubuntu/.cache/puppeteer/chrome/linux-143.0.7499.169/chrome-linux64/chrome",
     ];
     
-    console.log("[Puppeteer] Searching for Chrome executable...");
     for (const path of possiblePaths) {
-      console.log(`[Puppeteer] Checking: ${path}`);
       if (existsSync(path)) {
         executablePath = path;
-        console.log(`[Puppeteer] Found Chrome at: ${path}`);
         break;
       } else {
-        console.log(`[Puppeteer] Not found: ${path}`);
       }
     }
     
@@ -37,7 +33,6 @@ export async function scrapeWithBrowser(url: string): Promise<string> {
       throw new Error(errorMsg);
     }
     
-    console.log("[Puppeteer] Using Chrome at:", executablePath);
     
     // 啟動無頭瀏覽器
     browser = await puppeteer.launch({
@@ -128,12 +123,10 @@ export async function smartScrape(url: string): Promise<{
     const html = await scrapeWithFetch(url);
     // 簡單檢查：如果 HTML 太短，可能是空框架
     if (html.length < 1000) {
-      console.log("HTML too short, trying browser method...");
       throw new Error("HTML content too short, likely empty framework");
     }
     return { html, method: "fetch" };
   } catch (fetchError) {
-    console.log("Fetch failed, falling back to browser method...");
     // fetch 失敗，使用 Puppeteer
     const html = await scrapeWithBrowser(url);
     return { html, method: "browser" };

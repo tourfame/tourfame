@@ -18,11 +18,9 @@ import { runRemoveDuplicates } from "../cron/removeDuplicates";
 export function scheduleRemoveDuplicates() {
   // Run every day at 00:00 (midnight)
   cron.schedule("0 0 * * *", async () => {
-    console.log("[Scheduler] Running daily duplicate removal at 00:00");
     await runRemoveDuplicates();
   }, {
     timezone: "Asia/Hong_Kong" // Use Hong Kong timezone
   });
 
-  console.log("[Scheduler] Daily duplicate removal scheduled at 00:00 (Asia/Hong_Kong)");
 }
