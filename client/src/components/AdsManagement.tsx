@@ -15,7 +15,7 @@ export default function AdsManagement() {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [linkUrl, setLinkUrl] = useState<string>("");
-  const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
+  const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top" | "notifications_top">("home_top");
   const [durationDays, setDurationDays] = useState<string>("7");
   const [isUploading, setIsUploading] = useState(false);
   const [filterPlacement, setFilterPlacement] = useState<string>("all");
@@ -169,6 +169,7 @@ export default function AdsManagement() {
       recommendations_top: "為你推薦頂部",
       favorites_top: "我的收藏頂部",
       search_top: "搜尋結果頂部",
+      notifications_top: "回覆通知頂部",
     };
     return labels[placement] || placement;
   };
@@ -302,6 +303,7 @@ export default function AdsManagement() {
                   <SelectItem value="recommendations_top">為你推薦頂部</SelectItem>
                   <SelectItem value="favorites_top">我的收藏頂部</SelectItem>
                   <SelectItem value="search_top">搜尋結果頂部</SelectItem>
+                  <SelectItem value="notifications_top">回覆通知頂部</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -410,10 +412,17 @@ export default function AdsManagement() {
             </Button>
             <Button
               variant={filterPlacement === "search_top" ? "default" : "outline"}
-              size="sm"
               onClick={() => setFilterPlacement("search_top")}
+              size="sm"
             >
               搜尋結果頂部
+            </Button>
+            <Button
+              variant={filterPlacement === "notifications_top" ? "default" : "outline"}
+              onClick={() => setFilterPlacement("notifications_top")}
+              size="sm"
+            >
+              回覆通知頂部
             </Button>
           </div>
           

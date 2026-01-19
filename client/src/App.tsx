@@ -16,6 +16,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Favorites from "./pages/Favorites";
 import Recommendations from "./pages/Recommendations";
+import Notifications from "./pages/Notifications";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import FAQ from "./pages/FAQ";
@@ -53,6 +54,7 @@ function Router() {
       </Route>
       <Route path={"/favorites"} component={Favorites} />
       <Route path={"/recommendations"} component={Recommendations} />
+      <Route path={"/notifications"} component={Notifications} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
       <Route path="/terms" component={TermsOfService} />
       <Route path="/faq" component={FAQ} />

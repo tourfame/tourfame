@@ -1463,7 +1463,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         type: z.enum(["tour", "agency"]),
         tourId: z.number().optional(),
         agencyId: z.number().optional(),
-        placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top"]),
+        placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top", "notifications_top"]),
         durationDays: z.number().default(30), // 廣告持續天數
         priority: z.number().default(0),
         imageUrl: z.string().optional(), // 廣告圖片 URL

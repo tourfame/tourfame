@@ -27,6 +27,7 @@ import {
   recordViewHistory,
   getUserViewHistory,
   getRecommendations,
+  createNotification,
 } from "../db";
 
 export const toursRouter = router({
@@ -368,6 +369,17 @@ export const toursRouter = router({
         isAuthorReply,
       });
       
+      // Create notification for the review author (if not replying to own review)
+      if (review && review.userId !== ctx.user.id) {
+        await createNotification({
+          userId: review.userId,
+          type: isAuthorReply ? "review_reply" : "review_question",
+          reviewId: input.reviewId,
+          replyId: result,
+          fromUserId: ctx.user.id,
+        });
+      }
+      
       return { success: true, replyId: result };
     }),
 
@@ -500,7 +512,7 @@ export const toursRouter = router({
    */
   getActiveAdsByPlacement: publicProcedure
     .input(z.object({ 
-      placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top"]),
+      placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top", "notifications_top"]),
       limit: z.number().min(1).max(10).optional().default(1),
     }))
     .query(async ({ input }) => {

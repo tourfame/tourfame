@@ -405,7 +405,7 @@ export const advertisements = mysqlTable("advertisements", {
   type: mysqlEnum("type", ["tour", "agency"]).notNull(), // 廣告類型：旅行團或旅行社
   tourId: int("tourId").references(() => tours.id, { onDelete: "cascade" }), // 如果是旅行團廣告
   agencyId: int("agencyId").references(() => agencies.id, { onDelete: "cascade" }), // 如果是旅行社廣告
-  placement: mysqlEnum("placement", ["home_top", "recommendations_top", "favorites_top", "search_top"]).notNull(), // 廣告位置
+  placement: mysqlEnum("placement", ["home_top", "recommendations_top", "favorites_top", "search_top", "notifications_top"]).notNull(), // 廣告位置
   startDate: timestamp("startDate").notNull(), // 廣告開始日期
   endDate: timestamp("endDate").notNull(), // 廣告結束日期
   priority: int("priority").default(0).notNull(), // 優先級（數字越大越優先）
@@ -467,3 +467,24 @@ export const imageCleanupLogs = mysqlTable("image_cleanup_logs", {
 
 export type ImageCleanupLog = typeof imageCleanupLogs.$inferSelect;
 export type InsertImageCleanupLog = typeof imageCleanupLogs.$inferInsert;
+
+/**
+ * 通知表 - 記錄評價回覆通知
+ */
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }), // 接收通知的用戶
+  type: mysqlEnum("type", ["review_reply", "review_question"]).notNull(), // 通知類型
+  reviewId: int("reviewId").notNull().references(() => reviews.id, { onDelete: "cascade" }), // 相關評價
+  replyId: int("replyId").notNull().references(() => reviewReplies.id, { onDelete: "cascade" }), // 相關回覆
+  fromUserId: int("fromUserId").notNull().references(() => users.id, { onDelete: "cascade" }), // 發送者
+  isRead: boolean("isRead").default(false).notNull(), // 是否已讀
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  userIdx: index("user_idx").on(table.userId),
+  reviewIdx: index("review_idx").on(table.reviewId),
+  isReadIdx: index("is_read_idx").on(table.isRead),
+}));
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;

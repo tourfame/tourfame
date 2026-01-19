@@ -1,7 +1,7 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql, not } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "../drizzle/schema";
-import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, reviewReplies, favorites, viewHistory, advertisements, adTracking } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, reviewReplies, favorites, viewHistory, advertisements, adTracking, notifications } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1029,13 +1029,15 @@ export async function createReviewReply(data: {
     isAuthorReply: data.isAuthorReply,
   });
 
+  const replyId = Number((result as any).insertId);
+
   // Update reply count
   await db
     .update(reviews)
     .set({ replyCount: sql`${reviews.replyCount} + 1` })
     .where(eq(reviews.id, data.reviewId));
 
-  return result;
+  return replyId;
 }
 
 export async function getReviewReplies(reviewId: number) {
@@ -1572,7 +1574,7 @@ export async function createAdvertisement(data: {
   type: "tour" | "agency";
   tourId?: number;
   agencyId?: number;
-  placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top";
+  placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top" | "notifications_top";
   startDate: Date;
   endDate: Date;
   priority?: number;
@@ -1601,7 +1603,7 @@ export async function createAdvertisement(data: {
 /**
  * 獲取活躍的廣告（按位置和優先級）
  */
-export async function getActiveAdvertisements(placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top", limit: number = 5) {
+export async function getActiveAdvertisements(placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top" | "notifications_top", limit: number = 5) {
   const db = await getDb();
   if (!db) return [];
 
@@ -1782,4 +1784,91 @@ export async function getAdStatistics(adId: number) {
   const ctr = impressions > 0 ? (clicks / impressions) * 100 : 0;
 
   return { impressions, clicks, ctr };
+}
+
+// ==================== Notifications ====================
+
+export async function createNotification(data: {
+  userId: number;
+  type: "review_reply" | "review_question";
+  reviewId: number;
+  replyId: number;
+  fromUserId: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(notifications).values(data);
+  return result;
+}
+
+export async function getUserNotifications(userId: number, limit: number = 50) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: notifications.id,
+      type: notifications.type,
+      reviewId: notifications.reviewId,
+      replyId: notifications.replyId,
+      fromUserId: notifications.fromUserId,
+      fromUserName: users.name,
+      isRead: notifications.isRead,
+      createdAt: notifications.createdAt,
+      replyContent: reviewReplies.content,
+      tourId: reviews.tourId,
+      tourTitle: tours.title,
+    })
+    .from(notifications)
+    .leftJoin(users, eq(notifications.fromUserId, users.id))
+    .leftJoin(reviewReplies, eq(notifications.replyId, reviewReplies.id))
+    .leftJoin(reviews, eq(notifications.reviewId, reviews.id))
+    .leftJoin(tours, eq(reviews.tourId, tours.id))
+    .where(eq(notifications.userId, userId))
+    .orderBy(desc(notifications.createdAt))
+    .limit(limit);
+
+  return result;
+}
+
+export async function markNotificationAsRead(notificationId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(notifications)
+    .set({ isRead: true })
+    .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
+}
+
+export async function markAllNotificationsAsRead(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(notifications)
+    .set({ isRead: true })
+    .where(eq(notifications.userId, userId));
+}
+
+export async function getUnreadNotificationCount(userId: number) {
+  const db = await getDb();
+  if (!db) return 0;
+
+  const result = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+
+  return result[0]?.count || 0;
+}
+
+export async function deleteNotification(notificationId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .delete(notifications)
+    .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
 }

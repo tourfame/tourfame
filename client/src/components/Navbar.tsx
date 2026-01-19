@@ -136,6 +136,19 @@ export default function Navbar() {
                 首頁
               </a>
             </Link>
+            {isAuthenticated && (
+              <Link href="/notifications">
+                <a
+                  className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
+                  onClick={(e) => { 
+                    setMobileMenuOpen(false); 
+                    window.scrollTo(0, 0); 
+                  }}
+                >
+                  回覆通知
+                </a>
+              </Link>
+            )}
             <Link href="/recommendations">
               <a
                 className="block py-2 text-foreground hover:text-primary transition-colors font-medium"
