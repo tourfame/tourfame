@@ -1,7 +1,7 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql, not } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "../drizzle/schema";
-import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory, advertisements, adTracking } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, reviewReplies, favorites, viewHistory, advertisements, adTracking } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -946,6 +946,7 @@ export async function getTourReviews(tourId: number) {
       verificationMethod: reviews.verificationMethod,
       travelDate: reviews.travelDate,
       helpfulCount: reviews.helpfulCount,
+      replyCount: reviews.replyCount,
       createdAt: reviews.createdAt,
       updatedAt: reviews.updatedAt,
     })
@@ -1007,6 +1008,82 @@ export async function markReviewHelpful(reviewId: number) {
     .update(reviews)
     .set({ helpfulCount: sql`${reviews.helpfulCount} + 1` })
     .where(eq(reviews.id, reviewId));
+}
+
+// ==================== Review Replies ====================
+
+export async function createReviewReply(data: {
+  reviewId: number;
+  userId: number;
+  content: string;
+  isAuthorReply: boolean;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Insert reply
+  const result = await db.insert(reviewReplies).values({
+    reviewId: data.reviewId,
+    userId: data.userId,
+    content: data.content,
+    isAuthorReply: data.isAuthorReply,
+  });
+
+  // Update reply count
+  await db
+    .update(reviews)
+    .set({ replyCount: sql`${reviews.replyCount} + 1` })
+    .where(eq(reviews.id, data.reviewId));
+
+  return result;
+}
+
+export async function getReviewReplies(reviewId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select({
+      id: reviewReplies.id,
+      reviewId: reviewReplies.reviewId,
+      userId: reviewReplies.userId,
+      userName: users.name,
+      userEmail: users.email,
+      content: reviewReplies.content,
+      isAuthorReply: reviewReplies.isAuthorReply,
+      createdAt: reviewReplies.createdAt,
+    })
+    .from(reviewReplies)
+    .leftJoin(users, eq(reviewReplies.userId, users.id))
+    .where(eq(reviewReplies.reviewId, reviewId))
+    .orderBy(asc(reviewReplies.createdAt));
+
+  return result;
+}
+
+export async function deleteReviewReply(replyId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Get reply to update count
+  const reply = await db
+    .select()
+    .from(reviewReplies)
+    .where(eq(reviewReplies.id, replyId))
+    .limit(1);
+
+  if (reply.length === 0) return;
+
+  // Delete reply (only allow user to delete their own replies)
+  await db
+    .delete(reviewReplies)
+    .where(and(eq(reviewReplies.id, replyId), eq(reviewReplies.userId, userId)));
+
+  // Update reply count
+  await db
+    .update(reviews)
+    .set({ replyCount: sql`${reviews.replyCount} - 1` })
+    .where(eq(reviews.id, reply[0].reviewId));
 }
 
 // ==================== Favorites ====================

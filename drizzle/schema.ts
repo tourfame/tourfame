@@ -127,10 +127,27 @@ export const reviews = mysqlTable("reviews", {
   verificationMethod: varchar("verificationMethod", { length: 100 }),
   travelDate: timestamp("travelDate"),
   helpfulCount: int("helpfulCount").default(0).notNull(),
+  replyCount: int("replyCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({
   tourIdx: index("tour_idx").on(table.tourId),
+  userIdx: index("user_idx").on(table.userId),
+}));
+
+/**
+ * 評價回覆表 - 支持作者回覆和非作者提問
+ */
+export const reviewReplies = mysqlTable("review_replies", {
+  id: int("id").autoincrement().primaryKey(),
+  reviewId: int("reviewId").notNull().references(() => reviews.id, { onDelete: "cascade" }),
+  userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  isAuthorReply: boolean("isAuthorReply").default(false).notNull(), // 是否為評價作者的回覆
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  reviewIdx: index("review_idx").on(table.reviewId),
   userIdx: index("user_idx").on(table.userId),
 }));
 
@@ -283,6 +300,8 @@ export type TourTag = typeof tourTags.$inferSelect;
 export type InsertTourTag = typeof tourTags.$inferInsert;
 export type Review = typeof reviews.$inferSelect;
 export type InsertReview = typeof reviews.$inferInsert;
+export type ReviewReply = typeof reviewReplies.$inferSelect;
+export type InsertReviewReply = typeof reviewReplies.$inferInsert;
 export type PriceWatch = typeof priceWatches.$inferSelect;
 export type InsertPriceWatch = typeof priceWatches.$inferInsert;
 export type PriceHistory = typeof priceHistory.$inferSelect;

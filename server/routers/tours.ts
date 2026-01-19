@@ -17,6 +17,9 @@ import {
   getUserReviews,
   deleteReview,
   markReviewHelpful,
+  createReviewReply,
+  getReviewReplies,
+  deleteReviewReply,
   addFavorite,
   removeFavorite,
   getUserFavorites,
@@ -337,6 +340,52 @@ export const toursRouter = router({
     .input(z.object({ reviewId: z.number() }))
     .mutation(async ({ input }) => {
       await markReviewHelpful(input.reviewId);
+      return { success: true };
+    }),
+
+  // Create review reply
+  createReviewReply: publicProcedure
+    .input(
+      z.object({
+        reviewId: z.number(),
+        content: z.string().min(1),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入再回覆");
+      }
+      
+      // Get the review to check if user is the author
+      const reviews = await getTourReviews(0); // Get all reviews
+      const review = reviews.find((r: any) => r.id === input.reviewId);
+      const isAuthorReply = review ? review.userId === ctx.user.id : false;
+      
+      const result = await createReviewReply({
+        reviewId: input.reviewId,
+        userId: ctx.user.id,
+        content: input.content,
+        isAuthorReply,
+      });
+      
+      return { success: true, replyId: result };
+    }),
+
+  // Get review replies
+  getReviewReplies: publicProcedure
+    .input(z.object({ reviewId: z.number() }))
+    .query(async ({ input }) => {
+      return await getReviewReplies(input.reviewId);
+    }),
+
+  // Delete review reply
+  deleteReviewReply: publicProcedure
+    .input(z.object({ replyId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      if (!ctx.user) {
+        throw new Error("請先登入");
+      }
+      await deleteReviewReply(input.replyId, ctx.user.id);
       return { success: true };
     }),
 
