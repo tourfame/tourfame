@@ -1009,6 +1009,8 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         tourType: z.enum(["pure_play", "luxury", "cruise", "budget", "family"]).optional(),
         imageUrl: z.string().optional(),
         sourceUrl: z.string().optional(),
+        pdfUrl: z.string().optional(),
+        agencyName: z.string().optional(),
       })
     )
     .mutation(async ({ input }) => {

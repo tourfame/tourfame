@@ -272,6 +272,258 @@ function ToursManagement() {
   );
 }
 
+// Tour Cards List Component for managing front-end tour cards
+function TourCardsList() {
+  const [editingTour, setEditingTour] = useState<any>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const { data: tours, refetch: refetchTours, isLoading } = trpc.admin.getAllTours.useQuery({ limit: 100 });
+
+  const updateTourMutation = trpc.admin.updateTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團更新成功");
+      setShowEditDialog(false);
+      setEditingTour(null);
+      refetchTours();
+    },
+    onError: (error: any) => {
+      toast.error(`更新失敗: ${error.message}`);
+    },
+  });
+
+  const deleteTourMutation = trpc.admin.deleteTour.useMutation({
+    onSuccess: () => {
+      toast.success("旅行團刪除成功");
+      setShowDeleteDialog(false);
+      setDeletingTourId(null);
+      refetchTours();
+    },
+    onError: (error: any) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
+  const handleEdit = (tour: any) => {
+    setEditingTour(tour);
+    setShowEditDialog(true);
+  };
+
+  const handleDelete = (tourId: number) => {
+    setDeletingTourId(tourId);
+    setShowDeleteDialog(true);
+  };
+
+  const handleUpdateSubmit = () => {
+    if (!editingTour) return;
+
+    const title = (document.getElementById("card-edit-tour-title") as HTMLInputElement)?.value;
+    const destination = (document.getElementById("card-edit-tour-destination") as HTMLInputElement)?.value;
+    const pdfUrl = (document.getElementById("card-edit-tour-pdf") as HTMLInputElement)?.value;
+    const agencyName = (document.getElementById("card-edit-tour-agency") as HTMLInputElement)?.value;
+
+    updateTourMutation.mutate({
+      tourId: editingTour.id,
+      title,
+      destination,
+      pdfUrl,
+      agencyName,
+    });
+  };
+
+  const confirmDelete = () => {
+    if (!deletingTourId) return;
+    deleteTourMutation.mutate({ tourId: deletingTourId });
+  };
+
+  // Filter tours by search query
+  const filteredTours = tours?.filter((tour: any) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      tour.agencyName?.toLowerCase().includes(query) ||
+      tour.destination?.toLowerCase().includes(query) ||
+      tour.title?.toLowerCase().includes(query)
+    );
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-8">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* Search */}
+      <div className="mb-4">
+        <Input
+          placeholder="搜尋旅行社名稱、國家/地區..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="max-w-sm"
+        />
+      </div>
+
+      {/* Tour Cards Table */}
+      <div className="rounded-md border overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[150px]">旅行社名稱</TableHead>
+              <TableHead className="w-[120px]">國家/地區</TableHead>
+              <TableHead>PDF鏈結</TableHead>
+              <TableHead className="w-[100px] text-right">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredTours && filteredTours.length > 0 ? (
+              filteredTours.map((tour: any) => (
+                <TableRow key={tour.id}>
+                  <TableCell className="font-medium">{tour.agencyName || "-"}</TableCell>
+                  <TableCell>{tour.destination || "-"}</TableCell>
+                  <TableCell>
+                    {tour.pdfUrl ? (
+                      <a
+                        href={tour.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline flex items-center gap-1 text-sm truncate max-w-[200px]"
+                      >
+                        <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                        <span className="truncate">{tour.pdfUrl}</span>
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(tour)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(tour.id)}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                  暫無旅行團資料
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>編輯旅行團資料</DialogTitle>
+            <DialogDescription>修改旅行團卡片顯示的內容</DialogDescription>
+          </DialogHeader>
+          {editingTour && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="card-edit-tour-agency">旅行社名稱</Label>
+                <Input
+                  id="card-edit-tour-agency"
+                  defaultValue={editingTour.agencyName || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="card-edit-tour-title">旅行團名稱</Label>
+                <Input
+                  id="card-edit-tour-title"
+                  defaultValue={editingTour.title || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="card-edit-tour-destination">國家/地區</Label>
+                <Input
+                  id="card-edit-tour-destination"
+                  defaultValue={editingTour.destination || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="card-edit-tour-pdf">PDF鏈結</Label>
+                <Input
+                  id="card-edit-tour-pdf"
+                  defaultValue={editingTour.pdfUrl || ""}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowEditDialog(false)}>
+                  取消
+                </Button>
+                <Button onClick={handleUpdateSubmit} disabled={updateTourMutation.isPending}>
+                  {updateTourMutation.isPending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      保存中...
+                    </>
+                  ) : (
+                    "保存"
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>確認刪除</DialogTitle>
+            <DialogDescription>
+              確定要刪除這個旅行團嗎？此操作無法復原。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
+              取消
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleteTourMutation.isPending}
+            >
+              {deleteTourMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  刪除中...
+                </>
+              ) : (
+                "刪除"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 // Category options
 const categories = [
   { value: "japan", label: "日本" },
@@ -1058,6 +1310,17 @@ export default function Admin() {
                 )}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* 旅行團管理列表 */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>管理旅行團卡片</CardTitle>
+            <CardDescription>管理前端顯示的旅行團資料</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <TourCardsList />
           </CardContent>
         </Card>
 
