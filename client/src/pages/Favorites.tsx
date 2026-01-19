@@ -6,6 +6,7 @@ import { Loader2, Heart } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
+import PopupAd from "@/components/PopupAd";
 
 export default function Favorites() {
   const { user, isAuthenticated } = useAuth();
@@ -15,10 +16,23 @@ export default function Favorites() {
     undefined,
     { enabled: isAuthenticated }
   );
+  
+  // Fetch popup ads
+  const { data: favoriteAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "favorites_top" });
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      
+      {/* 彈出式廣告 */}
+      {favoriteAds && favoriteAds.length > 0 && (
+        <PopupAd
+          imageUrl={favoriteAds[0].imageUrl || ""}
+          linkUrl={favoriteAds[0].linkUrl || ""}
+          adId={favoriteAds[0].id}
+          placement="favorites_top"
+        />
+      )}
       
       <main className="flex-1">
         {/* Header Section */}

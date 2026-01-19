@@ -10,12 +10,14 @@ import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
 import { Loader2, SlidersHorizontal, X } from "lucide-react";
 import { useLocation } from "wouter";
+import PopupAd from "@/components/PopupAd";
 
 export default function Tours() {
   const [location, setLocation] = useLocation();
   
   // Fetch featured tour ads
   const { data: featuredTourAds } = trpc.tours.getFeaturedTourAds.useQuery({ limit: 3 });
+  const { data: searchAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "search_top" });
   const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
 
   const handleTourAdClick = (adId: number) => {
@@ -67,6 +69,16 @@ export default function Tours() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      
+      {/* 彈出式廣告 */}
+      {searchAds && searchAds.length > 0 && (
+        <PopupAd
+          imageUrl={searchAds[0].imageUrl || ""}
+          linkUrl={searchAds[0].linkUrl || ""}
+          adId={searchAds[0].id}
+          placement="search_top"
+        />
+      )}
       
       <main className="flex-1">
         {/* Hero Section with Background */}

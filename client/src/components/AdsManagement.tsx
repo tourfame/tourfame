@@ -3,32 +3,40 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2, Upload, X } from "lucide-react";
+import { Loader2, Upload, Trash2, ExternalLink } from "lucide-react";
 
 export default function AdsManagement() {
-  const [adType, setAdType] = useState<"tour" | "agency">("tour");
-  const [selectedId, setSelectedId] = useState<string>("");
-  const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
-  const [durationDays, setDurationDays] = useState<string>("30");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>("");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [linkUrl, setLinkUrl] = useState<string>("");
-  const [isUploading, setIsUploading] = useState<boolean>(false);
-  const [imagePreview, setImagePreview] = useState<string>("");
+  const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
+  const [durationDays, setDurationDays] = useState<number>(7);
+  const [isUploading, setIsUploading] = useState(false);
 
-  const uploadImageMutation = trpc.admin.uploadAdImage.useMutation();
+  const { data: ads, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
 
-  const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 100 });
-  const { data: agencies } = trpc.tours.getAgencies.useQuery();
-  const { data: activeAds, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
+  const uploadImageMutation = trpc.admin.uploadAdImage.useMutation({
+    onSuccess: (data) => {
+      setImageUrl(data.imageUrl);
+      setImagePreview(data.imageUrl);
+      toast.success(`圖片上傳成功（${(data.fileSize / 1024).toFixed(0)} KB）`);
+      setIsUploading(false);
+    },
+    onError: (error) => {
+      toast.error(`上傳失敗: ${error.message}`);
+      setIsUploading(false);
+    },
+  });
 
   const createAdMutation = trpc.admin.createAdvertisement.useMutation({
     onSuccess: () => {
-      toast.success("廣告已創建");
-      setSelectedId("");
-      setImageUrl("");
-      setLinkUrl("");
+      toast.success("廣告創建成功");
+      handleReset();
       refetchAds();
     },
     onError: (error) => {
@@ -38,7 +46,7 @@ export default function AdsManagement() {
 
   const deleteAdMutation = trpc.admin.deleteAdvertisement.useMutation({
     onSuccess: () => {
-      toast.success("廣告已刪除");
+      toast.success("廣告刪除成功");
       refetchAds();
     },
     onError: (error) => {
@@ -46,241 +54,302 @@ export default function AdsManagement() {
     },
   });
 
+  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // 檢查文件大小（最大 5MB）
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("圖片大小不能超過 5MB");
+      return;
+    }
+
+    // 檢查文件類型
+    if (!file.type.startsWith("image/")) {
+      toast.error("只能上傳圖片文件");
+      return;
+    }
+
+    setImageFile(file);
+    setIsUploading(true);
+
+    // 讀取文件為 base64
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
+      
+      // 上傳到服務器
+      uploadImageMutation.mutate({ 
+        imageData: base64,
+        mimeType: file.type 
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCreateAd = () => {
+    if (!imageUrl) {
+      toast.error("請先上傳廣告圖片");
+      return;
+    }
+
+    if (!linkUrl) {
+      toast.error("請輸入跳轉鏈結");
+      return;
+    }
+
+    // 計算結束日期
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + durationDays);
+
+    createAdMutation.mutate({
+      type: "tour", // 默認類型
+      imageUrl,
+      linkUrl,
+      placement,
+      durationDays,
+    });
+  };
+
   const handleDeleteAd = (adId: number) => {
     if (confirm("確定要刪除這個廣告嗎？")) {
       deleteAdMutation.mutate({ adId });
     }
   };
 
-  const handleCreateAd = () => {
-    const duration = parseInt(durationDays);
-    if (isNaN(duration) || duration < 1) {
-      toast.error("請輸入有效的天數");
-      return;
-    }
+  const handleReset = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setImageUrl("");
+    setLinkUrl("");
+    setPlacement("home_top");
+    setDurationDays(7);
+  };
 
-    createAdMutation.mutate({
-      type: "tour",
-      tourId: undefined,
-      agencyId: undefined,
-      placement,
-      durationDays: duration,
-      priority: 0,
-      imageUrl: imageUrl || undefined,
-      linkUrl: linkUrl || undefined,
+  const getPlacementLabel = (placement: string) => {
+    const labels: Record<string, string> = {
+      home_top: "首頁頂部",
+      recommendations_top: "為你推薦頂部",
+      favorites_top: "我的收藏頂部",
+      search_top: "搜尋結果頂部",
+    };
+    return labels[placement] || placement;
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString("zh-HK", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
     });
   };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4">
-        <div className="grid gap-2">
-          <Label>廣告圖片</Label>
-          
-          {/* 圖片預覽 */}
-          {imagePreview && (
-            <div className="relative w-full h-48 border rounded-lg overflow-hidden">
-              <img
-                src={imagePreview}
-                alt="廣告圖片預覽"
-                className="w-full h-full object-cover"
-              />
-              <Button
-                variant="destructive"
-                size="sm"
-                className="absolute top-2 right-2"
-                onClick={() => {
-                  setImagePreview("");
-                  setImageUrl("");
-                }}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
-          
-          {/* 上傳按鈕 */}
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              disabled={isUploading}
-              onClick={() => {
-                const input = document.createElement('input');
-                input.type = 'file';
-                input.accept = 'image/*';
-                input.onchange = async (e: any) => {
-                  const file = e.target?.files?.[0];
-                  if (!file) return;
-                  
-                  // 檢查文件大小（5MB）
-                  if (file.size > 5 * 1024 * 1024) {
-                    toast.error('圖片大小不能超過 5MB');
-                    return;
-                  }
-                  
-                  setIsUploading(true);
-                  try {
-                    // 讀取文件為 base64
-                    const reader = new FileReader();
-                    reader.onload = async (event) => {
-                      const base64Data = event.target?.result as string;
-                      
-                      // 上傳到服務器
-                      const result = await uploadImageMutation.mutateAsync({
-                        imageData: base64Data,
-                        mimeType: file.type,
-                      });
-                      
-                      setImageUrl(result.imageUrl);
-                      setImagePreview(result.imageUrl);
-                      toast.success(`圖片上傳成功（${(result.fileSize / 1024).toFixed(1)}KB）`);
-                    };
-                    reader.readAsDataURL(file);
-                  } catch (error: any) {
-                    toast.error(`上傳失敗: ${error.message}`);
-                  } finally {
-                    setIsUploading(false);
-                  }
-                };
-                input.click();
-              }}
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  上傳中...
-                </>
-              ) : (
-                <>
-                  <Upload className="mr-2 h-4 w-4" />
-                  上傳圖片
-                </>
-              )}
-            </Button>
-          </div>
-          
-
-        </div>
-
-        <div className="grid gap-2">
-          <Label>跳轉鏈結 URL</Label>
-          <Input
-            type="text"
-            value={linkUrl}
-            onChange={(e) => setLinkUrl(e.target.value)}
-            placeholder="輸入跳轉鏈結 URL（可選）"
-          />
-          <p className="text-xs text-muted-foreground">
-            如果不填寫，將跳轉到旅行團或旅行社的詳情頁面
-          </p>
-        </div>
-
-
-
-        <div className="grid gap-2">
-          <Label>廣告位置</Label>
-          <Select value={placement} onValueChange={(v: any) => setPlacement(v)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="home_top">首頁頂部</SelectItem>
-              <SelectItem value="recommendations_top">為你推薦頂部</SelectItem>
-              <SelectItem value="favorites_top">我的收藏頂部</SelectItem>
-              <SelectItem value="search_top">搜尋結果頂部</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="grid gap-2">
-          <Label>持續天數</Label>
-          <Input
-            type="number"
-            value={durationDays}
-            onChange={(e) => setDurationDays(e.target.value)}
-            placeholder="30"
-            min="1"
-          />
-        </div>
-
-        <Button
-          onClick={handleCreateAd}
-          disabled={createAdMutation.isPending}
-          className="w-full"
-        >
-          {createAdMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          創建廣告
-        </Button>
-      </div>
-
-      {/* 廣告統計儀表板 */}
-      <div className="mt-8">
-        <h3 className="text-lg font-semibold mb-4">當前廣告統計</h3>
-        {activeAds && activeAds.length > 0 ? (
+      {/* 創建廣告表單 */}
+      <Card>
+        <CardContent className="pt-6">
           <div className="space-y-4">
-            {activeAds.map((ad: any) => (
-              <div key={ad.id} className="p-4 border rounded-lg space-y-2">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-medium">
-                      {ad.type === "tour" ? `旅行團: ${ad.tourId}` : `旅行社: ${ad.agencyId}`}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      位置: {ad.placement === "search_top" ? "搜尋結果頂部" : "首頁精選"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      狀態: {ad.status === "active" ? "活躍" : ad.status === "paused" ? "暫停" : "已結束"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      結束日期: {new Date(ad.endDate).toLocaleDateString("zh-HK")}
-                    </p>
-                  </div>
+            {/* 上傳圖片 */}
+            <div className="space-y-2">
+              <Label>上傳廣告圖片 *</Label>
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageSelect}
+                  className="hidden"
+                  id="ad-image-upload"
+                  disabled={isUploading}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => document.getElementById("ad-image-upload")?.click()}
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      上傳中...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      選擇圖片
+                    </>
+                  )}
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  最大 5MB，系統會自動壓縮到約 100KB
+                </span>
+              </div>
+
+              {/* 圖片預覽 */}
+              {imagePreview && (
+                <div className="relative mt-2">
+                  <img
+                    src={imagePreview}
+                    alt="廣告預覽"
+                    className="w-full max-w-md h-auto rounded border"
+                  />
                   <Button
+                    type="button"
                     variant="destructive"
                     size="sm"
-                    onClick={() => handleDeleteAd(ad.id)}
-                    disabled={deleteAdMutation.isPending}
+                    onClick={() => {
+                      setImagePreview("");
+                      setImageUrl("");
+                      setImageFile(null);
+                    }}
+                    className="absolute top-2 right-2"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="grid grid-cols-3 gap-4 pt-2 border-t">
-                  <div>
-                    <p className="text-xs text-muted-foreground">曝光次數</p>
-                    <p className="text-2xl font-bold">{ad.impressions || 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">點擊次數</p>
-                    <p className="text-2xl font-bold">{ad.clicks || 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">點擊率 (CTR)</p>
-                    <p className="text-2xl font-bold">
-                      {ad.impressions > 0
-                        ? ((ad.clicks / ad.impressions) * 100).toFixed(2)
-                        : "0.00"}%
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-muted-foreground">目前沒有活躍的廣告</p>
-        )}
-      </div>
+              )}
+            </div>
 
-      <div className="mt-8">
-        <h3 className="text-lg font-semibold mb-4">使用說明</h3>
-        <div className="space-y-2 text-sm text-muted-foreground">
-          <p>• <strong>搜尋結果頂部</strong>：廣告會顯示在旅行團搜尋結果頁面的頂部，標記為「推薦」</p>
-          <p>• <strong>首頁精選</strong>：廣告會顯示在網站首頁的精選區塊</p>
-          <p>• 廣告到期後會自動停止顯示</p>
-          <p>• 點擊追蹤會自動記錄用戶點擊廣告的次數</p>
-        </div>
-      </div>
+            {/* 跳轉鏈結 */}
+            <div className="space-y-2">
+              <Label htmlFor="linkUrl">跳轉鏈結 *</Label>
+              <Input
+                id="linkUrl"
+                type="url"
+                placeholder="https://example.com"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+              />
+            </div>
+
+            {/* 廣告位置 */}
+            <div className="space-y-2">
+              <Label>廣告位置 *</Label>
+              <Select
+                value={placement}
+                onValueChange={(value: any) => setPlacement(value)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="home_top">首頁頂部</SelectItem>
+                  <SelectItem value="recommendations_top">為你推薦頂部</SelectItem>
+                  <SelectItem value="favorites_top">我的收藏頂部</SelectItem>
+                  <SelectItem value="search_top">搜尋結果頂部</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 持續天數 */}
+            <div className="space-y-2">
+              <Label htmlFor="durationDays">持續天數 *</Label>
+              <Input
+                id="durationDays"
+                type="number"
+                min="1"
+                max="365"
+                value={durationDays}
+                onChange={(e) => setDurationDays(parseInt(e.target.value) || 7)}
+              />
+              <span className="text-xs text-muted-foreground">
+                廣告將從今天開始顯示 {durationDays} 天
+              </span>
+            </div>
+
+            {/* 操作按鈕 */}
+            <div className="flex gap-2">
+              <Button
+                onClick={handleCreateAd}
+                disabled={createAdMutation.isPending || !imageUrl || !linkUrl}
+              >
+                {createAdMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    創建中...
+                  </>
+                ) : (
+                  "創建廣告"
+                )}
+              </Button>
+              <Button variant="outline" onClick={handleReset}>
+                重置
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 廣告列表 */}
+      <Card>
+        <CardContent className="pt-6">
+          <h3 className="text-lg font-semibold mb-4">已創建的廣告</h3>
+          {ads && ads.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>預覽</TableHead>
+                  <TableHead>位置</TableHead>
+                  <TableHead>跳轉鏈結</TableHead>
+                  <TableHead>開始日期</TableHead>
+                  <TableHead>結束日期</TableHead>
+                  <TableHead>狀態</TableHead>
+                  <TableHead>操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {ads.map((ad: any) => (
+                  <TableRow key={ad.id}>
+                    <TableCell>
+                      <img
+                        src={ad.imageUrl || ""}
+                        alt="廣告"
+                        className="w-20 h-20 object-cover rounded"
+                      />
+                    </TableCell>
+                    <TableCell>{getPlacementLabel(ad.placement)}</TableCell>
+                    <TableCell>
+                      <a
+                        href={ad.linkUrl || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-primary hover:underline"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        {ad.linkUrl?.substring(0, 30)}...
+                      </a>
+                    </TableCell>
+                    <TableCell>{formatDate(ad.startDate)}</TableCell>
+                    <TableCell>{formatDate(ad.endDate)}</TableCell>
+                    <TableCell>
+                      {ad.status === "active" ? (
+                        <span className="text-green-600">活躍</span>
+                      ) : (
+                        <span className="text-gray-500">已暫停</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeleteAd(ad.id)}
+                        disabled={deleteAdMutation.isPending}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <p className="text-muted-foreground text-center py-8">
+              暫無廣告，請創建第一個廣告
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

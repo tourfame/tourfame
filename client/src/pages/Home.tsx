@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TrendingUp, Shield, ShieldCheck } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import PopupAd from "@/components/PopupAd";
 
 
 
@@ -17,6 +18,7 @@ import { trpc } from "@/lib/trpc";
 export default function Home() {
   const [, setLocation] = useLocation();
   const { data: featuredAgencies } = trpc.tours.getFeaturedAgencyAds.useQuery({ limit: 6 });
+  const { data: homeAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "home_top" });
   const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
 
   const handleAgencyAdClick = (adId: number) => {
@@ -27,6 +29,16 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      
+      {/* 彈出式廣告 */}
+      {homeAds && homeAds.length > 0 && (
+        <PopupAd
+          imageUrl={homeAds[0].imageUrl || ""}
+          linkUrl={homeAds[0].linkUrl || ""}
+          adId={homeAds[0].id}
+          placement="home_top"
+        />
+      )}
       
       <main className="flex-1">
         {/* Hero Section */}

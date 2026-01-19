@@ -1848,7 +1848,7 @@ export default function Admin() {
           <Card>
             <CardHeader>
               <CardTitle>廣告管理</CardTitle>
-              <CardDescription>創建和管理旅行團和旅行社的推薦廣告</CardDescription>
+              <CardDescription>創建和管理彈出式廣告</CardDescription>
             </CardHeader>
             <CardContent>
               <AdsManagement />

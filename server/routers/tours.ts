@@ -445,4 +445,17 @@ export const toursRouter = router({
       });
       return { success: true };
     }),
+
+  /**
+   * 獲取指定位置的活躍廣告
+   */
+  getActiveAdsByPlacement: publicProcedure
+    .input(z.object({ 
+      placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top"]),
+      limit: z.number().min(1).max(10).optional().default(1),
+    }))
+    .query(async ({ input }) => {
+      const { getActiveAdvertisements } = await import("../db");
+      return await getActiveAdvertisements(input.placement, input.limit);
+    }),
 });

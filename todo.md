@@ -2087,3 +2087,45 @@
 - [x] 刪除旅行團卡片中的評分星星顯示
 - [x] 修復數據庫 schema 中的 placement 欄位類型錯誤
 - [ ] 測試並保存檢查點
+
+## 重新開發簡化的廣告管理系統（用戶需求 2026-01-19）
+
+### 第一階段：刪除舊的廣告管理系統
+- [x] 刪除 client/src/components/AdsManagement.tsx
+- [x] 從 Admin.tsx 中移除廣告管理 tab
+- [x] 清理相關的 API（保留基礎的 uploadAdImage, createAd, getActiveAdvertisements）
+
+### 第二階段：創建新的簡化廣告管理表單
+- [x] 創建新的 AdsManagement 組件，只包含 4 個欄位：
+  - 上傳圖片（自動壓縮到 100KB）
+  - 跳轉鏈結 URL
+  - 廣告位置（下拉選單：首頁頂部、為你推薦頂部、我的收藏頂部、搜尋結果頂部）
+  - 持續天數（數字輸入）
+- [x] 更新 createAd API 支援新的欄位結構
+- [x] 添加廣告列表顯示（顯示所有已創建的廣告）
+- [x] 添加刪除廣告功能
+
+### 第三階段：實現彈出式廣告組件
+- [x] 創建 PopupAd 組件（client/src/components/PopupAd.tsx）
+- [x] 實現 Dialog 彈出效果
+- [x] 添加半透明背景遮罩
+- [x] 左上角顯示「廣告」標籤
+- [x] 添加關閉按鈕（X）
+- [x] 點擊廣告圖片跳轉到 linkUrl
+- [x] 實現「每次訪問只顯示一次」邏輯（使用 localStorage）
+
+### 第四階段：整合廣告到四個頁面
+- [x] 在首頁（Home.tsx）添加彈出式廣告邏輯
+- [x] 在為你推薦頁面（Recommendations.tsx）添加彈出式廣告邏輯
+- [x] 在我的收藏頁面（Favorites.tsx）添加彈出式廣告邏輯
+- [x] 在搜尋結果頁面（Tours.tsx）添加彈出式廣告邏輯
+- [x] 根據 placement 欄位顯示對應位置的廣告
+- [x] 檢查廣告的 startDate 和 endDate 是否在有效期內
+
+### 第五階段：測試並保存檢查點
+- [x] 測試廣告創建流程
+- [x] 測試圖片上傳和壓縮
+- [x] 測試彈出式廣告在 4 個頁面的顯示
+- [x] 測試廣告關閉功能
+- [x] 測試廣告點擊跳轉
+- [x] 保存檢查點

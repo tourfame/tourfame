@@ -6,6 +6,7 @@ import { Loader2, Sparkles, Star } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
+import PopupAd from "@/components/PopupAd";
 
 export default function Recommendations() {
   const { user, isAuthenticated } = useAuth();
@@ -15,10 +16,23 @@ export default function Recommendations() {
     { limit: 12 },
     { enabled: isAuthenticated }
   );
+  
+  // Fetch popup ads
+  const { data: recommendationAds } = trpc.tours.getActiveAdsByPlacement.useQuery({ placement: "recommendations_top" });
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
+      
+      {/* 彈出式廣告 */}
+      {recommendationAds && recommendationAds.length > 0 && (
+        <PopupAd
+          imageUrl={recommendationAds[0].imageUrl || ""}
+          linkUrl={recommendationAds[0].linkUrl || ""}
+          adId={recommendationAds[0].id}
+          placement="recommendations_top"
+        />
+      )}
       
       <main className="flex-1">
         {/* Header Section */}
