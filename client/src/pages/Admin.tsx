@@ -14,6 +14,7 @@ import { Loader2, Plus, ExternalLink, CheckCircle, XCircle, Clock, Edit, Trash2,
 import UsersManagement from "@/components/UsersManagement";
 import ImageCategoriesTab from "@/components/ImageCategoriesTab";
 import AdsManagement from "@/components/AdsManagement";
+import { ImageTracking } from "@/components/ImageTracking";
 
 // Users Management Component - Now imported from separate file
 
@@ -303,7 +304,7 @@ export default function Admin() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users" | "images" | "ads">("scrape");
+  const [activeTab, setActiveTab] = useState<"scrape" | "agencies" | "users" | "images" | "ads" | "image-tracking">("scrape");
   const [selectedJobIds, setSelectedJobIds] = useState<Set<number>>(new Set());
   const [taskQueue, setTaskQueue] = useState<number[]>([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
@@ -977,6 +978,17 @@ export default function Admin() {
             }`}
           >
             廣告管理
+          </button>
+
+          <button
+            onClick={() => setActiveTab("image-tracking")}
+            className={`px-4 py-2 font-medium transition-colors ${
+              activeTab === "image-tracking"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            圖片管理
           </button>
 
         </div>
@@ -1844,6 +1856,11 @@ export default function Admin() {
               <AdsManagement />
             </CardContent>
           </Card>
+        )}
+
+        {/* 圖片管理標籤頁 */}
+        {activeTab === "image-tracking" && (
+          <ImageTracking />
         )}
 
       {/* Edit Job Dialog */}

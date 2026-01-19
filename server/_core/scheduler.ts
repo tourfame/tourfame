@@ -24,3 +24,28 @@ export function scheduleRemoveDuplicates() {
   });
 
 }
+
+/**
+ * Schedule weekly cleanup of unused images
+ * Runs every Sunday at 02:00 AM
+ * Cron expression: "0 2 * * 0" means:
+ * - Minute: 0
+ * - Hour: 2 (2 AM)
+ * - Day of month: * (every day)
+ * - Month: * (every month)
+ * - Day of week: 0 (Sunday)
+ */
+export async function scheduleCleanupUnusedImages() {
+  const { cleanupUnusedImagesTask } = await import("../cron/cleanupUnusedImages");
+  
+  // Run every Sunday at 02:00 AM
+  cron.schedule("0 2 * * 0", async () => {
+    const result = await cleanupUnusedImagesTask();
+    if (result.errors && result.errors.length > 0) {
+      console.error('[Scheduler] Image cleanup errors:', result.errors);
+    }
+  }, {
+    timezone: "Asia/Hong_Kong" // Use Hong Kong timezone
+  });
+
+}

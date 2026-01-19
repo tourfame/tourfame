@@ -1422,5 +1422,63 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       });
       return { success: true };
     }),
+
+  // ==================== 圖片追蹤系統 ====================
+
+  /**
+   * 獲取圖片使用統計
+   */
+  getImageStats: adminProcedure
+    .query(async () => {
+      const { getImageStats } = await import("../imageTracking");
+      return await getImageStats();
+    }),
+
+  /**
+   * 獲取未使用的圖片列表
+   */
+  getUnusedImages: adminProcedure
+    .query(async () => {
+      const { findUnusedImages } = await import("../imageTracking");
+      return await findUnusedImages();
+    }),
+
+  /**
+   * 清理指定的圖片
+   */
+  cleanupImages: adminProcedure
+    .input(z.object({
+      fileNames: z.array(z.string()),
+      reason: z.string().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      const { deleteImages } = await import("../imageTracking");
+      const result = await deleteImages(input.fileNames, 'manual', input.reason);
+      
+      if (result.failed > 0) {
+        return {
+          success: false,
+          message: `成功刪除 ${result.success} 個檔案，失敗 ${result.failed} 個`,
+          errors: result.errors,
+        };
+      }
+      
+      return {
+        success: true,
+        message: `成功刪除 ${result.success} 個圖片檔案`,
+      };
+    }),
+
+  /**
+   * 獲取清理歷史
+   */
+  getCleanupHistory: adminProcedure
+    .input(z.object({
+      limit: z.number().optional().default(50),
+    }))
+    .query(async ({ input }) => {
+      const { getCleanupHistory } = await import("../imageTracking");
+      return await getCleanupHistory(input.limit);
+    }),
 });
 

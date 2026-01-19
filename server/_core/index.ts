@@ -7,7 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { scheduleRemoveDuplicates } from "./scheduler";
+import { scheduleRemoveDuplicates, scheduleCleanupUnusedImages } from "./scheduler";
 import uploadRouter from "../routes/upload";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -65,6 +65,7 @@ async function startServer() {
     console.log(`Server running on http://localhost:${port}/`);
     // Start cron jobs
     scheduleRemoveDuplicates();
+    scheduleCleanupUnusedImages();
   });
 }
 

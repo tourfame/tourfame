@@ -427,3 +427,22 @@ export const adTracking = mysqlTable("ad_tracking", {
 
 export type AdTracking = typeof adTracking.$inferSelect;
 export type InsertAdTracking = typeof adTracking.$inferInsert;
+
+/**
+ * 圖片清理日誌表 - 記錄圖片清理歷史
+ */
+export const imageCleanupLogs = mysqlTable("image_cleanup_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  fileName: varchar("fileName", { length: 255 }).notNull(), // 文件名
+  filePath: varchar("filePath", { length: 500 }).notNull(), // 文件路徑
+  fileSize: int("fileSize"), // 文件大小（bytes）
+  deletedAt: timestamp("deletedAt").defaultNow().notNull(), // 刪除時間
+  deletedBy: varchar("deletedBy", { length: 50 }).notNull(), // 刪除方式：'auto' 或 'manual'
+  reason: text("reason"), // 清理原因
+}, (table) => ({
+  deletedAtIdx: index("deleted_at_idx").on(table.deletedAt),
+  deletedByIdx: index("deleted_by_idx").on(table.deletedBy),
+}));
+
+export type ImageCleanupLog = typeof imageCleanupLogs.$inferSelect;
+export type InsertImageCleanupLog = typeof imageCleanupLogs.$inferInsert;
