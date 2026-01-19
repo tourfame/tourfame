@@ -33,9 +33,14 @@ export default function ReviewForm({
   const [content, setContent] = useState("");
 
 
+  const utils = trpc.useUtils();
   const createReviewMutation = trpc.tours.createReview.useMutation({
     onSuccess: () => {
       toast.success("評價已發布");
+      // 刷新旅行團評分和評價列表
+      utils.tours.getById.invalidate({ id: tourId });
+      utils.tours.getTourReviews.invalidate({ tourId });
+      utils.tours.search.invalidate();
       handleReset();
       onSuccess?.();
       onOpenChange(false);
