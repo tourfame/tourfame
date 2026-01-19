@@ -259,15 +259,10 @@ export default function TourDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Tabs for Content Organization */}
-              <Tabs defaultValue="itinerary" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="itinerary">行程亮點</TabsTrigger>
-                  <TabsTrigger value="reviews">好評留言</TabsTrigger>
-                </TabsList>
-
-                {/* Itinerary Tab */}
-                <TabsContent value="itinerary" className="space-y-6 mt-6">
+              {/* Reviews Section - No Tabs */}
+              <div className="space-y-6">
+                {/* Hidden Itinerary Tab Content - Removed from UI */}
+                <div className="hidden">
                   {/* Highlights */}
                   <Card>
                     <CardHeader>
@@ -423,10 +418,10 @@ export default function TourDetail() {
                       )}
                     </CardContent>
                   </Card>
-                </TabsContent>
+                </div>
 
-                {/* Reviews Tab */}
-                <TabsContent value="reviews" className="space-y-6 mt-6">
+                {/* Reviews Section */}
+                <div className="space-y-6">
                   {/* Rating Statistics */}
                   {ratings && ratings.length > 0 && (
                     <Card>
@@ -491,8 +486,8 @@ export default function TourDetail() {
                   <div>
                     <CommentSection tourId={tourId} />
                   </div>
-                </TabsContent>
-              </Tabs>
+                </div>
+              </div>
             </div>
 
             {/* Sidebar - Removed */}
