@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2, Upload, Trash2, ExternalLink } from "lucide-react";
+import { Trash2, Upload, ExternalLink, Loader2, Play, Pause } from "lucide-react";
 
 export default function AdsManagement() {
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -21,6 +21,7 @@ export default function AdsManagement() {
   const [filterPlacement, setFilterPlacement] = useState<string>("all");
   const [selectedAds, setSelectedAds] = useState<Set<number>>(new Set());
 
+  const utils = trpc.useUtils();
   const { data: ads, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
 
   const uploadImageMutation = trpc.admin.uploadAdImage.useMutation({
@@ -49,11 +50,21 @@ export default function AdsManagement() {
 
   const deleteAdMutation = trpc.admin.deleteAdvertisement.useMutation({
     onSuccess: () => {
-      toast.success("廣告刪除成功");
-      refetchAds();
+      toast.success("廣告已刪除");
+      utils.admin.getActiveAdvertisements.invalidate();
     },
     onError: (error) => {
-      toast.error(`刪除失敗: ${error.message}`);
+      toast.error(`刪除失敗：${error.message}`);
+    },
+  });
+
+  const toggleAdStatusMutation = trpc.admin.toggleAdStatus.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+      utils.admin.getActiveAdvertisements.invalidate();
+    },
+    onError: (error) => {
+      toast.error(`操作失敗：${error.message}`);
     },
   });
 
@@ -435,14 +446,32 @@ export default function AdsManagement() {
                       />
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDeleteAd(ad.id)}
-                        disabled={deleteAdMutation.isPending}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant={ad.status === "active" ? "outline" : "default"}
+                          size="sm"
+                          onClick={() => toggleAdStatusMutation.mutate({
+                            adId: ad.id,
+                            status: ad.status === "active" ? "paused" : "active"
+                          })}
+                          disabled={toggleAdStatusMutation.isPending}
+                          title={ad.status === "active" ? "暫停廣告" : "啟用廣告"}
+                        >
+                          {ad.status === "active" ? (
+                            <Pause className="h-4 w-4" />
+                          ) : (
+                            <Play className="h-4 w-4" />
+                          )}
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteAd(ad.id)}
+                          disabled={deleteAdMutation.isPending}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <img

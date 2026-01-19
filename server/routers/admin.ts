@@ -1493,6 +1493,17 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
     }),
 
   /**
+   * 暫停/啟用廣告
+   */
+  toggleAdStatus: adminProcedure
+    .input(z.object({ adId: z.number(), status: z.enum(["active", "paused"]) }))
+    .mutation(async ({ input }) => {
+      const { toggleAdStatus } = await import("../db");
+      await toggleAdStatus(input.adId, input.status);
+      return { success: true, message: input.status === "active" ? "廣告已啟用" : "廣告已暫停" };
+    }),
+
+  /**
    * 刪除廣告
    */
   deleteAdvertisement: adminProcedure

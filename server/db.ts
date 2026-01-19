@@ -1613,6 +1613,19 @@ export async function getFeaturedAgencyAds(limit: number = 6) {
 }
 
 /**
+ * 暫停/啟用廣告
+ */
+export async function toggleAdStatus(adId: number, status: "active" | "paused") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db
+    .update(advertisements)
+    .set({ status, updatedAt: new Date() })
+    .where(eq(advertisements.id, adId));
+}
+
+/**
  * 刪除廣告
  */
 export async function deleteAdvertisement(adId: number) {
