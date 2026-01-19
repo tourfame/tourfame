@@ -134,16 +134,20 @@ export const adminRouter = router({
 
 重要：最多提取 50 個旅行團資訊。
 
-對於每個找到的旅行團，提取：
-- title: 旅行團標題/名稱 (必填)
-- destination: 目的地國家/城市 (必填)
-- days: 天數 (整數, 必填)
-- nights: 晚數 (整數, 必填)
-- price: 價格，只要數字 (必填)
-- highlights: 行程亮點 (字符串)
-- whatsapp: WhatsApp 聯繫號碼 (字符串)
-- phone: 電話聯繫號碼 (字符串)
-- pdfUrl: PDF 鏈結 (字符串, 如果文字中有提到)
+對於每個找到的旅行團，提取以下資訊：
+
+必填欄位：
+- title: 旅行團標題/名稱
+- destination: 目的地國家/城市
+- price: 價格（只要數字，例如 31998）
+
+可選欄位（如果文字中有提到則填寫，沒有則留空字符串 ""）：
+- days: 天數（整數）
+- nights: 晚數（整數）
+- highlights: 行程亮點
+- whatsapp: WhatsApp 聯繫號碼
+- phone: 電話聯繫號碼
+- pdfUrl: PDF 鏈結
 
 返回 JSON 數組。如果沒有找到旅行團，返回空數組。`,
             },
@@ -175,7 +179,7 @@ export const adminRouter = router({
                         phone: { type: "string" },
                         pdfUrl: { type: "string" },
                       },
-                      required: ["title", "destination", "days", "nights", "price", "highlights", "whatsapp", "phone", "pdfUrl"],
+                      required: ["title", "destination", "price"],
                       additionalProperties: false,
                     },
                   },
