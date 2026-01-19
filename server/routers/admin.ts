@@ -91,17 +91,11 @@ export const adminRouter = router({
       return { success: true, jobId: (result as any).insertId || 0 };
     }),
 
-  // Batch create scrape jobs (without executing)
+  // 從文字提取旅行團資訊
   batchCreateScrapeJobs: adminProcedure
     .input(
       z.object({
-        urls: z.array(
-          z.string()
-            .min(1)
-            .refine((url) => url.startsWith('http://') || url.startsWith('https://'), {
-              message: 'URL 必須以 http:// 或 https:// 開頭',
-            })
-        ).max(100),
+        textContent: z.string().min(1),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -117,19 +111,103 @@ export const adminRouter = router({
         });
       }
 
-      const jobIds: number[] = [];
+      // 創建一個任務來記錄這次提取
+      const result = await createScrapeJob({
+        name: `文字提取 - ${input.textContent.substring(0, 30)}...`,
+        url: "text://input",
+        agencyId: defaultAgency.id,
+        createdBy: ctx.user.id,
+      });
       
-      for (const url of input.urls) {
-        const result = await createScrapeJob({
-          name: `爬蟲任務 - ${url.substring(0, 50)}`,
-          url,
-          agencyId: defaultAgency.id,
-          createdBy: ctx.user.id,
-        });
-        jobIds.push((result as any).insertId || 0);
-      }
+      const jobId = (result as any).insertId || 0;
 
-      return { success: true, jobIds, count: jobIds.length };
+      // 使用 LLM 從文字中提取旅行團資訊
+      try {
+        await updateScrapeJob(jobId, { status: "processing" });
+        
+        const llmResponse = await invokeLLM({
+          max_tokens: 16000,
+          messages: [
+            {
+              role: "system",
+              content: `你是一個旅行團資訊提取助手。從用戶提供的文字中提取旅行團資訊並返回結構化 JSON 數據。
+
+對於每個找到的旅行團，提取：
+- title: 旅行團標題/名稱 (必填)
+- destination: 目的地國家/城市 (必填)
+- days: 天數 (整數, 必填)
+- nights: 晚數 (整數, 必填)
+- price: 價格，只要數字 (必填)
+- highlights: 行程亮點 (字符串)
+- whatsapp: WhatsApp 聯繫號碼 (字符串)
+- phone: 電話聯繫號碼 (字符串)
+- pdfUrl: PDF 鏈結 (字符串, 如果文字中有提到)
+
+返回 JSON 數組。如果沒有找到旅行團，返回空數組。`,
+            },
+            {
+              role: "user",
+              content: `從以下文字中提取旅行團資訊：\n\n${input.textContent}`,
+            },
+          ],
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "tour_extraction",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  tours: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        destination: { type: "string" },
+                        days: { type: "integer" },
+                        nights: { type: "integer" },
+                        price: { type: "number" },
+                        highlights: { type: "string" },
+                        whatsapp: { type: "string" },
+                        phone: { type: "string" },
+                        pdfUrl: { type: "string" },
+                      },
+                      required: ["title", "destination", "days", "nights", "price", "highlights", "whatsapp", "phone", "pdfUrl"],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+                required: ["tours"],
+                additionalProperties: false,
+              },
+            },
+          },
+        });
+
+        const messageContent = llmResponse.choices[0]?.message?.content;
+        const responseContent = typeof messageContent === 'string' ? messageContent : "{}";
+        const parsedResult = JSON.parse(responseContent);
+        const tours = parsedResult.tours || [];
+
+        // 更新任務狀態和結果
+        await updateScrapeJob(jobId, {
+          status: "completed",
+          rawData: JSON.stringify(tours),
+          toursFound: tours.length,
+        });
+
+        return { success: true, jobIds: [jobId], count: 1, tours };
+      } catch (error: any) {
+        await updateScrapeJob(jobId, {
+          status: "failed",
+          errorMessage: error.message,
+        });
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `提取失敗: ${error.message}`,
+        });
+      }
     }),
 
   // Get all scrape jobs

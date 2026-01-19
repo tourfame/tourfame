@@ -723,28 +723,12 @@ export default function Admin() {
 
   const handleCreateJob = async () => {
     if (!url.trim()) {
-      toast.error("請輸入網站URL");
+      toast.error("請輸入旅行團文字資訊");
       return;
     }
 
-    // 解析 URL（支持換行、空格、逗號分隔）
-    const urls = url
-      .split(/[\n\s,]+/)  // 支持換行、空格、逗號分隔
-      .map(u => u.trim())
-      .filter(u => u.length > 0 && u.startsWith('http'));
-
-    if (urls.length === 0) {
-      toast.error("請輸入有效的 URL");
-      return;
-    }
-
-    if (urls.length > 100) {
-      toast.error("最多只能輸入 100 個 URL");
-      return;
-    }
-
-    // 批量創建任務（不執行抓取）
-    batchCreateMutation.mutate({ urls });
+    // 直接將文字內容傳送到後端提取
+    batchCreateMutation.mutate({ textContent: url });
   };
 
   const handleExecute = (jobId: number) => {
@@ -999,21 +983,32 @@ export default function Admin() {
         {/* Create Scrape Job */}
         <Card>
           <CardHeader>
-            <CardTitle>新增爬蟲任務</CardTitle>
+            <CardTitle>新增旅行團資料</CardTitle>
             <CardDescription>
-              輸入旅行社網站URL，系統將自動抓取旅行團資訊
+              貼上旅行團文字資訊，系統將自動提取旅行團資料
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
               <div>
-                <Label htmlFor="url">網站URL（支持換行、空格、逗號分隔，最多 100 個）</Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="url">旅行團文字資訊</Label>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setUrl('')}
+                    disabled={!url.trim()}
+                    className="text-xs"
+                  >
+                    清除文字
+                  </Button>
+                </div>
                 <textarea
                   id="url"
-                  placeholder="https://example.com/tour1.pdf https://example.com/tour2.pdf&#10;https://example.com/tour3.pdf, https://example.com/tour4.pdf"
+                  placeholder="貼上旅行團資訊，例如：&#10;&#10;目的地：埃及&#10;題目：埃及 探索法老迷城、尼羅河兩岸文明&#10;團費：HKD 31,998 + (優惠 HKD 30,998 +)&#10;PDF 鏈結：https://www.jetour.com.hk/storage/app/media/pdf/sp-med25-022-1229-kgt.pdf"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  className="mt-2 w-full min-h-[200px] px-3 py-2 border border-input rounded-md bg-background text-sm"
+                  className="w-full min-h-[200px] px-3 py-2 border border-input rounded-md bg-background text-sm"
                   rows={10}
                 />
               </div>
@@ -1031,7 +1026,7 @@ export default function Admin() {
                 ) : (
                   <>
                     <Plus className="h-4 w-4 mr-2" />
-                    批量創建任務
+                    提取旅行團資料
                   </>
                 )}
               </Button>
