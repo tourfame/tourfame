@@ -132,6 +132,8 @@ export const adminRouter = router({
               role: "system",
               content: `你是一個旅行團資訊提取助手。從用戶提供的文字中提取旅行團資訊並返回結構化 JSON 數據。
 
+重要：最多提取 50 個旅行團資訊。
+
 對於每個找到的旅行團，提取：
 - title: 旅行團標題/名稱 (必填)
 - destination: 目的地國家/城市 (必填)
@@ -250,6 +252,19 @@ export const adminRouter = router({
         let content: string;
         let sourceType: string;
         let sourceUrl: string | null = null;
+
+        // 檢查是否是文字輸入任務（已經在 batchCreateScrapeJobs 中處理完成）
+        if (job.url === "text://input") {
+          // 文字輸入任務已經在創建時處理完成，直接返回結果
+          const rawData = job.rawData ? JSON.parse(job.rawData) : [];
+          return {
+            success: true,
+            jobId: input.jobId,
+            tours: rawData,
+            toursFound: rawData.length,
+            sourceType: "text_input",
+          };
+        }
 
         // Check if URL is a PDF file or a listing page
         const { isPDFUrl, extractTextFromPDF } = await import("../pdfParser");

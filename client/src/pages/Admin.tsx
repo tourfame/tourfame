@@ -992,7 +992,7 @@ export default function Admin() {
             <div className="space-y-6">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="url">旅行團文字資訊</Label>
+                  <Label htmlFor="url">旅行團文字資訊（最多提取 50 個旅行團）</Label>
                   <Button
                     variant="outline"
                     size="sm"
