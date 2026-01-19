@@ -228,12 +228,14 @@ export default function AdsManagement() {
               <Label>廣告位置 *</Label>
               <Select
                 value={placement}
-                onValueChange={(value: any) => setPlacement(value)}
+                onValueChange={(value: "home_top" | "recommendations_top" | "favorites_top" | "search_top") => {
+                  setPlacement(value);
+                }}
               >
-                <SelectTrigger>
-                  <SelectValue />
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="選擇廣告位置" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent position="popper" sideOffset={4}>
                   <SelectItem value="home_top">首頁頂部</SelectItem>
                   <SelectItem value="recommendations_top">為你推薦頂部</SelectItem>
                   <SelectItem value="favorites_top">我的收藏頂部</SelectItem>
@@ -248,10 +250,17 @@ export default function AdsManagement() {
               <Input
                 id="durationDays"
                 type="number"
-                min="1"
-                max="365"
-                value={durationDays}
-                onChange={(e) => setDurationDays(parseInt(e.target.value) || 7)}
+                min={1}
+                max={365}
+                value={durationDays.toString()}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value);
+                  if (!isNaN(val) && val >= 1 && val <= 365) {
+                    setDurationDays(val);
+                  } else if (e.target.value === "") {
+                    setDurationDays(1);
+                  }
+                }}
               />
               <span className="text-xs text-muted-foreground">
                 廣告將從今天開始顯示 {durationDays} 天
