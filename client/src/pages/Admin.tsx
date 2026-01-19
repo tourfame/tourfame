@@ -982,17 +982,6 @@ export default function Admin() {
             管理會員
           </button>
           <button
-            onClick={() => setActiveTab("images")}
-            className={`px-4 py-2 font-medium transition-colors ${
-              activeTab === "images"
-                ? "text-primary border-b-2 border-primary"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            旅行團圖片
-          </button>
-
-          <button
             onClick={() => setActiveTab("ads")}
             className={`px-4 py-2 font-medium transition-colors ${
               activeTab === "ads"
@@ -1853,10 +1842,7 @@ export default function Admin() {
           </Card>
         )}
 
-        {/* Tour Images Tab */}
-        {activeTab === "images" && (
-          <ImageCategoriesTab />
-        )}
+
 
         {/* Ads Management Tab */}
         {activeTab === "ads" && (
@@ -2295,7 +2281,7 @@ export default function Admin() {
                             {tour.destination}
                             {tour.days && tour.days > 0 && ` · ${tour.days}日`}
                             {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
-                            {' ·'} 
+                            {((tour.days && tour.days > 0) || (tour.nights && tour.nights > 0)) && ' · '}
                             {tour.price && tour.price > 0 ? (
                               <span>HK${tour.price}</span>
                             ) : (
