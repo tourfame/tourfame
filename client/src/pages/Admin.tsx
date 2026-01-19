@@ -133,7 +133,12 @@ function ToursManagement() {
                     <TableCell className="max-w-xs truncate">{tour.title}</TableCell>
                     <TableCell>{tour.destination}</TableCell>
                     <TableCell>{tour.agencyName}</TableCell>
-                    <TableCell>{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? `${tour.days || '-'}日${tour.nights || '-'}夜` : '-'}</TableCell>
+                    <TableCell>
+                      {tour.days && tour.days > 0 && `${tour.days}日`}
+                      {tour.days && tour.days > 0 && tour.nights && tour.nights > 0 && ' '}
+                      {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
+                      {(!tour.days || tour.days === 0) && (!tour.nights || tour.nights === 0) && '-'}
+                    </TableCell>
                     <TableCell>HK${tour.price}</TableCell>
                     <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>
                     <TableCell>
@@ -1068,8 +1073,8 @@ export default function Admin() {
           </CardContent>
         </Card>
 
-        {/* Scrape Jobs List */}
-        <Card>
+        {/* Scrape Jobs List - Hidden for simplified workflow */}
+        {false && <Card>
           <CardHeader>
             <CardTitle>爬蟲任務列表</CardTitle>
             <CardDescription>查看所有爬蟲任務的狀態</CardDescription>
@@ -1619,7 +1624,7 @@ export default function Admin() {
               </Table>
             )}
           </CardContent>
-        </Card>
+        </Card>}
           </>
         )}
 
@@ -2287,7 +2292,10 @@ export default function Admin() {
                         <>
                           <CardTitle>{tour.title}</CardTitle>
                           <CardDescription>
-                            {tour.destination}{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? ` · ${tour.days > 0 ? tour.days : '-'}日${tour.nights > 0 ? tour.nights : '-'}夜` : ''} · 
+                            {tour.destination}
+                            {tour.days && tour.days > 0 && ` · ${tour.days}日`}
+                            {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
+                            {' ·'} 
                             {tour.price && tour.price > 0 ? (
                               <span>HK${tour.price}</span>
                             ) : (
