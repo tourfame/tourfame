@@ -1649,9 +1649,20 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
           const result: any = await db.insert(agencies).values({
             name: targetAgencyName,
           });
-          agencyId = Number(result.insertId);
+          // result 是數組，使用 result[0].insertId
+          agencyId = Number(result[0].insertId);
+          console.log(`[importExtractedTours] Created new agency "${targetAgencyName}" with ID: ${agencyId}`);
         } else {
           agencyId = targetAgency[0].id;
+          console.log(`[importExtractedTours] Using existing agency "${targetAgencyName}" with ID: ${agencyId}`);
+        }
+        
+        // 確認 agencyId 有效
+        if (!agencyId || isNaN(agencyId)) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: `無效的旅行社 ID: ${agencyId}`,
+          });
         }
         
         // 導入旅行團

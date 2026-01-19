@@ -2484,12 +2484,12 @@ export default function Admin() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    {tour.days && (
+                    {tour.days && tour.days > 0 && (
                       <div>
                         <span className="font-semibold">天數：</span> {tour.days} 天
                       </div>
                     )}
-                    {tour.nights && (
+                    {tour.nights && tour.nights > 0 && (
                       <div>
                         <span className="font-semibold">夜數：</span> {tour.nights} 夜
                       </div>
