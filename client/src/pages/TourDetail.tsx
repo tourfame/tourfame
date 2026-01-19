@@ -220,7 +220,7 @@ export default function TourDetail() {
         {/* Hero Image */}
         <div className="relative h-[400px] bg-cover bg-center"
           style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=2000')`,
+            backgroundImage: `url('/travel-background.png')`,
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />

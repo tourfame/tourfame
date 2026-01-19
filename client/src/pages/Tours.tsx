@@ -73,15 +73,23 @@ export default function Tours() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       
-      <main className="flex-1 bg-secondary/30">
-        <div className="container py-8">
-          {/* Page Header */}
-          <div className="mb-8">
-            <h1 className="mb-2">搜尋旅行團</h1>
-            <p className="text-muted-foreground">
+      <main className="flex-1">
+        {/* Hero Section with Background */}
+        <div className="relative h-[300px] bg-cover bg-center mb-8"
+          style={{
+            backgroundImage: `url('/travel-background.png')`,
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 to-black/70" />
+          <div className="relative container h-full flex flex-col justify-center">
+            <h1 className="text-white mb-2">搜尋旅行團</h1>
+            <p className="text-white/90">
               找到最適合您的旅程，比較價格和評價
             </p>
           </div>
+        </div>
+        
+        <div className="container pb-8">
 
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             {/* Filters Sidebar */}
