@@ -1,0 +1,35 @@
+{
+  "query": "SELECT * FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute SELECT * FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "283839",
+      "hash": "7bb4b75cfc478fdf4b10629f977ce97a5b575f4922c528a84eeb66d1ab138be7",
+      "created_at": "1768047352403"
+    },
+    {
+      "id": "283838",
+      "hash": "5dc9224c8d42864376e2d286442dc7281824e6e89f682a0f087b96972f7463a0",
+      "created_at": "1768046798851"
+    },
+    {
+      "id": "253839",
+      "hash": "91cc7b85bf07b1986e3ca2c284d03d50829eae75506afac3151f8d36c0d99bb0",
+      "created_at": "1768042941852"
+    },
+    {
+      "id": "253838",
+      "hash": "aaa05a1313c66459c58bf548968a3a20c0e1ef6ea38be3045af88980d2231c47",
+      "created_at": "1768039454346"
+    },
+    {
+      "id": "223839",
+      "hash": "a4eb95e318a3b3cad66aae0ac72061c0a7251b3265f5209e429ef33c8e3c2b7c",
+      "created_at": "1768021553293"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\thash\tcreated_at\n283839\t7bb4b75cfc478fdf4b10629f977ce97a5b575f4922c528a84eeb66d1ab138be7\t1768047352403\n283838\t5dc9224c8d42864376e2d286442dc7281824e6e89f682a0f087b96972f7463a0\t1768046798851\n253839\t91cc7b85bf07b1986e3ca2c284d03d50829eae75506afac3151f8d36c0d99bb0\t1768042941852\n253838\taaa05a1313c66459c58bf548968a3a20c0e1ef6ea38be3045af88980d2231c47\t1768039454346\n223839\ta4eb95e318a3b3cad66aae0ac72061c0a7251b3265f5209e429ef33c8e3c2b7c\t1768021553293\n",
+  "stderr": "",
+  "execution_time_ms": 1535
+}

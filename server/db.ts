@@ -1,7 +1,7 @@
 import { eq, desc, asc, and, gte, lte, like, or, inArray, sql, not } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "../drizzle/schema";
-import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory } from "../drizzle/schema";
+import { users, tours, agencies, scrapeJobs, tourRatings, tourComments, reviews, favorites, viewHistory, advertisements, adTracking } from "../drizzle/schema";
 import bcrypt from "bcryptjs";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1472,4 +1472,208 @@ export async function deleteImageCategory(id: number) {
   const { tourImageCategories } = await import("../drizzle/schema");
   
   await db.delete(tourImageCategories).where(eq(tourImageCategories.id, id));
+}
+
+// ==================== Advertisement Management ====================
+
+/**
+ * 創建廣告（將旅行團或旅行社設為推薦）
+ */
+export async function createAdvertisement(data: {
+  type: "tour" | "agency";
+  tourId?: number;
+  agencyId?: number;
+  placement: "home_featured" | "search_top" | "sidebar";
+  startDate: Date;
+  endDate: Date;
+  priority?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(advertisements).values({
+    type: data.type,
+    tourId: data.tourId || null,
+    agencyId: data.agencyId || null,
+    placement: data.placement,
+    startDate: data.startDate,
+    endDate: data.endDate,
+    priority: data.priority || 0,
+    status: "active",
+  });
+
+  return result;
+}
+
+/**
+ * 獲取活躍的廣告（按位置和優先級）
+ */
+export async function getActiveAdvertisements(placement: "home_featured" | "search_top" | "sidebar", limit: number = 5) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const now = new Date();
+  
+  const results = await db
+    .select()
+    .from(advertisements)
+    .where(
+      and(
+        eq(advertisements.placement, placement),
+        eq(advertisements.status, "active"),
+        lte(advertisements.startDate, now),
+        gte(advertisements.endDate, now)
+      )
+    )
+    .orderBy(desc(advertisements.priority), desc(advertisements.createdAt))
+    .limit(limit);
+
+  return results;
+}
+
+/**
+ * 獲取推薦的旅行團（用於搜尋結果頂部）
+ */
+export async function getFeaturedTourAds(limit: number = 3) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const now = new Date();
+  
+  const results = await db
+    .select({
+      ad: advertisements,
+      tour: tours,
+      agency: agencies,
+    })
+    .from(advertisements)
+    .innerJoin(tours, eq(advertisements.tourId, tours.id))
+    .innerJoin(agencies, eq(tours.agencyId, agencies.id))
+    .where(
+      and(
+        eq(advertisements.type, "tour"),
+        eq(advertisements.placement, "search_top"),
+        eq(advertisements.status, "active"),
+        lte(advertisements.startDate, now),
+        gte(advertisements.endDate, now),
+        eq(tours.isPublished, true)
+      )
+    )
+    .orderBy(desc(advertisements.priority), desc(advertisements.createdAt))
+    .limit(limit);
+
+  return results;
+}
+
+/**
+ * 獲取精選旅行社（用於首頁）
+ */
+export async function getFeaturedAgencyAds(limit: number = 6) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const now = new Date();
+  
+  const results = await db
+    .select({
+      ad: advertisements,
+      agency: agencies,
+    })
+    .from(advertisements)
+    .innerJoin(agencies, eq(advertisements.agencyId, agencies.id))
+    .where(
+      and(
+        eq(advertisements.type, "agency"),
+        eq(advertisements.placement, "home_featured"),
+        eq(advertisements.status, "active"),
+        lte(advertisements.startDate, now),
+        gte(advertisements.endDate, now)
+      )
+    )
+    .orderBy(desc(advertisements.priority), desc(advertisements.createdAt))
+    .limit(limit);
+
+  return results;
+}
+
+/**
+ * 刪除廣告
+ */
+export async function deleteAdvertisement(adId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(advertisements).where(eq(advertisements.id, adId));
+}
+
+/**
+ * 記錄廣告點擊
+ */
+export async function trackAdClick(data: {
+  advertisementId: number;
+  userId?: number;
+  sessionId?: string;
+  ipAddress?: string;
+  userAgent?: string;
+  referrer?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(adTracking).values({
+    advertisementId: data.advertisementId,
+    eventType: "click",
+    userId: data.userId || null,
+    sessionId: data.sessionId || null,
+    ipAddress: data.ipAddress || null,
+    userAgent: data.userAgent || null,
+    referrer: data.referrer || null,
+  });
+}
+
+/**
+ * 記錄廣告曝光
+ */
+export async function trackAdImpression(data: {
+  advertisementId: number;
+  userId?: number;
+  sessionId?: string;
+  ipAddress?: string;
+  userAgent?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(adTracking).values({
+    advertisementId: data.advertisementId,
+    eventType: "impression",
+    userId: data.userId || null,
+    sessionId: data.sessionId || null,
+    ipAddress: data.ipAddress || null,
+    userAgent: data.userAgent || null,
+    referrer: null,
+  });
+}
+
+/**
+ * 獲取廣告統計數據
+ */
+export async function getAdStatistics(adId: number) {
+  const db = await getDb();
+  if (!db) return { impressions: 0, clicks: 0, ctr: 0 };
+
+  const stats = await db
+    .select({
+      eventType: adTracking.eventType,
+      count: sql<number>`COUNT(*)`,
+    })
+    .from(adTracking)
+    .where(eq(adTracking.advertisementId, adId))
+    .groupBy(adTracking.eventType);
+
+  const impressions = stats.find((s) => s.eventType === "impression")?.count || 0;
+  const clicks = stats.find((s) => s.eventType === "click")?.count || 0;
+  const ctr = impressions > 0 ? (clicks / impressions) * 100 : 0;
+
+  return { impressions, clicks, ctr };
 }

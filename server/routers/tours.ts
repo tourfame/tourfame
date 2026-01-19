@@ -409,4 +409,40 @@ export const toursRouter = router({
       }
       return await getRecommendations(ctx.user.id, input.limit);
     }),
+
+  // ==================== Advertisement ====================
+
+  /**
+   * 獲取推薦旅行團（搜尋結果頂部）
+   */
+  getFeaturedTourAds: publicProcedure
+    .input(z.object({ limit: z.number().min(1).max(10).optional().default(3) }))
+    .query(async ({ input }) => {
+      const { getFeaturedTourAds } = await import("../db");
+      return await getFeaturedTourAds(input.limit);
+    }),
+
+  /**
+   * 獲取精選旅行社（首頁）
+   */
+  getFeaturedAgencyAds: publicProcedure
+    .input(z.object({ limit: z.number().min(1).max(10).optional().default(6) }))
+    .query(async ({ input }) => {
+      const { getFeaturedAgencyAds } = await import("../db");
+      return await getFeaturedAgencyAds(input.limit);
+    }),
+
+  /**
+   * 記錄廣告點擊
+   */
+  trackAdClick: publicProcedure
+    .input(z.object({ advertisementId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const { trackAdClick } = await import("../db");
+      await trackAdClick({
+        advertisementId: input.advertisementId,
+        userId: ctx.user?.id,
+      });
+      return { success: true };
+    }),
 });

@@ -1363,4 +1363,61 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         message: "旅行團已成功創建",
       };
     }),
+
+  // ==================== Advertisement Management ====================
+
+  /**
+   * 創建廣告（將旅行團或旅行社設為推薦）
+   */
+  createAdvertisement: adminProcedure
+    .input(
+      z.object({
+        type: z.enum(["tour", "agency"]),
+        tourId: z.number().optional(),
+        agencyId: z.number().optional(),
+        placement: z.enum(["home_featured", "search_top", "sidebar"]),
+        durationDays: z.number().default(30), // 廣告持續天數
+        priority: z.number().default(0),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { createAdvertisement } = await import("../db");
+
+      const startDate = new Date();
+      const endDate = new Date();
+      endDate.setDate(endDate.getDate() + input.durationDays);
+
+      await createAdvertisement({
+        type: input.type,
+        tourId: input.tourId,
+        agencyId: input.agencyId,
+        placement: input.placement,
+        startDate,
+        endDate,
+        priority: input.priority,
+      });
+
+      return { success: true, message: "廣告已創建" };
+    }),
+
+  /**
+   * 刪除廣告
+   */
+  deleteAdvertisement: adminProcedure
+    .input(z.object({ adId: z.number() }))
+    .mutation(async ({ input }) => {
+      const { deleteAdvertisement } = await import("../db");
+      await deleteAdvertisement(input.adId);
+      return { success: true, message: "廣告已刪除" };
+    }),
+
+  /**
+   * 獲取廣告統計數據
+   */
+  getAdStatistics: adminProcedure
+    .input(z.object({ adId: z.number() }))
+    .query(async ({ input }) => {
+      const { getAdStatistics } = await import("../db");
+      return await getAdStatistics(input.adId);
+    }),
 });

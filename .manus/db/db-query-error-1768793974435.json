@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM __drizzle_migrations WHERE hash = (SELECT hash FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1) AND created_at > '2025-01-19 06:00:00';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2r9cXGJzEtSpoPi.bd91b9733de6 --database 34rGkrqdufx3iaKMjm7fFo --execute DELETE FROM __drizzle_migrations WHERE hash = (SELECT hash FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1) AND created_at > '2025-01-19 06:00:00';",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1292 (22007) at line 1: Truncated incorrect INTEGER value: '2025-01-19 06:00:00'"
+  ]
+}

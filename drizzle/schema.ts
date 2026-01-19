@@ -377,3 +377,53 @@ export const tourImageCategories = mysqlTable("tour_image_categories", {
 
 export type TourImageCategory = typeof tourImageCategories.$inferSelect;
 export type InsertTourImageCategory = typeof tourImageCategories.$inferInsert;
+
+/**
+ * 廣告設置表 - 管理付費推薦的旅行團和旅行社
+ */
+export const advertisements = mysqlTable("advertisements", {
+  id: int("id").autoincrement().primaryKey(),
+  type: mysqlEnum("type", ["tour", "agency"]).notNull(), // 廣告類型：旅行團或旅行社
+  tourId: int("tourId").references(() => tours.id, { onDelete: "cascade" }), // 如果是旅行團廣告
+  agencyId: int("agencyId").references(() => agencies.id, { onDelete: "cascade" }), // 如果是旅行社廣告
+  placement: mysqlEnum("placement", ["home_featured", "search_top", "sidebar"]).notNull(), // 廣告位置
+  startDate: timestamp("startDate").notNull(), // 廣告開始日期
+  endDate: timestamp("endDate").notNull(), // 廣告結束日期
+  priority: int("priority").default(0).notNull(), // 優先級（數字越大越優先）
+  budget: decimal("budget", { precision: 10, scale: 2 }), // 預算
+  costPerClick: decimal("costPerClick", { precision: 10, scale: 2 }), // 每次點擊成本
+  costPerImpression: decimal("costPerImpression", { precision: 10, scale: 2 }), // 每千次曝光成本
+  status: mysqlEnum("status", ["active", "paused", "ended"]).default("active").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  tourIdx: index("tour_idx").on(table.tourId),
+  agencyIdx: index("agency_idx").on(table.agencyId),
+  placementIdx: index("placement_idx").on(table.placement),
+  statusIdx: index("status_idx").on(table.status),
+}));
+
+export type Advertisement = typeof advertisements.$inferSelect;
+export type InsertAdvertisement = typeof advertisements.$inferInsert;
+
+/**
+ * 廣告追蹤表 - 記錄廣告的曝光和點擊
+ */
+export const adTracking = mysqlTable("ad_tracking", {
+  id: int("id").autoincrement().primaryKey(),
+  advertisementId: int("advertisementId").notNull().references(() => advertisements.id, { onDelete: "cascade" }),
+  eventType: mysqlEnum("eventType", ["impression", "click"]).notNull(), // 事件類型：曝光或點擊
+  userId: int("userId").references(() => users.id, { onDelete: "set null" }), // 用戶ID（如果已登入）
+  sessionId: varchar("sessionId", { length: 255 }), // Session ID
+  ipAddress: varchar("ipAddress", { length: 45 }), // IP地址
+  userAgent: text("userAgent"), // User Agent
+  referrer: text("referrer"), // 來源頁面
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => ({
+  adIdx: index("ad_idx").on(table.advertisementId),
+  eventTypeIdx: index("event_type_idx").on(table.eventType),
+  createdAtIdx: index("created_at_idx").on(table.createdAt),
+}));
+
+export type AdTracking = typeof adTracking.$inferSelect;
+export type InsertAdTracking = typeof adTracking.$inferInsert;
