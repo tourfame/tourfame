@@ -195,12 +195,15 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
 
         {/* Tour Details */}
         <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-          <div className="flex items-center gap-1">
-            <Calendar className="h-4 w-4" />
-            <span>
-              {tour.days}日{tour.nights}夜
-            </span>
-          </div>
+          {(tour.days > 0 || tour.nights > 0) && (
+            <div className="flex items-center gap-1">
+              <Calendar className="h-4 w-4" />
+              <span>
+                {tour.days > 0 && `${tour.days}日`}
+                {tour.nights > 0 && `${tour.nights}夜`}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Rating Display */}

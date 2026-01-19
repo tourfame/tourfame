@@ -241,10 +241,15 @@ export default function TourDetail() {
                   <MapPin className="h-5 w-5" />
                   <span>{tour.destination}</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Clock className="h-5 w-5" />
-                  <span>{tour.days}日{tour.nights}夜</span>
-                </div>
+                {(tour.days > 0 || tour.nights > 0) && (
+                  <div className="flex items-center gap-1">
+                    <Clock className="h-5 w-5" />
+                    <span>
+                      {tour.days > 0 && `${tour.days}日`}
+                      {tour.nights > 0 && `${tour.nights}夜`}
+                    </span>
+                  </div>
+                )}
                 {tour.rating && parseFloat(tour.rating) > 0 && (
                   <div className="flex items-center gap-1">
                     <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
