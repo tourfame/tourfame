@@ -2277,16 +2277,42 @@ export default function Admin() {
                       ) : (
                         <>
                           <CardTitle>{tour.title}</CardTitle>
-                          <CardDescription>
-                            {tour.destination}
-                            {tour.days && tour.days > 0 && ` · ${tour.days}日`}
-                            {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
-                            {((tour.days && tour.days > 0) || (tour.nights && tour.nights > 0)) && ' · '}
-                            {tour.price && tour.price > 0 ? (
-                              <span>HK${tour.price}</span>
-                            ) : (
-                              <span className="text-red-500 font-medium">⚠️ 請設定價格</span>
-                            )}
+                          <CardDescription className="space-y-1">
+                            <div>
+                              目的地：{tour.destination}
+                            </div>
+                            {(() => {
+                              const selectedJob = jobs?.find(j => j.id === selectedJobId);
+                              const agencyId = scrapedTourEdits[index]?.agencyId || selectedJob?.agencyId;
+                              const agency = agencies?.find(a => a.id === agencyId);
+                              
+                              return (
+                                <>
+                                  {agency?.whatsapp && (
+                                    <div className="flex items-center gap-1 text-xs">
+                                      <MessageCircle className="h-3 w-3" />
+                                      <span>WhatsApp：{agency.whatsapp}</span>
+                                    </div>
+                                  )}
+                                  {agency?.phone && (
+                                    <div className="flex items-center gap-1 text-xs">
+                                      <Phone className="h-3 w-3" />
+                                      <span>電話：{agency.phone}</span>
+                                    </div>
+                                  )}
+                                </>
+                              );
+                            })()}
+                            <div>
+                              {tour.days && tour.days > 0 && `${tour.days}日`}
+                              {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
+                              {((tour.days && tour.days > 0) || (tour.nights && tour.nights > 0)) && ' · '}
+                              {tour.price && tour.price > 0 ? (
+                                <span>HK${tour.price}</span>
+                              ) : (
+                                <span className="text-red-500 font-medium">⚠️ 請設定價格</span>
+                              )}
+                            </div>
                           </CardDescription>
                         </>
                       )}
