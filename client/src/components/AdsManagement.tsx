@@ -10,7 +10,7 @@ import { Loader2, Plus, Trash2, Upload, X } from "lucide-react";
 export default function AdsManagement() {
   const [adType, setAdType] = useState<"tour" | "agency">("tour");
   const [selectedId, setSelectedId] = useState<string>("");
-  const [placement, setPlacement] = useState<"home_featured" | "search_top">("search_top");
+  const [placement, setPlacement] = useState<"home_top" | "recommendations_top" | "favorites_top" | "search_top">("home_top");
   const [durationDays, setDurationDays] = useState<string>("30");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [linkUrl, setLinkUrl] = useState<string>("");
@@ -186,8 +186,10 @@ export default function AdsManagement() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="home_top">首頁頂部</SelectItem>
+              <SelectItem value="recommendations_top">為你推薦頂部</SelectItem>
+              <SelectItem value="favorites_top">我的收藏頂部</SelectItem>
               <SelectItem value="search_top">搜尋結果頂部</SelectItem>
-              <SelectItem value="home_featured">首頁精選</SelectItem>
             </SelectContent>
           </Select>
         </div>

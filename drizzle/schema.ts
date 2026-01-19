@@ -386,7 +386,7 @@ export const advertisements = mysqlTable("advertisements", {
   type: mysqlEnum("type", ["tour", "agency"]).notNull(), // 廣告類型：旅行團或旅行社
   tourId: int("tourId").references(() => tours.id, { onDelete: "cascade" }), // 如果是旅行團廣告
   agencyId: int("agencyId").references(() => agencies.id, { onDelete: "cascade" }), // 如果是旅行社廣告
-  placement: mysqlEnum("placement", ["home_featured", "search_top", "sidebar"]).notNull(), // 廣告位置
+  placement: mysqlEnum("placement", ["home_top", "recommendations_top", "favorites_top", "search_top"]).notNull(), // 廣告位置
   startDate: timestamp("startDate").notNull(), // 廣告開始日期
   endDate: timestamp("endDate").notNull(), // 廣告結束日期
   priority: int("priority").default(0).notNull(), // 優先級（數字越大越優先）

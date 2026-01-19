@@ -1461,7 +1461,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         type: z.enum(["tour", "agency"]),
         tourId: z.number().optional(),
         agencyId: z.number().optional(),
-        placement: z.enum(["home_featured", "search_top", "sidebar"]),
+        placement: z.enum(["home_top", "recommendations_top", "favorites_top", "search_top"]),
         durationDays: z.number().default(30), // 廣告持續天數
         priority: z.number().default(0),
         imageUrl: z.string().optional(), // 廣告圖片 URL
@@ -1517,7 +1517,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
   getActiveAdvertisements: adminProcedure
     .query(async () => {
       const { getActiveAdvertisements, getAdStatistics } = await import("../db");
-      const ads = await getActiveAdvertisements("home_featured", 100);
+      const ads = await getActiveAdvertisements("home_top", 100);
       const searchAds = await getActiveAdvertisements("search_top", 100);
       const allAds = [...ads, ...searchAds];
       

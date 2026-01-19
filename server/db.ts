@@ -1491,7 +1491,7 @@ export async function createAdvertisement(data: {
   type: "tour" | "agency";
   tourId?: number;
   agencyId?: number;
-  placement: "home_featured" | "search_top" | "sidebar";
+  placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top";
   startDate: Date;
   endDate: Date;
   priority?: number;
@@ -1520,7 +1520,7 @@ export async function createAdvertisement(data: {
 /**
  * 獲取活躍的廣告（按位置和優先級）
  */
-export async function getActiveAdvertisements(placement: "home_featured" | "search_top" | "sidebar", limit: number = 5) {
+export async function getActiveAdvertisements(placement: "home_top" | "recommendations_top" | "favorites_top" | "search_top", limit: number = 5) {
   const db = await getDb();
   if (!db) return [];
 
@@ -1596,7 +1596,7 @@ export async function getFeaturedAgencyAds(limit: number = 6) {
     .where(
       and(
         eq(advertisements.type, "agency"),
-        eq(advertisements.placement, "home_featured"),
+        eq(advertisements.placement, "home_top"),
         eq(advertisements.status, "active"),
         lte(advertisements.startDate, now),
         gte(advertisements.endDate, now)
