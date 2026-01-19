@@ -99,23 +99,36 @@ export const adminRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      // Get default agency ID ("其他")
-      const { getAllAgencies } = await import("../db");
-      const agencies = await getAllAgencies();
-      const defaultAgency = agencies.find((a: any) => a.name === "其他");
+      // 提取文字第一行作為旅行社名稱（用於顯示）
+      const firstLine = input.textContent.split('\n')[0].trim();
       
-      if (!defaultAgency) {
+      // 查找或創建臨時旅行社用於記錄任務
+      const db = await getDb();
+      if (!db) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "找不到預設旅行社",
+          message: "無法連接數據庫",
         });
+      }
+      const { agencies } = await import("../../drizzle/schema");
+      let tempAgency = await db.select().from(agencies).limit(1);
+      
+      let tempAgencyId: number;
+      if (tempAgency.length === 0) {
+        // 如果沒有任何旅行社，創建一個臨時的
+        const result: any = await db.insert(agencies).values({
+          name: firstLine || "其他",
+        });
+        tempAgencyId = Number(result[0].insertId);
+      } else {
+        tempAgencyId = tempAgency[0].id;
       }
 
       // 創建一個任務來記錄這次提取
       const result = await createScrapeJob({
         name: `文字提取 - ${input.textContent.substring(0, 30)}...`,
         url: "text://input",
-        agencyId: defaultAgency.id,
+        agencyId: tempAgencyId,
         createdBy: ctx.user.id,
       });
       
