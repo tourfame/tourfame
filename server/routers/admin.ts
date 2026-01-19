@@ -1420,4 +1420,48 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       const { getAdStatistics } = await import("../db");
       return await getAdStatistics(input.adId);
     }),
+
+  /**
+   * 獲取所有活躍廣告及統計
+   */
+  getActiveAdvertisements: adminProcedure
+    .query(async () => {
+      const { getActiveAdvertisements, getAdStatistics } = await import("../db");
+      const ads = await getActiveAdvertisements("home_featured", 100);
+      const searchAds = await getActiveAdvertisements("search_top", 100);
+      const allAds = [...ads, ...searchAds];
+      
+      // 獲取每個廣告的統計數據
+      const adsWithStats = await Promise.all(
+        allAds.map(async (ad) => {
+          const stats = await getAdStatistics(ad.id);
+          return {
+            ...ad,
+            clicks: stats.clicks,
+            impressions: stats.impressions,
+          };
+        })
+      );
+      
+      return adsWithStats;
+    }),
+
+  /**
+   * 追蹤廣告點擊
+   */
+  trackAdClick: protectedProcedure
+    .input(z.object({ advertisementId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const { trackAdClick } = await import("../db");
+      await trackAdClick({
+        advertisementId: input.advertisementId,
+        userId: ctx.user?.id,
+        sessionId: (ctx.req as any).sessionID || undefined,
+        ipAddress: ctx.req.ip || undefined,
+        userAgent: ctx.req.headers["user-agent"] || undefined,
+        referrer: ctx.req.headers["referer"] || undefined,
+      });
+      return { success: true };
+    }),
 });
+

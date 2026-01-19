@@ -17,6 +17,11 @@ import { trpc } from "@/lib/trpc";
 export default function Home() {
   const [, setLocation] = useLocation();
   const { data: featuredAgencies } = trpc.tours.getFeaturedAgencyAds.useQuery({ limit: 6 });
+  const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
+
+  const handleAgencyAdClick = (adId: number) => {
+    trackAdClickMutation.mutate({ advertisementId: adId });
+  };
 
 
   return (
@@ -41,6 +46,7 @@ export default function Home() {
                     key={item.agency.id}
                     className="flex flex-col items-center p-4 rounded-lg border bg-card hover:shadow-lg transition-shadow cursor-pointer"
                     onClick={() => {
+                      handleAgencyAdClick(item.ad.id);
                       setLocation(`/tours?agency=${item.agency.id}`);
                       window.scrollTo(0, 0);
                     }}

@@ -15,16 +15,34 @@ export default function AdsManagement() {
 
   const { data: tours } = trpc.admin.getAllTours.useQuery({ limit: 100 });
   const { data: agencies } = trpc.tours.getAgencies.useQuery();
+  const { data: activeAds, refetch: refetchAds } = trpc.admin.getActiveAdvertisements.useQuery();
 
   const createAdMutation = trpc.admin.createAdvertisement.useMutation({
     onSuccess: () => {
       toast.success("廣告已創建");
       setSelectedId("");
+      refetchAds();
     },
     onError: (error) => {
       toast.error(`創建失敗: ${error.message}`);
     },
   });
+
+  const deleteAdMutation = trpc.admin.deleteAdvertisement.useMutation({
+    onSuccess: () => {
+      toast.success("廣告已刪除");
+      refetchAds();
+    },
+    onError: (error) => {
+      toast.error(`刪除失敗: ${error.message}`);
+    },
+  });
+
+  const handleDeleteAd = (adId: number) => {
+    if (confirm("確定要刪除這個廣告嗎？")) {
+      deleteAdMutation.mutate({ adId });
+    }
+  };
 
   const handleCreateAd = () => {
     if (!selectedId) {
@@ -125,13 +143,70 @@ export default function AdsManagement() {
         </Button>
       </div>
 
+      {/* 廣告統計儀表板 */}
+      <div className="mt-8">
+        <h3 className="text-lg font-semibold mb-4">當前廣告統計</h3>
+        {activeAds && activeAds.length > 0 ? (
+          <div className="space-y-4">
+            {activeAds.map((ad: any) => (
+              <div key={ad.id} className="p-4 border rounded-lg space-y-2">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium">
+                      {ad.type === "tour" ? `旅行團: ${ad.tourId}` : `旅行社: ${ad.agencyId}`}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      位置: {ad.placement === "search_top" ? "搜尋結果頂部" : "首頁精選"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      狀態: {ad.status === "active" ? "活躍" : ad.status === "paused" ? "暫停" : "已結束"}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      結束日期: {new Date(ad.endDate).toLocaleDateString("zh-HK")}
+                    </p>
+                  </div>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDeleteAd(ad.id)}
+                    disabled={deleteAdMutation.isPending}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-3 gap-4 pt-2 border-t">
+                  <div>
+                    <p className="text-xs text-muted-foreground">曝光次數</p>
+                    <p className="text-2xl font-bold">{ad.impressions || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">點擊次數</p>
+                    <p className="text-2xl font-bold">{ad.clicks || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">點擊率 (CTR)</p>
+                    <p className="text-2xl font-bold">
+                      {ad.impressions > 0
+                        ? ((ad.clicks / ad.impressions) * 100).toFixed(2)
+                        : "0.00"}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground">目前沒有活躍的廣告</p>
+        )}
+      </div>
+
       <div className="mt-8">
         <h3 className="text-lg font-semibold mb-4">使用說明</h3>
         <div className="space-y-2 text-sm text-muted-foreground">
           <p>• <strong>搜尋結果頂部</strong>：廣告會顯示在旅行團搜尋結果頁面的頂部，標記為「推薦」</p>
           <p>• <strong>首頁精選</strong>：廣告會顯示在網站首頁的精選區塊</p>
           <p>• 廣告到期後會自動停止顯示</p>
-          <p>• 可以在數據庫中查看廣告的點擊和曝光統計</p>
+          <p>• 點擊追蹤會自動記錄用戶點擊廣告的次數</p>
         </div>
       </div>
     </div>

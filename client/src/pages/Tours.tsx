@@ -16,6 +16,11 @@ export default function Tours() {
   
   // Fetch featured tour ads
   const { data: featuredTourAds } = trpc.tours.getFeaturedTourAds.useQuery({ limit: 3 });
+  const trackAdClickMutation = trpc.admin.trackAdClick.useMutation();
+
+  const handleTourAdClick = (adId: number) => {
+    trackAdClickMutation.mutate({ advertisementId: adId });
+  };
   
   // Filter states
   // Support both 'q' (from hero search) and 'destination' (from filters)
@@ -213,7 +218,9 @@ export default function Tours() {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 p-4 bg-primary/5 rounded-lg border-2 border-primary/20">
                         {featuredTourAds.map((item: any) => (
-                          <TourCard key={item.tour.id} tour={item.tour as any} />
+                          <div key={item.tour.id} onClick={() => handleTourAdClick(item.ad.id)}>
+                            <TourCard tour={item.tour as any} />
+                          </div>
                         ))}
                       </div>
                     </div>
