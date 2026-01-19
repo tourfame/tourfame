@@ -1584,5 +1584,83 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       const { getCleanupHistory } = await import("../imageTracking");
       return await getCleanupHistory(input.limit);
     }),
+
+  /**
+   * 導入提取的旅行團資訊
+   */
+  importExtractedTours: adminProcedure
+    .input(z.object({
+      tours: z.array(z.object({
+        title: z.string(),
+        destination: z.string(),
+        price: z.number(),
+        days: z.number().optional(),
+        nights: z.number().optional(),
+        highlights: z.string().optional(),
+        pdfUrl: z.string().optional(),
+        whatsapp: z.string().optional(),
+        phone: z.string().optional(),
+      })),
+      agencyId: z.number().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      try {
+        const db = await getDb();
+        if (!db) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "無法連接數據庫",
+          });
+        }
+        
+        const { agencies, tours: toursTable } = await import("../../drizzle/schema");
+        
+        // 查找或創建「其他」旅行社
+        let otherAgency = await db.select().from(agencies).where(eq(agencies.name, "其他")).limit(1);
+        
+        let agencyId: number;
+        if (otherAgency.length === 0) {
+          // 創建「其他」旅行社
+          const result: any = await db.insert(agencies).values({
+            name: "其他",
+          });
+          agencyId = Number(result.insertId);
+        } else {
+          agencyId = otherAgency[0].id;
+        }
+        
+        // 導入旅行團
+        const toursToInsert = input.tours.map(tour => ({
+          agencyId,
+          title: tour.title,
+          destination: tour.destination,
+          days: tour.days || 0,
+          nights: tour.nights || 0,
+          tourType: "pure_play" as const, // 預設為純玩團
+          price: tour.price.toString(),
+          departureDate: new Date(), // 預設為今天
+          returnDate: new Date(Date.now() + (tour.days || 1) * 24 * 60 * 60 * 1000), // 根據天數計算
+          itinerary: tour.highlights || "待補充",
+          affiliateLink: tour.pdfUrl || "",
+          highlights: tour.highlights || null,
+          sourceUrl: tour.pdfUrl || null,
+          isPublished: false, // 預設不發佈，等待管理員確認
+        }));
+        
+        await db.insert(toursTable).values(toursToInsert);
+        
+        return {
+          success: true,
+          message: `成功導入 ${input.tours.length} 個旅行團到「其他」旅行社`,
+          imported: input.tours.length,
+          agencyId,
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `導入失敗: ${error.message}`,
+        });
+      }
+    }),
 });
 

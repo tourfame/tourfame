@@ -710,19 +710,39 @@ export default function Admin() {
     reader.readAsDataURL(logoFile);
   };
 
+  const [extractedTours, setExtractedTours] = useState<any[]>([]);
+  const [showPreviewDialog, setShowPreviewDialog] = useState(false);
+
   const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
     onSuccess: (data: any) => {
-      const toursCount = data.toursExtracted || data.tours?.length || 0;
+      const tours = data.tours || [];
+      const toursCount = tours.length;
+      
       if (toursCount > 0) {
+        // 顯示提取成功訊息
         toast.success(`✅ 成功提取 ${toursCount} 個旅行團資訊`);
+        // 儲存提取結果並顯示預覽對話框
+        setExtractedTours(tours);
+        setShowPreviewDialog(true);
       } else {
         toast.warning(`⚠️ 未找到旅行團資訊，請檢查輸入內容`);
       }
       setUrl("");
+    },
+    onError: (error: any) => {
+      toast.error(`提取失敗: ${error.message}`);
+    },
+  });
+
+  const importToursMutation = trpc.admin.importExtractedTours.useMutation({
+    onSuccess: (data: any) => {
+      toast.success(data.message || `成功導入 ${data.imported} 個旅行團`);
+      setShowPreviewDialog(false);
+      setExtractedTours([]);
       refetchJobs();
     },
     onError: (error: any) => {
-      toast.error(`創建失敗: ${error.message}`);
+      toast.error(`導入失敗: ${error.message}`);
     },
   });
 
@@ -732,6 +752,9 @@ export default function Admin() {
       return;
     }
 
+    // 顯示開始提取的訊息
+    toast.info("🔍 正在分析文字內容...");
+    
     // 直接將文字內容傳送到後端提取
     batchCreateMutation.mutate({ textContent: url });
   };
@@ -2433,6 +2456,88 @@ export default function Admin() {
                 重試此任務
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 提取結果預覽對話框 */}
+      <Dialog open={showPreviewDialog} onOpenChange={setShowPreviewDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>提取結果預覽</DialogTitle>
+            <DialogDescription>
+              已成功提取 {extractedTours.length} 個旅行團資訊，請確認後導入
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {extractedTours.map((tour, index) => (
+              <Card key={index}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
+                  <CardDescription>
+                    {tour.destination && `目的地：${tour.destination}`}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    {tour.days && (
+                      <div>
+                        <span className="font-semibold">天數：</span> {tour.days} 天
+                      </div>
+                    )}
+                    {tour.nights && (
+                      <div>
+                        <span className="font-semibold">夜數：</span> {tour.nights} 夜
+                      </div>
+                    )}
+                    {tour.price && (
+                      <div>
+                        <span className="font-semibold">價格：</span> HKD {tour.price}
+                      </div>
+                    )}
+                    {tour.pdfUrl && (
+                      <div className="col-span-2">
+                        <span className="font-semibold">PDF 連結：</span>
+                        <a href={tour.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
+                          查看 PDF
+                        </a>
+                      </div>
+                    )}
+                    {tour.highlights && (
+                      <div className="col-span-2">
+                        <span className="font-semibold">行程亮點：</span>
+                        <p className="mt-1 text-gray-600">{tour.highlights}</p>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" onClick={() => {
+              setShowPreviewDialog(false);
+              setExtractedTours([]);
+            }}>
+              取消
+            </Button>
+            <Button onClick={async () => {
+              try {
+                toast.info("正在導入旅行團資訊...");
+                await importToursMutation.mutateAsync({ tours: extractedTours });
+              } catch (error) {
+                // 錯誤已由 mutation 處理
+              }
+            }} disabled={importToursMutation.isPending}>
+              {importToursMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  導入中...
+                </>
+              ) : (
+                `確認導入 (${extractedTours.length} 個旅行團)`
+              )}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
