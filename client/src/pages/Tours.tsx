@@ -179,10 +179,6 @@ export default function Tours() {
                   />
                 </div>
 
-                <Button onClick={() => {}} className="w-full">
-                  套用篩選
-                </Button>
-
                 {/* Results Count */}
                 {data && (
                   <p className="text-sm text-muted-foreground mt-4">
