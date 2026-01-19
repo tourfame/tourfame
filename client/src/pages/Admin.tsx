@@ -713,6 +713,7 @@ export default function Admin() {
   const [extractedTours, setExtractedTours] = useState<any[]>([]);
   const [extractedAgencyName, setExtractedAgencyName] = useState<string>("");
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
+  const [editingExtractedIndex, setEditingExtractedIndex] = useState<number | null>(null);
 
   const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
     onSuccess: (data: any) => {
@@ -1514,30 +1515,7 @@ export default function Admin() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {job.status === "pending" && (
-                            <>
-                              <Button
-                                size="sm"
-                                onClick={() => handleExecute(job.id)}
-                                disabled={executeMutation.isPending && selectedJobId === job.id}
-                              >
-                                {executeMutation.isPending &&
-                                selectedJobId === job.id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                ) : (
-                                  "執行"
-                                )}
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setManualInputAgencyId(job.agencyId);
-                                  setShowManualInputDialog(true);
-                                }}
-                              >
-                                人手
-                              </Button>
-                            </>
+                            <span className="text-sm text-muted-foreground">待執行</span>
                           )}
                           {job.status === "failed" && (
                             <>
@@ -2477,88 +2455,188 @@ export default function Admin() {
             {extractedTours.map((tour, index) => (
               <Card key={index} className="relative">
                 <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
-                      {extractedAgencyName}
-                    </span>
-                  </div>
-                  <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
-                  <CardDescription>
-                    {tour.destination && `目的地：${tour.destination}`}
-                  </CardDescription>
+                  {editingExtractedIndex === index ? (
+                    <div className="space-y-3">
+                      <div>
+                        <Label htmlFor={`edit-agency-${index}`}>旅行社</Label>
+                        <Input
+                          id={`edit-agency-${index}`}
+                          defaultValue={extractedAgencyName}
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`edit-title-${index}`}>旅行團名稱</Label>
+                        <Input
+                          id={`edit-title-${index}`}
+                          defaultValue={tour.title}
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`edit-destination-${index}`}>目的地</Label>
+                        <Input
+                          id={`edit-destination-${index}`}
+                          defaultValue={tour.destination}
+                          className="mt-1"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                          {extractedAgencyName}
+                        </span>
+                      </div>
+                      <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
+                      <CardDescription>
+                        {tour.destination && `目的地：${tour.destination}`}
+                      </CardDescription>
+                    </>
+                  )}
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    {tour.days && tour.days > 0 && (
+                  {editingExtractedIndex === index ? (
+                    <div className="space-y-3">
                       <div>
-                        <span className="font-semibold">天數：</span> {tour.days} 天
+                        <Label htmlFor={`edit-price-${index}`}>價格 (HKD)</Label>
+                        <Input
+                          id={`edit-price-${index}`}
+                          type="number"
+                          defaultValue={tour.price}
+                          className="mt-1"
+                        />
                       </div>
-                    )}
-                    {tour.nights && tour.nights > 0 && (
                       <div>
-                        <span className="font-semibold">夜數：</span> {tour.nights} 夜
+                        <Label htmlFor={`edit-pdf-${index}`}>PDF 連結</Label>
+                        <Input
+                          id={`edit-pdf-${index}`}
+                          defaultValue={tour.pdfUrl}
+                          className="mt-1"
+                        />
                       </div>
-                    )}
-                    {tour.price && tour.price > 0 && (
-                      <div>
-                        <span className="font-semibold">價格：</span> HKD {tour.price}
-                      </div>
-                    )}
-                    {tour.pdfUrl && (
-                      <div className="col-span-2">
-                        <span className="font-semibold">PDF 連結：</span>
-                        <a href={tour.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
-                          查看 PDF
-                        </a>
-                      </div>
-                    )}
-                    {tour.highlights && (
-                      <div className="col-span-2">
-                        <span className="font-semibold">行程亮點：</span>
-                        <p className="mt-1 text-gray-600">{tour.highlights}</p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={async () => {
-                        try {
-                          toast.info("正在導入旅行團...");
-                          await importToursMutation.mutateAsync({ 
-                            tours: [tour],
-                            agencyName: extractedAgencyName,
-                          });
-                          // 導入成功後移除該旅行團
-                          setExtractedTours(prev => prev.filter((_, i) => i !== index));
-                        } catch (error) {
-                          // 錯誤已由 mutation 處理
-                        }
-                      }}
-                      disabled={importToursMutation.isPending}
-                    >
-                      {importToursMutation.isPending ? (
-                        <>
-                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                          導入中...
-                        </>
-                      ) : (
-                        <>確認導入</>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      {tour.days && tour.days > 0 && (
+                        <div>
+                          <span className="font-semibold">天數：</span> {tour.days} 天
+                        </div>
                       )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => {
-                        setExtractedTours(prev => prev.filter((_, i) => i !== index));
-                        toast.info("已移除該旅行團");
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      刪除
-                    </Button>
+                      {tour.nights && tour.nights > 0 && (
+                        <div>
+                          <span className="font-semibold">夜數：</span> {tour.nights} 夜
+                        </div>
+                      )}
+                      {tour.price && tour.price > 0 && (
+                        <div>
+                          <span className="font-semibold">價格：</span> HKD {tour.price}
+                        </div>
+                      )}
+                      {tour.pdfUrl && (
+                        <div className="col-span-2">
+                          <span className="font-semibold">PDF 連結：</span>
+                          <a href={tour.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-2">
+                            查看 PDF
+                          </a>
+                        </div>
+                      )}
+                      {tour.highlights && (
+                        <div className="col-span-2">
+                          <span className="font-semibold">行程亮點：</span>
+                          <p className="mt-1 text-gray-600">{tour.highlights}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
+                    {editingExtractedIndex === index ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            // 保存編輯
+                            const agencyName = (document.getElementById(`edit-agency-${index}`) as HTMLInputElement)?.value;
+                            const title = (document.getElementById(`edit-title-${index}`) as HTMLInputElement)?.value;
+                            const destination = (document.getElementById(`edit-destination-${index}`) as HTMLInputElement)?.value;
+                            const price = parseFloat((document.getElementById(`edit-price-${index}`) as HTMLInputElement)?.value);
+                            const pdfUrl = (document.getElementById(`edit-pdf-${index}`) as HTMLInputElement)?.value;
+                            
+                            setExtractedAgencyName(agencyName);
+                            setExtractedTours(prev => prev.map((t, i) => 
+                              i === index ? { ...t, title, destination, price, pdfUrl } : t
+                            ));
+                            setEditingExtractedIndex(null);
+                            toast.success("已保存修改");
+                          }}
+                        >
+                          保存
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingExtractedIndex(null);
+                          }}
+                        >
+                          取消
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingExtractedIndex(index);
+                          }}
+                        >
+                          <Edit className="h-4 w-4 mr-1" />
+                          編輯
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            try {
+                              toast.info("正在導入旅行團...");
+                              await importToursMutation.mutateAsync({ 
+                                tours: [tour],
+                                agencyName: extractedAgencyName,
+                              });
+                              // 導入成功後移除該旅行團
+                              setExtractedTours(prev => prev.filter((_, i) => i !== index));
+                            } catch (error) {
+                              // 錯誤已由 mutation 處理
+                            }
+                          }}
+                          disabled={importToursMutation.isPending}
+                        >
+                          {importToursMutation.isPending ? (
+                            <>
+                              <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                              導入中...
+                            </>
+                          ) : (
+                            <>確認導入</>
+                          )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => {
+                            setExtractedTours(prev => prev.filter((_, i) => i !== index));
+                            toast.info("已移除該旅行團");
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          刪除
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </CardContent>
               </Card>
