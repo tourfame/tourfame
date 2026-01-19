@@ -35,7 +35,7 @@ export default function Tours() {
   const [agencyId, setAgencyId] = useState<string | undefined>(undefined);
   const [priceRange, setPriceRange] = useState([0, 200000]);
   const [daysRange, setDaysRange] = useState([0, 14]);
-  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity">("rating_desc");
+  const [sortBy, setSortBy] = useState<"price_asc" | "price_desc" | "rating_desc" | "popularity" | "most_liked">("rating_desc");
   const [showFilters, setShowFilters] = useState(false);
 
   // Initialize search query from URL params
@@ -215,6 +215,7 @@ export default function Tours() {
                     <SelectContent>
                       <SelectItem value="rating_desc">最高評分</SelectItem>
                       <SelectItem value="popularity">最受歡迎</SelectItem>
+                      <SelectItem value="most_liked">最多讚好</SelectItem>
                       <SelectItem value="price_asc">價格由低至高</SelectItem>
                       <SelectItem value="price_desc">價格由高至低</SelectItem>
                     </SelectContent>

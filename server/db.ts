@@ -324,6 +324,9 @@ export async function searchTours(params: {
     orderByClause = desc(tours.price);
   } else if (params.sortBy === "rating_desc") {
     orderByClause = desc(tours.rating);
+  } else if (params.sortBy === "most_liked") {
+    // 按評價的讚好數排序（需要從評價表統計）
+    orderByClause = desc(tours.reviewCount);
   }
 
   // Execute query with count

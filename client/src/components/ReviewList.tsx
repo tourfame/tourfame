@@ -45,7 +45,7 @@ export default function ReviewList({ tourId }: ReviewListProps) {
 
   const markHelpfulMutation = trpc.tours.markReviewHelpful.useMutation({
     onSuccess: () => {
-      toast.success("已標記為有幫助");
+      toast.success("已讚好");
       utils.tours.getTourReviews.invalidate({ tourId });
     },
     onError: (error) => {
@@ -153,7 +153,7 @@ export default function ReviewList({ tourId }: ReviewListProps) {
               className="text-muted-foreground hover:text-foreground"
             >
               <ThumbsUp className="w-4 h-4 mr-1" />
-              有幫助 ({review.helpfulCount})
+              讚好 ({review.helpfulCount})
             </Button>
             
             {/* 提問按鈕 - 給非作者提問 */}
