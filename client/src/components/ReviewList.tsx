@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, ThumbsUp, Trash2 } from "lucide-react";
+import { Star, ThumbsUp, Trash2, MessageCircle, Reply } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -144,7 +144,7 @@ export default function ReviewList({ tourId }: ReviewListProps) {
             </div>
           )}
 
-          <div className="flex items-center gap-4 pt-4 border-t">
+          <div className="flex items-center gap-2 pt-4 border-t flex-wrap">
             <Button
               variant="ghost"
               size="sm"
@@ -155,6 +155,32 @@ export default function ReviewList({ tourId }: ReviewListProps) {
               <ThumbsUp className="w-4 h-4 mr-1" />
               有幫助 ({review.helpfulCount})
             </Button>
+            
+            {/* 提問按鈕 - 給非作者提問 */}
+            {user && user.id !== review.userId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => toast.info("提問功能即將推出")}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <MessageCircle className="w-4 h-4 mr-1" />
+                提問
+              </Button>
+            )}
+            
+            {/* 回覆按鈕 - 給作者回覆 */}
+            {user && user.id === review.userId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => toast.info("回覆功能即將推出")}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <Reply className="w-4 h-4 mr-1" />
+                回覆
+              </Button>
+            )}
           </div>
         </Card>
       ))}

@@ -11,9 +11,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 import ReviewList from "@/components/ReviewList";
 import ReviewForm from "@/components/ReviewForm";
-import CommentSection from "@/components/CommentSection";
+// CommentSection removed
 import {
   Loader2,
   Calendar,
@@ -472,7 +473,14 @@ export default function TourDetail() {
                   <div>
                     <div className="flex justify-between items-center mb-4">
                       <h2 className="text-2xl font-bold">用戶評價</h2>
-                      <Button onClick={() => setShowReviewForm(true)}>
+                      <Button onClick={() => {
+                        if (!user) {
+                          // Redirect to login with return path
+                          window.location.href = getLoginUrl(`/tour/${tourId}#reviews`);
+                          return;
+                        }
+                        setShowReviewForm(true);
+                      }}>
                         <Star className="w-4 h-4 mr-2" />
                         發布評價
                       </Button>
@@ -480,12 +488,7 @@ export default function TourDetail() {
                     <ReviewList tourId={tourId} />
                   </div>
 
-                  <Separator />
 
-                  {/* Comment Section */}
-                  <div>
-                    <CommentSection tourId={tourId} />
-                  </div>
                 </div>
               </div>
             </div>

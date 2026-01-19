@@ -298,24 +298,15 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
           </div>
         </div>
         
-        {/* Rating and Comment Buttons - Below WhatsApp buttons */}
-        <div className="flex gap-2 mt-3">
-          <Link href={`/tour/${tour.id}#rating`} className="flex-1">
+        {/* Rating and Comment Button - Merged */}
+        <div className="mt-3">
+          <Link href={`/tour/${tour.id}#reviews`} className="block">
             <Button 
               variant="outline" 
               className="w-full rounded-full h-10 text-sm"
             >
               <ThumbsUp className="h-4 w-4 mr-2" />
-              好評 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
-            </Button>
-          </Link>
-          <Link href={`/tour/${tour.id}#comments`} className="flex-1">
-            <Button 
-              variant="outline" 
-              className="w-full rounded-full h-10 text-sm"
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              留言 {tour.commentCount && tour.commentCount > 0 ? `(${tour.commentCount})` : ''}
+              好評留言 {tour.reviewCount && tour.reviewCount > 0 ? `(${tour.reviewCount})` : ''}
             </Button>
           </Link>
         </div>
