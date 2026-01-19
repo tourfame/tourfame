@@ -2607,36 +2607,7 @@ export default function Admin() {
                           <Edit className="h-4 w-4 mr-1" />
                           編輯
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            try {
-                              setImportingTourIndex(index);
-                              toast.info("正在導入旅行團...");
-                              await importToursMutation.mutateAsync({ 
-                                tours: [tour],
-                                agencyName: extractedAgencyName,
-                              });
-                              // 導入成功後移除該旅行團
-                              setExtractedTours(prev => prev.filter((_, i) => i !== index));
-                            } catch (error) {
-                              // 錯誤已由 mutation 處理
-                            } finally {
-                              setImportingTourIndex(null);
-                            }
-                          }}
-                          disabled={importingTourIndex !== null}
-                        >
-                          {importingTourIndex === index ? (
-                            <>
-                              <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                              導入中...
-                            </>
-                          ) : (
-                            <>確認導入</>
-                          )}
-                        </Button>
+
                         <Button
                           size="sm"
                           variant="outline"
