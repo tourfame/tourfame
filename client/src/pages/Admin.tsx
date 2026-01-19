@@ -2475,12 +2475,32 @@ export default function Admin() {
           </DialogHeader>
           <div className="space-y-4">
             {extractedTours.map((tour, index) => (
-              <Card key={index}>
-                <CardHeader>
-                  <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
-                  <CardDescription>
-                    {tour.destination && `目的地：${tour.destination}`}
-                  </CardDescription>
+              <Card key={index} className="relative">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
+                          {extractedAgencyName}
+                        </span>
+                      </div>
+                      <CardTitle className="text-lg">{tour.title || '未命名旅行團'}</CardTitle>
+                      <CardDescription>
+                        {tour.destination && `目的地：${tour.destination}`}
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => {
+                        setExtractedTours(prev => prev.filter((_, i) => i !== index));
+                        toast.info("已移除該旅行團");
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4 text-sm">
@@ -2494,7 +2514,7 @@ export default function Admin() {
                         <span className="font-semibold">夜數：</span> {tour.nights} 夜
                       </div>
                     )}
-                    {tour.price && (
+                    {tour.price && tour.price > 0 && (
                       <div>
                         <span className="font-semibold">價格：</span> HKD {tour.price}
                       </div>
@@ -2514,38 +2534,79 @@ export default function Admin() {
                       </div>
                     )}
                   </div>
+                  <div className="flex justify-end mt-4 pt-4 border-t">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          toast.info("正在導入旅行團...");
+                          await importToursMutation.mutateAsync({ 
+                            tours: [tour],
+                            agencyName: extractedAgencyName,
+                          });
+                          // 導入成功後移除該旅行團
+                          setExtractedTours(prev => prev.filter((_, i) => i !== index));
+                        } catch (error) {
+                          // 錯誤已由 mutation 處理
+                        }
+                      }}
+                      disabled={importToursMutation.isPending}
+                    >
+                      {importToursMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          導入中...
+                        </>
+                      ) : (
+                        <>確認導入</>
+                      )}
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
           </div>
-          <div className="flex justify-end gap-2 mt-4">
-            <Button variant="outline" onClick={() => {
-              setShowPreviewDialog(false);
-              setExtractedTours([]);
-            }}>
-              取消
-            </Button>
-            <Button onClick={async () => {
-              try {
-                toast.info("正在導入旅行團資訊...");
-                await importToursMutation.mutateAsync({ 
-                  tours: extractedTours,
-                  agencyName: extractedAgencyName,
-                });
-              } catch (error) {
-                // 錯誤已由 mutation 處理
-              }
-            }} disabled={importToursMutation.isPending}>
-              {importToursMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  導入中...
-                </>
-              ) : (
-                `確認導入 (${extractedTours.length} 個旅行團)`
-              )}
-            </Button>
-          </div>
+          {extractedTours.length > 0 && (
+            <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
+              <Button variant="outline" onClick={() => {
+                setShowPreviewDialog(false);
+                setExtractedTours([]);
+              }}>
+                取消
+              </Button>
+              <Button onClick={async () => {
+                try {
+                  toast.info("正在導入所有旅行團資訊...");
+                  await importToursMutation.mutateAsync({ 
+                    tours: extractedTours,
+                    agencyName: extractedAgencyName,
+                  });
+                } catch (error) {
+                  // 錯誤已由 mutation 處理
+                }
+              }} disabled={importToursMutation.isPending}>
+                {importToursMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    導入中...
+                  </>
+                ) : (
+                  `全部導入 (${extractedTours.length} 個旅行團)`
+                )}
+              </Button>
+            </div>
+          )}
+          {extractedTours.length === 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              所有旅行團已導入或移除
+              <div className="mt-4">
+                <Button variant="outline" onClick={() => setShowPreviewDialog(false)}>
+                  關閉
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
