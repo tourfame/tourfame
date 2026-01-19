@@ -199,7 +199,7 @@ export const adminRouter = router({
           toursFound: tours.length,
         });
 
-        return { success: true, jobIds: [jobId], count: 1, tours };
+        return { success: true, jobIds: [jobId], count: 1, toursExtracted: tours.length, tours };
       } catch (error: any) {
         await updateScrapeJob(jobId, {
           status: "failed",

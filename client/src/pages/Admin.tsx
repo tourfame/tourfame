@@ -711,8 +711,13 @@ export default function Admin() {
   };
 
   const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
-    onSuccess: (data) => {
-      toast.success(`✅ 成功創建 ${data.count} 個任務`);
+    onSuccess: (data: any) => {
+      const toursCount = data.toursExtracted || data.tours?.length || 0;
+      if (toursCount > 0) {
+        toast.success(`✅ 成功提取 ${toursCount} 個旅行團資訊`);
+      } else {
+        toast.warning(`⚠️ 未找到旅行團資訊，請檢查輸入內容`);
+      }
       setUrl("");
       refetchJobs();
     },
