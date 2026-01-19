@@ -133,7 +133,9 @@ export const adminRouter = router({
               role: "system",
               content: `你是一個旅行團資訊提取助手。從用戶提供的文字中提取旅行團資訊並返回結構化 JSON 數據。
 
-重要：最多提取 50 個旅行團資訊。
+重要規則：
+1. 文字的第一行是旅行社名稱，請提取並返回在 agencyName 欄位
+2. 最多提取 50 個旅行團資訊
 
 對於每個找到的旅行團，提取以下資訊：
 
@@ -150,7 +152,13 @@ export const adminRouter = router({
 - phone: 電話聯繫號碼
 - pdfUrl: PDF 鏈結
 
-返回 JSON 數組。如果沒有找到旅行團，返回空數組。`,
+返回格式：
+{
+  "agencyName": "旅行社名稱（從第一行提取）",
+  "tours": [...]
+}
+
+如果沒有找到旅行團，返回 { "agencyName": "第一行文字", "tours": [] }。`,
             },
             {
               role: "user",
@@ -165,6 +173,7 @@ export const adminRouter = router({
               schema: {
                 type: "object",
                 properties: {
+                  agencyName: { type: "string", description: "旅行社名稱（從文字第一行提取）" },
                   tours: {
                     type: "array",
                     items: {
@@ -185,7 +194,7 @@ export const adminRouter = router({
                     },
                   },
                 },
-                required: ["tours"],
+                required: ["agencyName", "tours"],
                 additionalProperties: false,
               },
             },
@@ -199,18 +208,19 @@ export const adminRouter = router({
         const llmResponse = await Promise.race([llmPromise, timeoutPromise]) as any;
 
         const messageContent = llmResponse.choices[0]?.message?.content;
-        const responseContent = typeof messageContent === 'string' ? messageContent : "{}";
+        const responseContent = typeof messageContent === 'string' ? messageContent : "{\"agencyName\":\"\",\"tours\":[]}";
         const parsedResult = JSON.parse(responseContent);
+        const agencyName = parsedResult.agencyName || "其他";
         const tours = parsedResult.tours || [];
 
         // 更新任務狀態和結果
         await updateScrapeJob(jobId, {
           status: "completed",
-          rawData: JSON.stringify(tours),
+          rawData: JSON.stringify({ agencyName, tours }),
           toursFound: tours.length,
         });
 
-        return { success: true, jobIds: [jobId], count: 1, toursExtracted: tours.length, tours };
+        return { success: true, jobIds: [jobId], count: 1, toursExtracted: tours.length, agencyName, tours };
       } catch (error: any) {
         await updateScrapeJob(jobId, {
           status: "failed",
@@ -1601,6 +1611,7 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         whatsapp: z.string().optional(),
         phone: z.string().optional(),
       })),
+      agencyName: z.string().optional(),
       agencyId: z.number().optional(),
     }))
     .mutation(async ({ input }) => {
@@ -1615,18 +1626,19 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         
         const { agencies, tours: toursTable } = await import("../../drizzle/schema");
         
-        // 查找或創建「其他」旅行社
-        let otherAgency = await db.select().from(agencies).where(eq(agencies.name, "其他")).limit(1);
+        // 使用提供的 agencyName 查找或創建旅行社
+        const targetAgencyName = input.agencyName || "其他";
+        let targetAgency = await db.select().from(agencies).where(eq(agencies.name, targetAgencyName)).limit(1);
         
         let agencyId: number;
-        if (otherAgency.length === 0) {
-          // 創建「其他」旅行社
+        if (targetAgency.length === 0) {
+          // 創建新旅行社
           const result: any = await db.insert(agencies).values({
-            name: "其他",
+            name: targetAgencyName,
           });
           agencyId = Number(result.insertId);
         } else {
-          agencyId = otherAgency[0].id;
+          agencyId = targetAgency[0].id;
         }
         
         // 導入旅行團
@@ -1651,9 +1663,10 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
         
         return {
           success: true,
-          message: `成功導入 ${input.tours.length} 個旅行團到「其他」旅行社`,
+          message: `成功導入 ${input.tours.length} 個旅行團到「${targetAgencyName}」旅行社`,
           imported: input.tours.length,
           agencyId,
+          agencyName: targetAgencyName,
         };
       } catch (error: any) {
         throw new TRPCError({

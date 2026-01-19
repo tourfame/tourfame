@@ -711,18 +711,21 @@ export default function Admin() {
   };
 
   const [extractedTours, setExtractedTours] = useState<any[]>([]);
+  const [extractedAgencyName, setExtractedAgencyName] = useState<string>("");
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
 
   const batchCreateMutation = trpc.admin.batchCreateScrapeJobs.useMutation({
     onSuccess: (data: any) => {
       const tours = data.tours || [];
+      const agencyName = data.agencyName || "其他";
       const toursCount = tours.length;
       
       if (toursCount > 0) {
         // 顯示提取成功訊息
-        toast.success(`✅ 成功提取 ${toursCount} 個旅行團資訊`);
+        toast.success(`✅ 成功提取 ${toursCount} 個旅行團資訊（旅行社：${agencyName}）`);
         // 儲存提取結果並顯示預覽對話框
         setExtractedTours(tours);
+        setExtractedAgencyName(agencyName);
         setShowPreviewDialog(true);
       } else {
         toast.warning(`⚠️ 未找到旅行團資訊，請檢查輸入內容`);
@@ -739,6 +742,7 @@ export default function Admin() {
       toast.success(data.message || `成功導入 ${data.imported} 個旅行團`);
       setShowPreviewDialog(false);
       setExtractedTours([]);
+      setExtractedAgencyName("");
       refetchJobs();
     },
     onError: (error: any) => {
@@ -2466,7 +2470,7 @@ export default function Admin() {
           <DialogHeader>
             <DialogTitle>提取結果預覽</DialogTitle>
             <DialogDescription>
-              已成功提取 {extractedTours.length} 個旅行團資訊，請確認後導入
+              已成功提取 {extractedTours.length} 個旅行團資訊，將導入到「{extractedAgencyName}」旅行社
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -2524,7 +2528,10 @@ export default function Admin() {
             <Button onClick={async () => {
               try {
                 toast.info("正在導入旅行團資訊...");
-                await importToursMutation.mutateAsync({ tours: extractedTours });
+                await importToursMutation.mutateAsync({ 
+                  tours: extractedTours,
+                  agencyName: extractedAgencyName,
+                });
               } catch (error) {
                 // 錯誤已由 mutation 處理
               }
