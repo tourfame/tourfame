@@ -16,7 +16,7 @@ interface Review {
   rating: number;
   title: string | null;
   content: string;
-  photos: string | null;
+  photos: string[] | null;
   isVerified: boolean;
   travelDate: Date | null;
   helpfulCount: number;
@@ -131,9 +131,9 @@ export default function ReviewList({ tourId }: ReviewListProps) {
 
           <p className="text-foreground mb-4 whitespace-pre-wrap">{review.content}</p>
 
-          {review.photos && JSON.parse(review.photos).length > 0 && (
+          {review.photos && Array.isArray(review.photos) && review.photos.length > 0 && (
             <div className="grid grid-cols-3 gap-2 mb-4">
-              {JSON.parse(review.photos).map((photo: string, index: number) => (
+              {review.photos.map((photo: string, index: number) => (
                 <img
                   key={index}
                   src={photo}
