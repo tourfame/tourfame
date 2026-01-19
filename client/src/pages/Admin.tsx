@@ -133,7 +133,7 @@ function ToursManagement() {
                     <TableCell className="max-w-xs truncate">{tour.title}</TableCell>
                     <TableCell>{tour.destination}</TableCell>
                     <TableCell>{tour.agencyName}</TableCell>
-                    <TableCell>{tour.days}日{tour.nights}夜</TableCell>
+                    <TableCell>{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? `${tour.days || 0}日${tour.nights || 0}夜` : '-'}</TableCell>
                     <TableCell>HK${tour.price}</TableCell>
                     <TableCell>{tour.departureDate ? new Date(tour.departureDate).toLocaleDateString() : "-"}</TableCell>
                     <TableCell>
@@ -2306,7 +2306,7 @@ export default function Admin() {
                         <>
                           <CardTitle>{tour.title}</CardTitle>
                           <CardDescription>
-                            {tour.destination} · {tour.days}日{tour.nights}夜 · 
+                            {tour.destination}{(tour.days && tour.days > 0) || (tour.nights && tour.nights > 0) ? ` · ${tour.days || 0}日${tour.nights || 0}夜` : ''} · 
                             {tour.price && tour.price > 0 ? (
                               <span>HK${tour.price}</span>
                             ) : (
