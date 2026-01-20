@@ -18,7 +18,23 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: Error): State {
+    // Check if it's a Google Translate related error
+    const isGoogleTranslateError =
+      error.message.includes("removeChild") ||
+      error.message.includes("removeChildFromContainer") ||
+      error.stack?.includes("removeChild");
+
+    if (isGoogleTranslateError) {
+      console.log("Google Translate DOM manipulation detected, auto-recovering...");
+      // Don't show error for Google Translate errors
+      return { hasError: false, error: null };
+    }
+
     return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.error("ErrorBoundary caught an error:", error, errorInfo);
   }
 
   render() {

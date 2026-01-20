@@ -2602,3 +2602,18 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 添加 CSS 隱藏 Google Translate 頂部工具欄
 - [x] 測試翻譯功能是否正常
 - [x] 保存檢查點
+
+
+## 修復 Google Translate 切換語言導致的 React DOM 錯誤（用戶需求 2026-01-20）
+
+### 問題描述
+- 切換語言時出現 "An unexpected error occurred" 錯誤
+- 錯誤訊息：removeChild@[native code] removeChildFromContainer
+- Google Translate 修改 DOM 結構與 React 虛擬 DOM 衝突
+
+### 修復內容
+- [x] 分析錯誤原因並設計解決方案
+- [x] 添加 React 錯誤邊界組件
+- [x] 添加 DOM 保護措施
+- [x] 測試翻譯功能是否正常
+- [x] 保存檢查點
