@@ -36,7 +36,7 @@ export default function Navbar() {
           <Link href="/">
             <a className="flex items-center space-x-2">
               <MapPin className="h-8 w-8 text-primary" />
-              <div className="text-2xl font-bold text-primary" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
+              <div className="text-2xl font-bold text-primary notranslate" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
                 TourFame.com
               </div>
             </a>

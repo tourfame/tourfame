@@ -17,7 +17,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">關於本政策</h2>
             <p className="text-muted-foreground leading-relaxed">
-              TourFame.com（「本網站」）重視您的私隱。本政策說明我們如何收集、使用和保護您的個人資料，以及我們如何使用 Cookie 和類似技術。
+              <span className="notranslate">TourFame.com</span>（「本網站」）重視您的私隱。本政策說明我們如何收集、使用和保護您的個人資料，以及我們如何使用 Cookie 和類似技術。
             </p>
           </section>
 

@@ -15,16 +15,16 @@ export default function TermsOfService() {
 
         <div className="prose prose-slate max-w-none space-y-6">
           <section>
-            <h2 className="text-2xl font-semibold mb-4">歡迎使用 TourFame.com</h2>
+            <h2 className="text-2xl font-semibold mb-4">歡迎使用 <span className="notranslate">TourFame.com</span></h2>
             <p className="text-muted-foreground leading-relaxed">
-              感謝您使用 TourFame.com（「本網站」）。本服務條款（「條款」）規範您使用本網站及其相關服務的權利和義務。使用本網站即表示您同意遵守這些條款。如果您不同意這些條款，請勿使用本網站。
+              感謝您使用 <span className="notranslate">TourFame.com</span>（「本網站」）。本服務條款（「條款」）規範您使用本網站及其相關服務的權利和義務。使用本網站即表示您同意遵守這些條款。如果您不同意這些條款，請勿使用本網站。
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-4">服務說明</h2>
             <p className="text-muted-foreground leading-relaxed mb-3">
-              TourFame.com 是一個旅行團資訊比較平台，提供以下服務：
+              <span className="notranslate">TourFame.com</span> 是一個旅行團資訊比較平台，提供以下服務：
             </p>
             <ul className="list-disc list-inside space-y-2 text-muted-foreground">
               <li>旅行團資訊搜尋和比較</li>
@@ -110,14 +110,14 @@ export default function TermsOfService() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">責任限制</h2>
             <p className="text-muted-foreground leading-relaxed">
-              在法律允許的最大範圍內，TourFame.com 及其關聯公司、董事、員工和代理人不對任何間接、附帶、特殊、後果性或懲罰性損害負責，包括但不限於利潤損失、數據丟失或業務中斷，即使我們已被告知此類損害的可能性。
+              在法律允許的最大範圍內，<span className="notranslate">TourFame.com</span> 及其關聯公司、董事、員工和代理人不對任何間接、附帶、特殊、後果性或懲罰性損害負責，包括但不限於利潤損失、數據丟失或業務中斷，即使我們已被告知此類損害的可能性。
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold mb-4">賠償</h2>
             <p className="text-muted-foreground leading-relaxed">
-              您同意賠償並使 TourFame.com 及其關聯方免受因您違反本條款、侵犯第三方權利或使用本網站而產生的任何索賠、損失、責任、費用（包括合理的律師費）的損害。
+              您同意賠償並使 <span className="notranslate">TourFame.com</span> 及其關聯方免受因您違反本條款、侵犯第三方權利或使用本網站而產生的任何索賠、損失、責任、費用（包括合理的律師費）的損害。
             </p>
           </section>
 

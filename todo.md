@@ -2652,3 +2652,20 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 擴展 ErrorBoundary 錯誤檢測邏輯
 - [x] 測試翻譯功能是否正常
 - [x] 保存檢查點
+
+
+## 優化品牌名稱翻譯（用戶需求 2026-01-20）
+
+### 需求
+- [ ] 查找所有顯示 TourFame.com 的位置
+- [ ] 為 TourFame.com 添加 notranslate class
+- [ ] 測試翻譯功能，確認品牌名稱不被翻譯
+- [ ] 保存檢查點
+
+## 防止管理員介面被 Google Translate 翻譯 (2026-01-20)
+- [x] 為管理員頁面添加 notranslate class，防止 Google Translate 翻譯導致 React DOM 錯誤
+- [x] 在 index.html 中添加條件判斷，管理員頁面完全禁用 Google Translate
+- [x] 強化 CSS 規則隱藏 Google Translate UI 元素
+- [x] 測試管理員頁面在三種語言模式下的功能
+- [x] 為品牌名稱 TourFame.com 添加 notranslate class 保護
+- [x] 保存檢查點

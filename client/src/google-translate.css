@@ -66,3 +66,28 @@ iframe[id*="google_translate"] {
   display: none !important;
   visibility: hidden !important;
 }
+
+/* Hide the top translation bar (more specific selectors) */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-banner-frame,
+body > .skiptranslate,
+top-frame.skiptranslate {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+}
+
+/* Force hide all Google Translate UI elements */
+[class*="goog-te"],
+[id*="goog-te"],
+[class*="VIpgJd"],
+[id*="google_translate"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

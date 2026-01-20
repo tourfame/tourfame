@@ -74,7 +74,7 @@ export default function Affiliate() {
                 合作夥伴計劃
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                加入 TourFame.com 合作夥伴計劃，與我們一起成長，賺取豐厚佣金
+                加入 <span className="notranslate">TourFame.com</span> 合作夥伴計劃，與我們一起成長，賺取豐厚佣金
               </p>
               <Button size="lg" onClick={() => {
                 const contactSection = document.getElementById('contact-section');

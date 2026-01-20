@@ -26,23 +26,7 @@ export default function About() {
     }
   ];
 
-  const milestones = [
-    {
-      year: "2024",
-      title: "平台上線",
-      description: "TourFame.com 正式推出，為香港旅客提供旅行團比較服務"
-    },
-    {
-      year: "2025",
-      title: "功能升級",
-      description: "推出智能推薦系統和用戶評價功能，提升用戶體驗"
-    },
-    {
-      year: "2026",
-      title: "持續成長",
-      description: "不斷擴充旅行團資料庫，優化搜尋和篩選功能"
-    }
-  ];
+
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -72,7 +56,7 @@ export default function About() {
                   我們的使命
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  TourFame.com 致力於為香港旅客提供最全面、最透明的旅行團比較平台。
+                  <span className="notranslate">TourFame.com</span> 致力於為香港旅客提供最全面、最透明的旅行團比較平台。
                   我們相信，每個人都應該能夠輕鬆找到最適合自己的旅行團，
                   享受美好的旅行體驗。通過整合多家旅行社的旅行團資訊，
                   提供真實的用戶評價和智能推薦，我們幫助您做出最明智的旅行決策。

@@ -1313,7 +1313,7 @@ export default function Admin() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 notranslate">
         <div>
           <h1 className="mb-2">管理員後台</h1>
           <p className="text-muted-foreground">
