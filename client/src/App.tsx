@@ -22,6 +22,7 @@ import TermsOfService from "./pages/TermsOfService";
 import FAQ from "./pages/FAQ";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import ContactDetail from "./pages/ContactDetail";
 import Affiliate from "./pages/Affiliate";
 import { CookieBanner } from "./components/CookieBanner";
 
@@ -60,6 +61,7 @@ function Router() {
       <Route path="/faq" component={FAQ} />
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
+      <Route path="/contact/:id" component={ContactDetail} />
       <Route path="/affiliate" component={Affiliate} />
       <Route path={"/admin"} component={Admin} />
       <Route path={"/login"} component={Login} />

@@ -58,12 +58,6 @@ export default function Contact() {
 
   const contactMethods = [
     {
-      icon: Mail,
-      title: "電郵聯絡",
-      description: "support@tourfame.com",
-      detail: "我們會在 24 小時內回覆您的電郵"
-    },
-    {
       icon: MessageSquare,
       title: "線上客服",
       description: "即時對話支援",

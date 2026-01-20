@@ -69,7 +69,14 @@ export default function Notifications() {
     if (!notification.isRead) {
       handleMarkAsRead(notification.id);
     }
-    setLocation(`/tours/${notification.tourId}`);
+    
+    // 如果是聯絡通知，跳轉到聯絡詳情頁面
+    if (notification.type === "contact") {
+      setLocation(`/contact/${notification.id}`);
+    } else {
+      // 其他通知跳轉到旅行團詳情頁面
+      setLocation(`/tours/${notification.tourId}`);
+    }
   };
 
   if (!isAuthenticated) {
@@ -151,7 +158,7 @@ export default function Notifications() {
                           <Bell className="h-4 w-4 text-primary" />
                         )}
                         <span className="font-medium">
-                          {notification.type === "review_reply" ? "評價作者回覆了您" : "有人向您提問"}
+                          {notification.type === "review_reply" ? "評價作者回覆了您" : notification.type === "contact" ? "提問" : "有人向您提問"}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           {new Date(notification.createdAt).toLocaleDateString("zh-TW", {
@@ -164,11 +171,13 @@ export default function Notifications() {
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground mb-2">
-                        來自：{notification.fromUserName || "未知用戶"}
+                        來自：{notification.fromUserName || notification.title || "未知用戶"}
                       </p>
-                      <p className="text-sm mb-2">
-                        旅行團：{notification.tourTitle || "未知旅行團"}
-                      </p>
+                      {notification.type !== "contact" && notification.tourTitle && (
+                        <p className="text-sm mb-2">
+                          旅行團：{notification.tourTitle}
+                        </p>
+                      )}
                       <div className="bg-muted p-3 rounded-md">
                         <p className="text-sm">{notification.replyContent}</p>
                       </div>
