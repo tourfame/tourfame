@@ -145,10 +145,7 @@ export default function TermsOfService() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">聯絡我們</h2>
             <p className="text-muted-foreground leading-relaxed">
-              如果您對本服務條款有任何疑問或疑慮，請透過以下方式聯絡我們：
-            </p>
-            <p className="text-muted-foreground leading-relaxed mt-3">
-              電郵：<a href="mailto:support@tourfame.com" className="text-primary hover:underline">support@tourfame.com</a>
+              如果您對本服務條款有任何疑問或疑慮，請透過<a href="/contact" className="text-primary hover:underline">聯絡我們</a>頁面的「發送訊息」功能與我們聯繫。
             </p>
           </section>
 
