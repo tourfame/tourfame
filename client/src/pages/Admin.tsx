@@ -3,6 +3,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -279,6 +280,8 @@ function TourCardsList() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deletingTourId, setDeletingTourId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTours, setSelectedTours] = useState<Set<number>>(new Set());
+  const [showBatchDeleteDialog, setShowBatchDeleteDialog] = useState(false);
 
   const { data: tours, refetch: refetchTours, isLoading } = trpc.admin.getAllTours.useQuery({ limit: 100 });
 
@@ -338,6 +341,48 @@ function TourCardsList() {
     deleteTourMutation.mutate({ tourId: deletingTourId });
   };
 
+  const batchDeleteToursMutation = trpc.admin.batchDeleteTours.useMutation({
+    onSuccess: () => {
+      toast.success(`成功刪除 ${selectedTours.size} 個旅行團`);
+      setShowBatchDeleteDialog(false);
+      setSelectedTours(new Set());
+      refetchTours();
+    },
+    onError: (error: any) => {
+      toast.error(`批量刪除失敗: ${error.message}`);
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked && filteredTours) {
+      setSelectedTours(new Set(filteredTours.map((tour: any) => tour.id)));
+    } else {
+      setSelectedTours(new Set());
+    }
+  };
+
+  const handleSelectTour = (tourId: number, checked: boolean) => {
+    const newSelected = new Set(selectedTours);
+    if (checked) {
+      newSelected.add(tourId);
+    } else {
+      newSelected.delete(tourId);
+    }
+    setSelectedTours(newSelected);
+  };
+
+  const handleBatchDelete = () => {
+    if (selectedTours.size === 0) {
+      toast.error("請至少選擇一個旅行團");
+      return;
+    }
+    setShowBatchDeleteDialog(true);
+  };
+
+  const confirmBatchDelete = () => {
+    batchDeleteToursMutation.mutate({ tourIds: Array.from(selectedTours) });
+  };
+
   // Filter tours by search query
   const filteredTours = tours?.filter((tour: any) => {
     if (!searchQuery.trim()) return true;
@@ -359,14 +404,25 @@ function TourCardsList() {
 
   return (
     <>
-      {/* Search */}
-      <div className="mb-4">
+      {/* Search and Batch Actions */}
+      <div className="mb-4 flex items-center justify-between gap-4">
         <Input
           placeholder="搜尋旅行社名稱、國家/地區..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="max-w-sm"
         />
+        {selectedTours.size > 0 && (
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={handleBatchDelete}
+            className="flex items-center gap-2"
+          >
+            <Trash2 className="h-4 w-4" />
+            刪除選中項目 ({selectedTours.size})
+          </Button>
+        )}
       </div>
 
       {/* Tour Cards Table */}
@@ -374,16 +430,41 @@ function TourCardsList() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-[50px]">
+                <Checkbox
+                  checked={filteredTours && filteredTours.length > 0 && selectedTours.size === filteredTours.length}
+                  onCheckedChange={handleSelectAll}
+                  aria-label="全選"
+                />
+              </TableHead>
+              <TableHead className="w-[80px]">刪除</TableHead>
               <TableHead className="w-[150px]">旅行社名稱</TableHead>
               <TableHead className="w-[120px]">國家/地區</TableHead>
               <TableHead>PDF鏈結</TableHead>
-              <TableHead className="w-[100px] text-right">操作</TableHead>
+              <TableHead className="w-[80px] text-right">編輯</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filteredTours && filteredTours.length > 0 ? (
               filteredTours.map((tour: any) => (
                 <TableRow key={tour.id}>
+                  <TableCell>
+                    <Checkbox
+                      checked={selectedTours.has(tour.id)}
+                      onCheckedChange={(checked) => handleSelectTour(tour.id, checked as boolean)}
+                      aria-label={`選擇 ${tour.agencyName}`}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDelete(tour.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
                   <TableCell className="font-medium">{tour.agencyName || "-"}</TableCell>
                   <TableCell>{tour.destination || "-"}</TableCell>
                   <TableCell>
@@ -402,29 +483,19 @@ function TourCardsList() {
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEdit(tour)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(tour.id)}
-                        className="text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEdit(tour)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                   暫無旅行團資料
                 </TableCell>
               </TableRow>
@@ -509,6 +580,37 @@ function TourCardsList() {
               disabled={deleteTourMutation.isPending}
             >
               {deleteTourMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  刪除中...
+                </>
+              ) : (
+                "刪除"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Batch Delete Confirmation Dialog */}
+      <Dialog open={showBatchDeleteDialog} onOpenChange={setShowBatchDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>確認批量刪除</DialogTitle>
+            <DialogDescription>
+              確定要刪除選中的 {selectedTours.size} 個旅行團嗎？此操作無法復原。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowBatchDeleteDialog(false)}>
+              取消
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmBatchDelete}
+              disabled={batchDeleteToursMutation.isPending}
+            >
+              {batchDeleteToursMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   刪除中...

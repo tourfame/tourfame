@@ -1033,6 +1033,21 @@ Return a JSON array of tour objects. If no tours found, return empty array.`,
       return { success: true };
     }),
 
+  batchDeleteTours: adminProcedure
+    .input(
+      z.object({
+        tourIds: z.array(z.number()),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { deleteTour } = await import("../db");
+      // Delete tours one by one
+      for (const tourId of input.tourIds) {
+        await deleteTour(tourId);
+      }
+      return { success: true, deletedCount: input.tourIds.length };
+    }),
+
   // User Management
   getAllUsers: adminProcedure.query(async () => {
     const { getAllUsers } = await import("../db");
