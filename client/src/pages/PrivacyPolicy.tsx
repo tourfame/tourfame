@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="container mx-auto px-4 py-12 max-w-4xl">
-        <h1 className="text-4xl font-bold mb-8">私隱政策及 Cookie 使用</h1>
+        <h1 className="text-4xl font-bold mb-8">私隱政策及 <span className="notranslate">Cookie</span> 使用</h1>
 
         <div className="prose prose-slate max-w-none space-y-6">
           <section>
@@ -29,25 +29,25 @@ export default function PrivacyPolicy() {
             <ul className="list-disc list-inside space-y-2 text-muted-foreground">
               <li>您提供的個人資料（如姓名、電郵地址）</li>
               <li>瀏覽資料（如訪問頁面、點擊連結、停留時間）</li>
-              <li>裝置資料（如瀏覽器類型、作業系統、IP 地址）</li>
-              <li>Cookie 和類似技術收集的資料</li>
+              <li>裝置資料（如瀏覽器類型、作業系統、<span className="notranslate">IP</span> 地址）</li>
+              <li><span className="notranslate">Cookie</span> 和類似技術收集的資料</li>
             </ul>
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold mb-4">Cookie 的使用</h2>
+            <h2 className="text-2xl font-semibold mb-4"><span className="notranslate">Cookie</span> 的使用</h2>
             <p className="text-muted-foreground leading-relaxed mb-3">
-              Cookie 是儲存在您裝置上的小型文字檔案，用於改善您的瀏覽體驗。我們使用以下類型的 Cookie：
+              <span className="notranslate">Cookie</span> 是儲存在您裝置上的小型文字檔案，用於改善您的瀏覽體驗。我們使用以下類型的 <span className="notranslate">Cookie</span>：
             </p>
             <ul className="list-disc list-inside space-y-2 text-muted-foreground">
               <li>
-                <strong>必要 Cookie</strong>：確保網站正常運作（如登入狀態、側邊欄偏好）
+                <strong>必要 <span className="notranslate">Cookie</span></strong>：確保網站正常運作（如登入狀態、側邊欄偏好）
               </li>
               <li>
-                <strong>分析 Cookie</strong>：幫助我們了解訪客如何使用網站（使用 Umami 分析工具）
+                <strong>分析 <span className="notranslate">Cookie</span></strong>：幫助我們了解訪客如何使用網站（使用 <span className="notranslate">Umami</span> 分析工具）
               </li>
               <li>
-                <strong>功能 Cookie</strong>：記住您的偏好設定，提供個人化體驗
+                <strong>功能 <span className="notranslate">Cookie</span></strong>：記住您的偏好設定，提供個人化體驗
               </li>
             </ul>
           </section>
@@ -55,7 +55,7 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-2xl font-semibold mb-4">我們使用的分析工具</h2>
             <p className="text-muted-foreground leading-relaxed">
-              本網站使用 <strong>Umami</strong>，一個注重私隱的開源網站分析工具。Umami 不會收集個人識別資料，不使用追蹤 Cookie，並且所有數據都經過匿名化處理。我們使用 Umami 來了解網站流量、熱門頁面和用戶行為模式，以改善我們的服務。
+              本網站使用 <strong><span className="notranslate">Umami</span></strong>，一個注重私隱的開源網站分析工具。<span className="notranslate">Umami</span> 不會收集個人識別資料，不使用追蹤 <span className="notranslate">Cookie</span>，並且所有數據都經過匿名化處理。我們使用 <span className="notranslate">Umami</span> 來了解網站流量、熱門頁面和用戶行為模式，以改善我們的服務。
             </p>
           </section>
 
@@ -88,15 +88,15 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold mb-4">管理 Cookie</h2>
+            <h2 className="text-2xl font-semibold mb-4">管理 <span className="notranslate">Cookie</span></h2>
             <p className="text-muted-foreground leading-relaxed">
-              您可以透過瀏覽器設定管理或刪除 Cookie。請注意，禁用某些 Cookie 可能會影響網站的功能和您的使用體驗。大多數瀏覽器允許您：
+              您可以透過瀏覽器設定管理或刪除 <span className="notranslate">Cookie</span>。請注意，禁用某些 <span className="notranslate">Cookie</span> 可能會影響網站的功能和您的使用體驗。大多數瀏覽器允許您：
             </p>
             <ul className="list-disc list-inside space-y-2 text-muted-foreground mt-3">
-              <li>查看和刪除現有的 Cookie</li>
-              <li>阻止第三方 Cookie</li>
-              <li>在接受 Cookie 前收到通知</li>
-              <li>完全禁用 Cookie</li>
+              <li>查看和刪除現有的 <span className="notranslate">Cookie</span></li>
+              <li>阻止第三方 <span className="notranslate">Cookie</span></li>
+              <li>在接受 <span className="notranslate">Cookie</span> 前收到通知</li>
+              <li>完全禁用 <span className="notranslate">Cookie</span></li>
             </ul>
           </section>
 

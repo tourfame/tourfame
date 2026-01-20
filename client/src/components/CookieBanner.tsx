@@ -36,12 +36,12 @@ export function CookieBanner() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex-1 text-sm text-foreground">
             <p>
-              本網站使用 cookies 以個人化及改善你的網站體驗；繼續瀏覽即表示你接受及同意我們的
+              本網站使用 <span className="notranslate">cookies</span> 以個人化及改善你的網站體驗；繼續瀏覽即表示你接受及同意我們的
               <a
                 href="/privacy-policy"
                 className="underline hover:text-primary ml-1"
               >
-                Cookie 政策及我們使用 Cookie
+                <span className="notranslate">Cookie</span> 政策及我們使用 <span className="notranslate">Cookie</span>
               </a>
               。
             </p>

@@ -239,7 +239,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
 
         {/* Disclaimer */}
         <p className="text-xs text-muted-foreground mb-3 italic">
-          免責聲明：旅行社WhatsApp、電話、旅行團行程、收費等資訊以旅行社官網為準，詳情請往官網查詢
+          免責聲明：旅行社<span className="notranslate">WhatsApp</span>、電話、旅行團行程、收費等資訊以旅行社官網為準，詳情請往官網查詢
         </p>
 
         {/* Price and CTA */}
@@ -259,7 +259,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
               <Button 
                 size="sm" 
                 variant="outline" 
-                className="p-2 rounded-full h-10 w-10" 
+                className="p-2 rounded-full h-10 w-10 notranslate" 
                 title="WhatsApp"
                 asChild
               >
@@ -290,7 +290,7 @@ export default function TourCard({ tour, onFavoriteChange }: TourCardProps) {
                 size="sm" 
                 variant="outline" 
                 className="p-2 rounded-full h-10 w-10" 
-                title="查看PDF文件"
+                title="查看 PDF 文件"
                 asChild
               >
                 <a href={tour.sourceUrl} target="_blank" rel="noopener noreferrer">

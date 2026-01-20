@@ -2669,3 +2669,28 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 測試管理員頁面在三種語言模式下的功能
 - [x] 為品牌名稱 TourFame.com 添加 notranslate class 保護
 - [x] 保存檢查點
+
+## 擴展 notranslate 保護範圍 (2026-01-20)
+- [ ] 掃描所有頁面文件,識別需要保護的專業術語和技術名詞
+- [ ] 為識別出的專業術語添加 notranslate class 保護
+- [ ] 測試多語言模式下的術語保護效果
+- [ ] 保存檢查點
+
+
+## 防止管理員介面被 Google Translate 翻譯 (2026-01-20)
+- [x] 為管理員頁面添加 notranslate class,防止 Google Translate 翻譯導致 React DOM 錯誤
+- [x] 在 index.html 中添加條件判斷,管理員頁面完全禁用 Google Translate
+- [x] 強化 CSS 規則隱藏 Google Translate UI 元素
+- [x] 測試管理員頁面在三種語言模式下的功能
+- [x] 為品牌名稱 TourFame.com 添加 notranslate class 保護
+- [x] 保存檢查點
+
+## 擴展 notranslate 保護範圍 (2026-01-20)
+- [x] 掃描所有頁面文件,識別需要保護的專業術語和技術名詞
+- [x] 為 FAQ.tsx 中的 TourFame.com, WhatsApp, PDF 添加 notranslate class
+- [x] 為 PrivacyPolicy.tsx 中的 Cookie, Umami, IP 添加 notranslate class
+- [x] 為 CookieBanner.tsx 中的 cookies, Cookie 添加 notranslate class
+- [x] 為 TourCard.tsx 中的 WhatsApp 添加 notranslate class
+- [x] 修復 FAQ.tsx HTML 渲染問題,使用 dangerouslySetInnerHTML
+- [x] 測試多語言模式下的術語保護效果
+- [x] 保存檢查點
