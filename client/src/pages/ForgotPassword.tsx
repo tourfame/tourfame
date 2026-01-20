@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
@@ -11,34 +10,59 @@ import { ArrowLeft, Mail } from "lucide-react";
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const forgotPasswordMutation = trpc.auth.forgotPassword.useMutation({
     onSuccess: () => {
       setIsSubmitted(true);
+      setIsSubmitting(false);
       toast.success("重設密碼連結已發送到您的電郵");
     },
     onError: (error) => {
+      setIsSubmitting(false);
       toast.error(error.message || "發送失敗，請稍後再試");
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!email.trim()) {
+  // 驗證電郵格式
+  const validateEmail = useCallback((emailValue: string): boolean => {
+    if (!emailValue || emailValue.trim() === "") {
       toast.error("請輸入電郵地址");
-      return;
+      return false;
     }
-
-    // 自定義 email 驗證
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(emailValue.trim())) {
       toast.error("請輸入有效的電郵地址");
-      return;
+      return false;
     }
+    return true;
+  }, []);
 
-    forgotPasswordMutation.mutate({ email });
-  };
+  const handleSubmit = useCallback(() => {
+    if (isSubmitting) return;
+    
+    const trimmedEmail = email.trim();
+    if (!validateEmail(trimmedEmail)) return;
+
+    setIsSubmitting(true);
+    forgotPasswordMutation.mutate({ email: trimmedEmail });
+  }, [email, isSubmitting, validateEmail, forgotPasswordMutation]);
+
+  // 處理按鍵事件
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSubmit();
+    }
+  }, [handleSubmit]);
+
+  const handleResend = useCallback(() => {
+    setIsSubmitted(false);
+    setEmail("");
+  }, []);
+
+  // 共用的輸入框樣式
+  const inputClassName = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1a4d2e] to-[#2d5a3d] p-4">
@@ -51,31 +75,36 @@ export default function ForgotPassword() {
         </CardHeader>
         
         {!isSubmitted ? (
-          <form onSubmit={handleSubmit} noValidate>
+          <div>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">電郵地址</Label>
+                <Label htmlFor="forgot-email">電郵地址</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="text"
+                  <input
+                    id="forgot-email"
+                    name="forgot-email"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    className={`${inputClassName} pl-10`}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
-
-                    required
+                    onKeyDown={handleKeyDown}
+                    placeholder=""
                   />
                 </div>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col space-y-4 mt-6">
               <Button
-                type="submit"
+                type="button"
                 className="w-full"
-                disabled={forgotPasswordMutation.isPending}
+                disabled={isSubmitting || forgotPasswordMutation.isPending}
+                onClick={handleSubmit}
               >
-                {forgotPasswordMutation.isPending ? "發送中..." : "發送重設連結"}
+                {isSubmitting || forgotPasswordMutation.isPending ? "發送中..." : "發送重設連結"}
               </Button>
               <div className="text-sm text-center">
                 <Link href="/login" className="text-primary hover:underline inline-flex items-center gap-1" onClick={() => window.scrollTo(0, 0)}>
@@ -84,7 +113,7 @@ export default function ForgotPassword() {
                 </Link>
               </div>
             </CardFooter>
-          </form>
+          </div>
         ) : (
           <>
             <CardContent className="space-y-4">
@@ -103,12 +132,10 @@ export default function ForgotPassword() {
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
               <Button
+                type="button"
                 variant="outline"
                 className="w-full"
-                onClick={() => {
-                  setIsSubmitted(false);
-                  setEmail("");
-                }}
+                onClick={handleResend}
               >
                 重新發送
               </Button>

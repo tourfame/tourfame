@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
@@ -15,6 +14,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [returnPath, setReturnPath] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // 從 URL 參數中獲取返回路徑
   useEffect(() => {
@@ -37,22 +37,54 @@ export default function Login() {
       }
     },
     onError: (error) => {
+      setIsSubmitting(false);
       toast.error(error.message || "登入失敗");
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // 自定義 email 驗證
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      toast.error("請輸入有效的電郵地址");
-      return;
+  // 驗證電郵格式
+  const validateEmail = useCallback((emailValue: string): boolean => {
+    if (!emailValue || emailValue.trim() === "") {
+      toast.error("請輸入電郵地址");
+      return false;
     }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailValue.trim())) {
+      toast.error("請輸入有效的電郵地址");
+      return false;
+    }
+    return true;
+  }, []);
+
+  // 驗證密碼
+  const validatePassword = useCallback((passwordValue: string): boolean => {
+    if (!passwordValue || passwordValue === "") {
+      toast.error("請輸入密碼");
+      return false;
+    }
+    return true;
+  }, []);
+
+  const handleLogin = useCallback(() => {
+    if (isSubmitting) return;
     
-    loginMutation.mutate({ email, password });
-  };
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password;
+
+    if (!validateEmail(trimmedEmail)) return;
+    if (!validatePassword(trimmedPassword)) return;
+
+    setIsSubmitting(true);
+    loginMutation.mutate({ email: trimmedEmail, password: trimmedPassword });
+  }, [email, password, isSubmitting, validateEmail, validatePassword, loginMutation]);
+
+  // 處理按鍵事件
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleLogin();
+    }
+  }, [handleLogin]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1a4d2e] to-[#2d5a3d] p-4">
@@ -63,32 +95,46 @@ export default function Login() {
             輸入您的電郵和密碼以登入
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit} noValidate>
+        <div>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">電郵</Label>
-              <Input
-                id="email"
-                type="text"
+              <Label htmlFor="login-email">電郵</Label>
+              <input
+                id="login-email"
+                name="login-email"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
+                onKeyDown={handleKeyDown}
+                placeholder=""
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">密碼</Label>
+              <Label htmlFor="login-password">密碼</Label>
               <div className="relative">
-                <Input
-                  id="password"
+                <input
+                  id="login-password"
+                  name="login-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pr-10"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
+                  onKeyDown={handleKeyDown}
+                  placeholder=""
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  tabIndex={-1}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -106,11 +152,12 @@ export default function Login() {
           </CardContent>
           <CardFooter className="flex flex-col space-y-4 mt-6">
             <Button
-              type="submit"
+              type="button"
               className="w-full"
-              disabled={loginMutation.isPending}
+              disabled={isSubmitting || loginMutation.isPending}
+              onClick={handleLogin}
             >
-              {loginMutation.isPending ? "登入中..." : "登入"}
+              {isSubmitting || loginMutation.isPending ? "登入中..." : "登入"}
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               還沒有帳號？{" "}
@@ -125,7 +172,7 @@ export default function Login() {
               </Link>
             </div>
           </CardFooter>
-        </form>
+        </div>
       </Card>
     </div>
   );

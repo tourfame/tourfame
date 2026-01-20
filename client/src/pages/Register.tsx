@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
@@ -17,6 +16,7 @@ export default function Register() {
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: () => {
@@ -25,37 +25,75 @@ export default function Register() {
       window.location.reload(); // Reload to update auth state
     },
     onError: (error) => {
+      setIsSubmitting(false);
       toast.error(error.message || "註冊失敗");
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // 自定義 email 驗證
+  // 驗證電郵格式
+  const validateEmail = useCallback((emailValue: string): boolean => {
+    if (!emailValue || emailValue.trim() === "") {
+      toast.error("請輸入電郵地址");
+      return false;
+    }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(emailValue.trim())) {
       toast.error("請輸入有效的電郵地址");
-      return;
+      return false;
+    }
+    return true;
+  }, []);
+
+  // 驗證表單
+  const validateForm = useCallback((): boolean => {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName) {
+      toast.error("請輸入用戶名稱");
+      return false;
+    }
+
+    if (!validateEmail(trimmedEmail)) {
+      return false;
+    }
+
+    if (!password || password.length < 6) {
+      toast.error("密碼至少需要6個字符");
+      return false;
     }
 
     if (password !== confirmPassword) {
       toast.error("密碼不一致");
-      return;
+      return false;
     }
 
-    if (password.length < 6) {
-      toast.error("密碼至少需要6個字符");
-      return;
-    }
+    return true;
+  }, [name, email, password, confirmPassword, validateEmail]);
 
-    if (!name.trim()) {
-      toast.error("請輸入用戶名稱");
-      return;
-    }
+  const handleRegister = useCallback(() => {
+    if (isSubmitting) return;
+    
+    if (!validateForm()) return;
 
-    registerMutation.mutate({ email, password, name });
-  };
+    setIsSubmitting(true);
+    registerMutation.mutate({ 
+      email: email.trim(), 
+      password, 
+      name: name.trim() 
+    });
+  }, [email, password, name, isSubmitting, validateForm, registerMutation]);
+
+  // 處理按鍵事件
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleRegister();
+    }
+  }, [handleRegister]);
+
+  // 共用的輸入框樣式
+  const inputClassName = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1a4d2e] to-[#2d5a3d] p-4">
@@ -66,43 +104,62 @@ export default function Register() {
             創建您的帳號以開始使用
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit} noValidate>
+        <div>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">用戶名稱（必填）</Label>
-              <Input
-                id="name"
-                type="text"
+              <Label htmlFor="register-name">用戶名稱（必填）</Label>
+              <input
+                id="register-name"
+                name="register-name"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                className={inputClassName}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                required
+                onKeyDown={handleKeyDown}
+                placeholder=""
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">電郵</Label>
-              <Input
-                id="email"
-                type="text"
+              <Label htmlFor="register-email">電郵</Label>
+              <input
+                id="register-email"
+                name="register-email"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                className={inputClassName}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
+                onKeyDown={handleKeyDown}
+                placeholder=""
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">密碼</Label>
+              <Label htmlFor="register-password">密碼</Label>
               <div className="relative">
-                <Input
-                  id="password"
+                <input
+                  id="register-password"
+                  name="register-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  className={`${inputClassName} pr-10`}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
+                  onKeyDown={handleKeyDown}
+                  placeholder=""
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  tabIndex={-1}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -113,19 +170,27 @@ export default function Register() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">確認密碼</Label>
+              <Label htmlFor="register-confirm-password">確認密碼</Label>
               <div className="relative">
-                <Input
-                  id="confirmPassword"
+                <input
+                  id="register-confirm-password"
+                  name="register-confirm-password"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  className={`${inputClassName} pr-10`}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
+                  onKeyDown={handleKeyDown}
+                  placeholder=""
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  tabIndex={-1}
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -138,11 +203,12 @@ export default function Register() {
           </CardContent>
           <CardFooter className="flex flex-col space-y-4 mt-6">
             <Button
-              type="submit"
+              type="button"
               className="w-full"
-              disabled={registerMutation.isPending}
+              disabled={isSubmitting || registerMutation.isPending}
+              onClick={handleRegister}
             >
-              {registerMutation.isPending ? "註冊中..." : "註冊"}
+              {isSubmitting || registerMutation.isPending ? "註冊中..." : "註冊"}
             </Button>
             <div className="text-xs text-center text-muted-foreground">
               點擊「註冊」即表示您同意我們的{" "}
@@ -167,7 +233,7 @@ export default function Register() {
               </Link>
             </div>
           </CardFooter>
-        </form>
+        </div>
       </Card>
     </div>
   );
