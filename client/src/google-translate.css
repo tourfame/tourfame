@@ -1,0 +1,18 @@
+/* Hide Google Translate toolbar */
+.goog-te-banner-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+/* Hide Google Translate element */
+#google_translate_element {
+  display: none !important;
+}
+
+/* Optional: Style the language selector if needed */
+.goog-te-combo {
+  display: none !important;
+}

@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
-import { Menu, X, User, LogOut, MapPin } from "lucide-react";
+import { Menu, X, User, LogOut, MapPin, Languages } from "lucide-react";
 import { useState } from "react";
 import {
   DropdownMenu,
@@ -63,6 +63,34 @@ export default function Navbar() {
 
           {/* Right Side Actions - Only show on large screens */}
           <div className="hidden lg:flex items-center space-x-4">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" title="選擇語言">
+                  <Languages className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'zh-TW'; select.dispatchEvent(new Event('change')); }
+                }}>
+                  繁體中文
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'zh-CN'; select.dispatchEvent(new Event('change')); }
+                }}>
+                  简体中文
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
+                }}>
+                  English
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -182,6 +210,37 @@ export default function Navbar() {
                 搜尋旅行團
               </a>
             </Link>
+            {/* Language Selector for Mobile */}
+            <div className="pt-4 mt-4 border-t border-border">
+              <p className="text-sm font-medium mb-2 px-2">選擇語言</p>
+              <button
+                className="block w-full text-left py-2 px-2 text-foreground hover:text-primary transition-colors"
+                onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'zh-TW'; select.dispatchEvent(new Event('change')); }
+                }}
+              >
+                繁體中文
+              </button>
+              <button
+                className="block w-full text-left py-2 px-2 text-foreground hover:text-primary transition-colors"
+                onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'zh-CN'; select.dispatchEvent(new Event('change')); }
+                }}
+              >
+                简体中文
+              </button>
+              <button
+                className="block w-full text-left py-2 px-2 text-foreground hover:text-primary transition-colors"
+                onClick={() => {
+                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                  if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
+                }}
+              >
+                English
+              </button>
+            </div>
             <div className="pt-6 mt-4 border-t border-border space-y-2">
               {isAuthenticated && user ? (
                 <>
