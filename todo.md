@@ -2694,3 +2694,32 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 修復 FAQ.tsx HTML 渲染問題,使用 dangerouslySetInnerHTML
 - [x] 測試多語言模式下的術語保護效果
 - [x] 保存檢查點
+
+
+## 為「鏈結」、「存檔」、「存檔編號」添加 notranslate 保護 (2026-01-20)
+- [ ] 搜尋「鏈結」、「存檔」、「存檔編號」在網站中的出現位置
+- [ ] 為識別出的術語添加 notranslate class 保護
+- [ ] 測試術語保護效果
+- [ ] 保存檢查點
+
+
+## 排查 Google Translate 導致的 React DOM 錯誤 (2026-01-20)
+- [x] 測試所有頁面在 Google Translate 翻譯模式下的表現（已測試 6 個頁面）
+- [x] 識別出現 React DOM 錯誤的頁面和組件（僅管理員頁面）
+- [x] 分析錯誤原因並提供解決方案（已創建分析報告）
+- [x] 實施修復方案並測試驗證（管理員頁面已修復）
+- [x] 發現路由不匹配問題（/terms vs /terms-of-service）
+- [x] 創建詳細測試報告和技術分析報告
+- [x] 保存檢查點
+
+
+## 修復路由不匹配並測試動態頁面 (2026-01-20)
+- [x] 修復路由不匹配問題，統一為 /terms-of-service
+- [x] 測試旅行團列表頁面 (/tours) 的 Google Translate 相容性
+- [x] 測試收藏頁面 (/favorites) 的 Google Translate 相容性
+- [x] 測試推薦頁面 (/recommendations) 的 Google Translate 相容性
+- [x] 測試聯絡我們頁面 (/contact) 的 Google Translate 相容性
+- [x] 測試合作夥伴頁面 (/affiliate) 的 Google Translate 相容性
+- [x] 分析測試結果並提供解決方案
+- [x] 創建最終測試結論報告
+- [x] 保存檢查點

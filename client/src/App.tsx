@@ -57,7 +57,7 @@ function Router() {
       <Route path={"/recommendations"} component={Recommendations} />
       <Route path={"/notifications"} component={Notifications} />
       <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/terms" component={TermsOfService} />
+      <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/faq" component={FAQ} />
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
