@@ -2761,3 +2761,11 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 更新其他使用 Logo 的位置
 - [x] 測試所有頁面 Logo 顯示
 - [x] 保存檢查點
+
+
+## 更新 Favicon 使用首頁 Logo (2026-01-20)
+- [x] 檢查現有 favicon 設定
+- [x] 更新 favicon.ico
+- [x] 更新 apple-touch-icon.png  
+- [x] 測試瀏覽器標籤圖標顯示
+- [x] 保存檢查點
