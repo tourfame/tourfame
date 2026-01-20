@@ -19,6 +19,53 @@
     <div id="google_translate_element"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script type="text/javascript">
+      // 在管理員頁面清除 Google Translate 狀態（最早期執行）
+      if (window.location.pathname.startsWith('/admin')) {
+        // 立即刪除 Google Translate cookies
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + window.location.hostname;
+        
+        // 重置頁面語言
+        document.documentElement.lang = 'zh-TW';
+        document.documentElement.removeAttribute('translate');
+        document.body.classList.add('notranslate');
+        
+        // 移除 Google Translate 元素（如果存在）
+        var removeGoogleTranslateElements = function() {
+          var banner = document.querySelector('.goog-te-banner-frame');
+          if (banner) banner.remove();
+          
+          var container = document.getElementById('google_translate_element');
+          if (container) container.remove();
+          
+          // 移除所有 Google Translate 添加的 font 標籤
+          var fonts = document.querySelectorAll('font');
+          fonts.forEach(function(font) {
+            var parent = font.parentNode;
+            if (parent) {
+              while (font.firstChild) {
+                parent.insertBefore(font.firstChild, font);
+              }
+              parent.removeChild(font);
+            }
+          });
+        };
+        
+        // 立即執行一次
+        removeGoogleTranslateElements();
+        
+        // 在 DOM 載入後再執行一次
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', removeGoogleTranslateElements);
+        } else {
+          removeGoogleTranslateElements();
+        }
+        
+        // 延遲再次清除（確保完全移除）
+        setTimeout(removeGoogleTranslateElements, 100);
+        setTimeout(removeGoogleTranslateElements, 500);
+      }
+      
       // 只在非管理員頁面載入 Google Translate
       if (!window.location.pathname.startsWith('/admin')) {
         function googleTranslateElementInit() {

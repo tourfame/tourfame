@@ -648,6 +648,47 @@ const categories = [
 ] as const;
 
 export default function Admin() {
+  // 清除 Google Translate 狀態，防止閃爍問題
+  useEffect(() => {
+    // 強制移除 Google Translate 元素
+    const removeGoogleTranslate = () => {
+      // 移除 Google Translate 工具欄
+      const banner = document.querySelector('.goog-te-banner-frame');
+      if (banner) banner.remove();
+      
+      // 移除 Google Translate 容器
+      const container = document.querySelector('#google_translate_element');
+      if (container) container.remove();
+      
+      // 重置頁面語言
+      document.documentElement.lang = 'zh-TW';
+      document.documentElement.removeAttribute('translate');
+      
+      // 刪除 Google Translate cookies
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + window.location.hostname;
+      
+      // 移除所有 Google Translate 添加的 font 標籤
+      const fonts = document.querySelectorAll('font');
+      fonts.forEach(font => {
+        const parent = font.parentNode;
+        if (parent) {
+          while (font.firstChild) {
+            parent.insertBefore(font.firstChild, font);
+          }
+          parent.removeChild(font);
+        }
+      });
+    };
+    
+    removeGoogleTranslate();
+    
+    // 延遲再次清除（確保完全移除）
+    const timer = setTimeout(removeGoogleTranslate, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
   const [url, setUrl] = useState("");
   const [agencyId, setAgencyId] = useState<number | null>(null);
   const [category, setCategory] = useState<"japan" | "thailand" | "korea" | "taiwan" | "vietnam" | "singapore" | "malaysia" | "indonesia" | "philippines" | "australia" | "france" | "uk" | "italy" | "asia" | "long_haul" | "china_long_haul" | "guangdong">("japan");
