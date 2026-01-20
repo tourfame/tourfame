@@ -655,6 +655,25 @@ export default function Admin() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [scrapedTours, setScrapedTours] = useState<any[]>([]);
+
+  // Helper function to normalize days and nights
+  const normalizeDaysAndNights = (tours: any[]) => {
+    return tours.map(tour => {
+      let days = tour.days;
+      let nights = tour.nights;
+
+      // If only days is provided, calculate nights
+      if ((days !== undefined && days !== null && days > 0) && (nights === undefined || nights === null || nights === 0)) {
+        nights = days - 1;
+      }
+      // If only nights is provided, calculate days
+      else if ((nights !== undefined && nights !== null && nights > 0) && (days === undefined || days === null || days === 0)) {
+        days = nights + 1;
+      }
+
+      return { ...tour, days, nights };
+    });
+  };
   const [scrapedUrl, setScrapedUrl] = useState<string>("");
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [editingScrapedIndex, setEditingScrapedIndex] = useState<number | null>(null);
@@ -732,7 +751,7 @@ export default function Admin() {
         : `✅ 成功抓取 ${data.toursFound} 個旅行團（提取了 ${data.extractedLength || 0} 字符）`;
       toast.success(message, { duration: 5000 });
       
-      setScrapedTours(data.tours);
+      setScrapedTours(normalizeDaysAndNights(data.tours));
       setScrapedUrl(url); // 保存原始 URL
       setShowImportDialog(true);
       setUrl("");
@@ -778,7 +797,7 @@ export default function Admin() {
         : `✅ 成功抓取 ${data.toursFound} 個旅行團（提取了 ${data.extractedLength || 0} 字符）`;
       toast.success(message, { duration: 5000 });
       
-      setScrapedTours(data.tours);
+      setScrapedTours(normalizeDaysAndNights(data.tours));
       setShowImportDialog(true);
       refetchJobs();
     },
@@ -1684,7 +1703,7 @@ export default function Admin() {
 
                     if (successCount > 0) {
                       toast.success(`✅ 成功抓取 ${successCount} 個任務，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
-                      setScrapedTours(allTours);
+                      setScrapedTours(normalizeDaysAndNights(allTours));
                       setShowImportDialog(true);
                       setSelectedJobIds(new Set());
                     } else {
@@ -1743,7 +1762,7 @@ export default function Admin() {
 
                     if (successCount > 0) {
                       toast.success(`✅ 成功重試 ${successCount} 個任務，共找到 ${allTours.length} 個旅行團${failCount > 0 ? `（${failCount} 個失敗）` : ''}`, { duration: 5000 });
-                      setScrapedTours(allTours);
+                      setScrapedTours(normalizeDaysAndNights(allTours));
                       setShowImportDialog(true);
                       setSelectedJobIds(new Set());
                     } else {
@@ -1912,13 +1931,8 @@ export default function Admin() {
                                 // Filter out deleted tours
                                 const deletedIndices = deletedTourIndices.get(job.id) || new Set();
                                 const filteredTours = allTours
-                                  .filter((_: any, index: number) => !deletedIndices.has(index))
-                                  .map((tour: any) => ({
-                                    ...tour,
-                                    // Auto-calculate nights as days - 1 if not already set
-                                    nights: tour.nights !== undefined && tour.nights !== null ? tour.nights : (tour.days ? tour.days - 1 : 0)
-                                  }));
-                                setScrapedTours(filteredTours);
+                                  .filter((_: any, index: number) => !deletedIndices.has(index));
+                                setScrapedTours(normalizeDaysAndNights(filteredTours));
                                 
                                 // If sourceUrl exists but no pdfUrl, upload PDF on-demand
                                 if (job.sourceUrl && !job.pdfUrl) {
@@ -2668,9 +2682,9 @@ export default function Admin() {
                               );
                             })()}
                             <div>
-                              {tour.days && tour.days > 0 && `${tour.days}日`}
-                              {tour.nights && tour.nights > 0 && `${tour.nights}夜`}
-                              {((tour.days && tour.days > 0) || (tour.nights && tour.nights > 0)) && ' · '}
+                            {tour.days > 0 ? `${tour.days}日` : ''}
+                            {tour.nights > 0 ? `${tour.nights}夜` : ''}
+                            {' · '}
                               {tour.price && tour.price > 0 ? (
                                 <span>HK${tour.price}</span>
                               ) : (
@@ -2906,16 +2920,12 @@ export default function Admin() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-4 text-sm">
-                      {tour.days && tour.days > 0 && (
-                        <div>
-                          <span className="font-semibold">天數：</span> {tour.days} 天
-                        </div>
-                      )}
-                      {tour.nights && tour.nights > 0 && (
-                        <div>
-                          <span className="font-semibold">夜數：</span> {tour.nights} 夜
-                        </div>
-                      )}
+                      <div>
+                        <span className="font-semibold">天數：</span> {tour.days || 0} 天
+                      </div>
+                      <div>
+                        <span className="font-semibold">夜數：</span> {tour.nights || 0} 夜
+                      </div>
                       {tour.price && tour.price > 0 && (
                         <div>
                           <span className="font-semibold">價格：</span> HKD {tour.price}
