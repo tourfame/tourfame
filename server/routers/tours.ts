@@ -369,15 +369,47 @@ export const toursRouter = router({
         isAuthorReply,
       });
       
-      // Create notification for the review author (if not replying to own review)
-      if (review && review.userId !== ctx.user.id) {
-        await createNotification({
-          userId: review.userId,
-          type: isAuthorReply ? "review_reply" : "review_question",
-          reviewId: input.reviewId,
-          replyId: result,
-          fromUserId: ctx.user.id,
-        });
+      // Create notifications
+      if (review) {
+        if (isAuthorReply) {
+          // If author is replying, notify all non-author users who have replied
+          const allReplies = await getReviewReplies(input.reviewId);
+          const uniqueUserIds = new Set<number>();
+          
+          allReplies.forEach((reply: any) => {
+            if (ctx.user && reply.userId !== ctx.user.id && reply.userId !== review.userId) {
+              uniqueUserIds.add(reply.userId);
+            }
+          });
+          
+          // Create notification for each unique user
+          for (const userId of Array.from(uniqueUserIds)) {
+            await createNotification({
+              userId,
+              type: "review_reply",
+              title: `${review.userName || "評價作者"}回覆了您`,
+              content: input.content,
+              reviewId: input.reviewId,
+              replyId: result,
+              fromUserId: ctx.user.id,
+              tourId: review.tourId,
+            });
+          }
+        } else {
+          // If non-author is asking/replying, notify the review author
+          if (review.userId !== ctx.user.id) {
+            await createNotification({
+              userId: review.userId,
+              type: "review_question",
+              title: `${ctx.user.name || "用戶"}向您提問`,
+              content: input.content,
+              reviewId: input.reviewId,
+              replyId: result,
+              fromUserId: ctx.user.id,
+              tourId: review.tourId,
+            });
+          }
+        }
       }
       
       return { success: true, replyId: result };

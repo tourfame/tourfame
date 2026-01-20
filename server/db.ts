@@ -1790,10 +1790,13 @@ export async function getAdStatistics(adId: number) {
 
 export async function createNotification(data: {
   userId: number;
-  type: "review_reply" | "review_question";
-  reviewId: number;
-  replyId: number;
-  fromUserId: number;
+  type: "review_reply" | "review_question" | "contact";
+  title: string;
+  content: string;
+  reviewId?: number;
+  replyId?: number;
+  fromUserId?: number;
+  tourId?: number;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

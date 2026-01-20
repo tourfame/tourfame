@@ -73,9 +73,13 @@ export default function Notifications() {
     // 如果是聯絡通知，跳轉到聯絡詳情頁面
     if (notification.type === "contact") {
       setLocation(`/contact/${notification.id}`);
-    } else {
-      // 其他通知跳轉到旅行團詳情頁面
-      setLocation(`/tours/${notification.tourId}`);
+    } else if (notification.tourId) {
+      // 評價回覆/提問通知，跳轉到旅行團詳情頁面（帶上 reviewId 參數）
+      if (notification.reviewId) {
+        setLocation(`/tour/${notification.tourId}#review-${notification.reviewId}`);
+      } else {
+        setLocation(`/tour/${notification.tourId}`);
+      }
     }
   };
 

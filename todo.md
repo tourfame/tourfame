@@ -2498,4 +2498,39 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 創建提問詳情頁面組件（ContactDetail.tsx）
 - [x] 刪除 Contact 頁面的「電郵聯絡」卡片
 - [x] 測試功能
+- [x] 保存檢查點 (version: 3f22a4b8)
+
+## 修復評價提問通知功能（2026-01-20）
+
+### 需求描述
+當有人向評價作者（例如 a@a.com）提問時，評價作者應該在「回覆通知」頁面收到通知。點擊通知卡片應跳轉到該評價的詳情頁面，顯示用戶的提問。
+
+### 問題分析
+1. 目前「回覆通知」頁面顯示「暫無通知」，表示通知沒有正確創建
+2. TypeScript 錯誤：`createNotification` 函數需要適配新的 schema 結構（添加 title 和 content 欄位）
+3. 通知點擊跳轉邏輯需要修改，跳轉到評價詳情頁面而非 ContactDetail 頁面
+
+### 實現內容
+- [ ] 檢查 server/db.ts 的 createNotification 函數
+- [ ] 修復 createNotification 函數適配新 schema（添加 title 和 content 參數）
+- [ ] 修復 server/routers/tours.ts 的回覆通知創建邏輯
+- [ ] 修改 Notifications.tsx 的點擊跳轉邏輯（評價回覆通知跳轉到評價詳情）
+- [ ] 測試通知創建和跳轉功能
+- [ ] 保存檢查點
+
+## 修復評價提問通知功能（用戶需求 2026-01-20）
+
+### 問題描述
+- 當用戶向評價作者（a@a.com）提問時，作者沒有收到通知
+- 當評價作者回覆提問者時，提問者沒有收到通知
+- TypeScript 錯誤：createNotification 函數需要適配新的資料庫結構
+
+### 修復內容
+- [x] 修復 createNotification 函數，添加 title 和 content 參數
+- [x] 修復評價回覆通知創建邏輯：
+  - 當用戶向評價作者提問時，通知評價作者
+  - 當評價作者回覆提問者時，通知提問者（不是作者自己）
+- [x] 修改通知點擊跳轉：點擊通知跳轉到評價詳情頁面（帶上 reviewId 錨點）
+- [x] 創建測試指南文檔
+- [ ] 用戶測試通知功能
 - [ ] 保存檢查點

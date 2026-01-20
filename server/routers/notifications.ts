@@ -79,9 +79,8 @@ export const notificationsRouter = router({
         await createNotification({
           userId: admin.id,
           type: "contact",
-          title: `新的聯絡表單：${input.subject}`,
-          content: `姓名：${input.name}\n電郵：${input.email}\n\n${input.message}`,
-          relatedId: null,
+          title: input.name,
+          content: `主旨：${input.subject}\n\n${input.message}\n\n電郵：${input.email}`,
         });
       }
 
