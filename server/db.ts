@@ -1872,3 +1872,14 @@ export async function deleteNotification(notificationId: number, userId: number)
     .delete(notifications)
     .where(and(eq(notifications.id, notificationId), eq(notifications.userId, userId)));
 }
+
+// ==================== Get All Admin Users ====================
+export async function getAllAdminUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(users)
+    .where(eq(users.role, "admin"));
+}

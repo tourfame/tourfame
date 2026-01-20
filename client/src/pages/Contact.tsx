@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, MessageSquare, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -17,12 +18,8 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    // Simulate form submission
-    setTimeout(() => {
+  const createContactNotificationMutation = trpc.notifications.createContactNotification.useMutation({
+    onSuccess: () => {
       toast.success("訊息已發送！我們會盡快回覆您。");
       setFormData({
         name: "",
@@ -31,7 +28,23 @@ export default function Contact() {
         message: ""
       });
       setIsSubmitting(false);
-    }, 1000);
+    },
+    onError: (error) => {
+      toast.error(error.message || "發送失敗，請稍後再試");
+      setIsSubmitting(false);
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    createContactNotificationMutation.mutate({
+      name: formData.name,
+      email: formData.email,
+      subject: formData.subject,
+      message: formData.message,
+    });
   };
 
   const handleChange = (

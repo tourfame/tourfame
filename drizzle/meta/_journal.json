@@ -162,6 +162,20 @@
       "when": 1768865360817,
       "tag": "0023_striped_liz_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1768867402313,
+      "tag": "0024_public_pete_wisdom",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1768867605590,
+      "tag": "0025_smart_crystal",
+      "breakpoints": true
     }
   ]
 }

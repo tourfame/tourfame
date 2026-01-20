@@ -79,21 +79,7 @@ export default function About() {
                 </p>
               </div>
 
-              {/* Stats */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-                <div className="text-center p-6 bg-card border border-border rounded-lg">
-                  <div className="text-4xl font-bold text-primary mb-2">1000+</div>
-                  <div className="text-muted-foreground">旅行團資訊</div>
-                </div>
-                <div className="text-center p-6 bg-card border border-border rounded-lg">
-                  <div className="text-4xl font-bold text-primary mb-2">50+</div>
-                  <div className="text-muted-foreground">合作旅行社</div>
-                </div>
-                <div className="text-center p-6 bg-card border border-border rounded-lg">
-                  <div className="text-4xl font-bold text-primary mb-2">10000+</div>
-                  <div className="text-muted-foreground">用戶評價</div>
-                </div>
-              </div>
+
             </div>
           </div>
         </section>
@@ -106,7 +92,7 @@ export default function About() {
                 我們的核心價值
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {values.map((value, index) => {
+                {values.filter(v => v.title !== "品質保證").map((value, index) => {
                   const Icon = value.icon;
                   return (
                     <div
@@ -134,41 +120,7 @@ export default function About() {
           </div>
         </section>
 
-        {/* Timeline Section */}
-        <section className="py-16">
-          <div className="container">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold text-foreground text-center mb-12">
-                發展歷程
-              </h2>
-              <div className="space-y-8">
-                {milestones.map((milestone, index) => (
-                  <div
-                    key={index}
-                    className="flex gap-6 items-start"
-                  >
-                    <div className="flex-shrink-0 w-20 text-right">
-                      <div className="text-2xl font-bold text-primary">
-                        {milestone.year}
-                      </div>
-                    </div>
-                    <div className="flex-shrink-0 pt-2">
-                      <div className="w-4 h-4 bg-primary rounded-full"></div>
-                    </div>
-                    <div className="flex-1 pb-8 border-l-2 border-border pl-6 -ml-2">
-                      <h3 className="text-xl font-semibold text-foreground mb-2">
-                        {milestone.title}
-                      </h3>
-                      <p className="text-muted-foreground">
-                        {milestone.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+
 
         {/* CTA Section */}
         <section className="py-16 bg-primary/5">

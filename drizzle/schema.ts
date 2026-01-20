@@ -474,10 +474,13 @@ export type InsertImageCleanupLog = typeof imageCleanupLogs.$inferInsert;
 export const notifications = mysqlTable("notifications", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }), // 接收通知的用戶
-  type: mysqlEnum("type", ["review_reply", "review_question"]).notNull(), // 通知類型
-  reviewId: int("reviewId").notNull().references(() => reviews.id, { onDelete: "cascade" }), // 相關評價
-  replyId: int("replyId").notNull().references(() => reviewReplies.id, { onDelete: "cascade" }), // 相關回覆
-  fromUserId: int("fromUserId").notNull().references(() => users.id, { onDelete: "cascade" }), // 發送者
+  type: mysqlEnum("type", ["review_reply", "review_question", "contact"]).notNull(), // 通知類型
+  title: varchar("title", { length: 255 }).notNull(), // 通知標題
+  content: text("content").notNull(), // 通知內容
+  reviewId: int("reviewId").references(() => reviews.id, { onDelete: "cascade" }), // 相關評價（可選）
+  replyId: int("replyId").references(() => reviewReplies.id, { onDelete: "cascade" }), // 相關回覆（可選）
+  fromUserId: int("fromUserId").references(() => users.id, { onDelete: "cascade" }), // 發送者（可選）
+  relatedId: int("relatedId"), // 相關 ID（通用，可選）
   isRead: boolean("isRead").default(false).notNull(), // 是否已讀
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => ({
