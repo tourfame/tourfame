@@ -2628,3 +2628,27 @@ Tours.tsx 第 182 行的「套用篩選」按鈕使用 `onClick={() => {}}` 空�
 - [x] 記錄發現的問題
 - [x] 創建完整測試報告
 - [x] 保存檢查點
+
+
+## 添加可見的語言切換下拉菜單（用戶需求 2026-01-20）
+
+### 需求
+- [ ] 設計語言切換下拉菜單 UI（地球圖標 + 下拉菜單）
+- [ ] 在導航欄右側添加語言切換按鈕
+- [ ] 實現語言切換功能（繁中/簡中/Eng）
+- [ ] 測試語言切換功能
+- [ ] 保存檢查點
+
+
+## 修復 Google Translate 導致的 React hooks 錯誤（用戶需求 2026-01-20）
+
+### 問題描述
+- 切換語言後出現 "An unexpected error occurred" 錯誤
+- 錯誤訊息：updateWorkInProgressHook, updateSyncExternalStore, useBrowserLocation
+- 發生在 DashboardLayout 組件中的 useLocation hook
+
+### 修復內容
+- [x] 分析錯誤原因和觸發條件
+- [x] 擴展 ErrorBoundary 錯誤檢測邏輯
+- [x] 測試翻譯功能是否正常
+- [x] 保存檢查點

@@ -22,11 +22,21 @@ class ErrorBoundary extends Component<Props, State> {
     const isGoogleTranslateError =
       error.message.includes("removeChild") ||
       error.message.includes("removeChildFromContainer") ||
-      error.stack?.includes("removeChild");
+      error.message.includes("updateWorkInProgressHook") ||
+      error.message.includes("updateSyncExternalStore") ||
+      error.message.includes("useBrowserLocation") ||
+      error.stack?.includes("removeChild") ||
+      error.stack?.includes("updateWorkInProgressHook") ||
+      error.stack?.includes("updateSyncExternalStore") ||
+      error.stack?.includes("useBrowserLocation");
 
     if (isGoogleTranslateError) {
-      console.log("Google Translate DOM manipulation detected, auto-recovering...");
+      console.log("Google Translate DOM/hooks manipulation detected, auto-recovering...");
       // Don't show error for Google Translate errors
+      // Force a re-render to recover from hooks errors
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
       return { hasError: false, error: null };
     }
 

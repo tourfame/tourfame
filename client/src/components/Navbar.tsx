@@ -63,6 +63,49 @@ export default function Navbar() {
 
           {/* Right Side Actions - Only show on large screens */}
           <div className="hidden lg:flex items-center space-x-4">
+            {/* Language Switcher */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" title="切換語言">
+                  <Languages className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) {
+                      select.value = 'zh-TW';
+                      select.dispatchEvent(new Event('change'));
+                    }
+                  }}
+                >
+                  繁中
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) {
+                      select.value = 'zh-CN';
+                      select.dispatchEvent(new Event('change'));
+                    }
+                  }}
+                >
+                  簡中
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) {
+                      select.value = 'en';
+                      select.dispatchEvent(new Event('change'));
+                    }
+                  }}
+                >
+                  Eng
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
