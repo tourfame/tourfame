@@ -63,34 +63,6 @@ export default function Navbar() {
 
           {/* Right Side Actions - Only show on large screens */}
           <div className="hidden lg:flex items-center space-x-4">
-            {/* Language Selector */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" title="選擇語言">
-                  <Languages className="h-5 w-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => {
-                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
-                  if (select) { select.value = 'zh-TW'; select.dispatchEvent(new Event('change')); }
-                }}>
-                  繁體中文
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
-                  if (select) { select.value = 'zh-CN'; select.dispatchEvent(new Event('change')); }
-                }}>
-                  简体中文
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => {
-                  const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
-                  if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
-                }}>
-                  English
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -135,7 +107,44 @@ export default function Navbar() {
           </div>
 
           {/* Mobile & Tablet Menu Button */}
-          <div className="lg:hidden">
+          <div className="lg:hidden flex items-center space-x-2">
+            {/* Language Selector */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" title="選擇語言">
+                  <Languages className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => {
+                  const iframe = document.querySelector('.goog-te-menu-frame') as HTMLIFrameElement;
+                  if (!iframe) {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) { select.value = 'zh-TW'; select.dispatchEvent(new Event('change')); }
+                  }
+                }}>
+                  繁體中文
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  const iframe = document.querySelector('.goog-te-menu-frame') as HTMLIFrameElement;
+                  if (!iframe) {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) { select.value = 'zh-CN'; select.dispatchEvent(new Event('change')); }
+                  }
+                }}>
+                  简体中文
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  const iframe = document.querySelector('.goog-te-menu-frame') as HTMLIFrameElement;
+                  if (!iframe) {
+                    const select = document.querySelector('.goog-te-combo') as HTMLSelectElement;
+                    if (select) { select.value = 'en'; select.dispatchEvent(new Event('change')); }
+                  }
+                }}>
+                  English
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               variant="ghost"
               size="icon"

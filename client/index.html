@@ -16,7 +16,7 @@
 
   <body>
     <div id="root"></div>
-    <div id="google_translate_element" style="display:none;"></div>
+    <div id="google_translate_element"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script type="text/javascript">
       function googleTranslateElementInit() {
@@ -24,8 +24,7 @@
           {
             pageLanguage: 'zh-TW',
             includedLanguages: 'zh-TW,zh-CN,en',
-            layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-            autoDisplay: false
+            layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL
           },
           'google_translate_element'
         );
